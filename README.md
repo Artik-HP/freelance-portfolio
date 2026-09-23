@@ -6,7 +6,7 @@
 
 ```powershell
 npm install
-npm install
+npm run dev
 ```
 
 Сайт: http://localhost:3000. Если проект уже установлен, достаточно npm run dev.
