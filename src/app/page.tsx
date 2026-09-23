@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Header, Footer } from "@/components/header";
 import Contact from "@/components/contact";
 import { projects, profile, services } from "@/content/profile";
@@ -89,11 +90,17 @@ export default function Home() {
               <article className="project" key={p.slug}>
                 <Link
                   href={"/demos/" + p.slug}
-                  className={"project-cover " + p.color}
+                  className={"project-cover has-preview " + p.color}
+                  aria-label={"Открыть демонстрацию: " + p.title}
                 >
-                  <span>{p.kind}</span>
-                  <strong>{p.title}</strong>
-                  <div className="cover-bottom">
+                  <Image
+                    src={p.preview}
+                    alt={"Скриншот: " + p.title}
+                    width={1440}
+                    height={900}
+                    sizes="(max-width: 640px) 100vw, 33vw"
+                  />
+                  <div className="cover-bottom" aria-hidden="true">
                     <span>{p.number}</span>
                     <span>Открыть демо ↗</span>
                   </div>

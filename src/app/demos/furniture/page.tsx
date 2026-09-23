@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 import DemoShell from "@/components/demo-shell";
 import { useLocal } from "@/components/use-local";
 const products = [
@@ -30,22 +31,37 @@ export default function Furniture() {
     [sort, setSort] = useState("up"),
     [only, setOnly] = useState(false),
     [notice, setNotice] = useState("");
-  const [favorites, save] = useLocal("portfolio-favorites-v1", [], validIds);
+  const [favorites, save, storageWarning] = useLocal(
+    "portfolio-favorites-v1",
+    [],
+    validIds,
+  );
+  const validPrice =
+    max === "" ||
+    (Number.isFinite(Number(max)) &&
+      Number(max) >= 0 &&
+      Number(max) <= 10000000);
   const list = products
     .filter(
       (p) =>
-        p.name.toLowerCase().includes(q.toLowerCase()) &&
+        validPrice &&
+        p.name.toLowerCase().includes(q.trim().toLowerCase()) &&
         (category === "Все" || p.category === category) &&
         (max === "" || p.price <= Number(max)) &&
         (!only || favorites.includes(p.id)),
     )
     .sort((a, b) => (sort === "up" ? a.price - b.price : b.price - a.price));
   return (
-    <DemoShell title="Форма и функция">
+    <DemoShell title="Форма и функция" theme="furniture-theme">
       <p className="lead">
         Мебель для пространства, в котором хочется остаться.
       </p>
       <p className="muted">Учебный ассортимент. Без покупки и оплаты.</p>
+      {storageWarning && (
+        <p className="notice" role="alert">
+          {storageWarning}
+        </p>
+      )}
       <div className="filters">
         <label>
           Поиск
@@ -71,6 +87,8 @@ export default function Furniture() {
           <input
             type="number"
             min="0"
+            max="10000000"
+            aria-invalid={!validPrice}
             value={max}
             onChange={(e) => setMax(e.target.value)}
           />
@@ -83,6 +101,11 @@ export default function Furniture() {
           </select>
         </label>
       </div>
+      {!validPrice && (
+        <p role="alert">
+          Укажите цену от 0 до 10 000 000 ₴ или оставьте поле пустым.
+        </p>
+      )}
       <div className="catalog-toolbar">
         <label className="check">
           <input
@@ -112,7 +135,18 @@ export default function Furniture() {
           <article className="product-card" key={p.id}>
             <div className={"product-art art-" + (p.id % 3)}>
               <span>{p.category}</span>
-              <strong>{String(p.id + 1).padStart(2, "0")}</strong>
+              <Image
+                src={
+                  p.category === "Кресла"
+                    ? "/illustrations/chair.svg"
+                    : p.category === "Столы"
+                      ? "/illustrations/table.svg"
+                      : "/illustrations/storage.svg"
+                }
+                alt={"Схематичная иллюстрация: " + p.name}
+                width={240}
+                height={140}
+              />
               <span>КОЛЛЕКЦИЯ / ФОРМА</span>
             </div>
             <div className="product-info">
@@ -150,6 +184,10 @@ export default function Furniture() {
           <p>Попробуйте изменить запрос или сбросить фильтры.</p>
         </div>
       )}
+      <p className="asset-credit">
+        Иллюстрации созданы для этой демонстрации. Формы схематичные и не
+        являются фотографиями товаров.
+      </p>
     </DemoShell>
   );
 }

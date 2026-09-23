@@ -1,4 +1,7 @@
 import Link from "next/link";
+export const metadata = {
+  title: "Страница не найдена",
+};
 export default function NotFound() {
   return (
     <main className="section case">

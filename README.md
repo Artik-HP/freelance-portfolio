@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Портфолио Artem
 
-## Getting Started
+Русскоязычный сайт на Next.js App Router, React и TypeScript. Проект продолжен без переустановки; lang="ru" и корневое исправление предупреждений гидратации сохранены.
 
-First, run the development server:
+## Запуск
 
-```bash
+```powershell
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Сайт: http://localhost:3000. Если проект уже установлен, достаточно npm run dev.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Демонстрации
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- /demos/cleaning — услуги, три демонстрационных тарифа (40/70/100 ₴ за м²), этапы и FAQ. Оценка = площадь × тариф + окна 600 ₴ + духовка 350 ₴ при выборе услуг. Площадь от 10 до 1000 м².
+- /demos/furniture — 12 товаров; совместные поиск, категория, максимальная цена, сортировка, избранное и сброс фильтров.
+- /demos/requests — создание и редактирование имени, услуги, суммы, даты и статуса; поиск и фильтр статуса; удаление и сброс с подтверждением. Показатели учитывают все заявки, независимо от фильтров.
 
-## Learn More
+Учебные данные и тарифы не являются коммерческим предложением. Нет оплаты, отправки заявок, базы данных или регистрации.
 
-To learn more about Next.js, take a look at the following resources:
+## Проверки
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+При первом запуске тестов установить Chromium:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```powershell
+npx playwright install chromium
+npm run lint
+npm run typecheck
+npm run test
+```
 
-## Deploy on Vercel
+npm run test сначала выполняет production build, затем запускает Playwright. Тестовый сервер автоматически поднимается на http://127.0.0.1:3100 и останавливается после тестов. Порт 3100 должен быть свободен. Сайт на 3000 не останавливается. npm run build и npm run start доступны отдельно.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Тесты покрывают расчёт и ошибочный ввод, совместные фильтры, пустое состояние, избранное после перезагрузки, создание и редактирование всех полей заявки, сохранение, поиск, показатели, подтверждения удаления/сброса, повреждённое и запрещённое хранилище. Визуальные проверки охватывают три демо на 375, 768 и 1440 px, изображения, ошибки консоли и горизонтальное переполнение.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Отчёт: npx playwright show-report. Файлы отчёта и временные скриншоты игнорируются Git и ESLint.
+
+## Скриншоты и изображения
+
+```powershell
+npm run screenshots
+```
+
+Команда собирает проект, запускает девять проверок размеров и обновляет реальные скриншоты в public/previews. Они используются на главной и в кейсах. Полные снимки всех размеров — в test-results.
+
+Собственные SVG-иллюстрации мебели: public/illustrations. Источники и разрешение использования описаны в public/illustrations/SOURCES.md. Сторонние фото и логотипы не используются.
+
+## Данные и ограничения
+
+Избранное: portfolio-favorites-v1. Заявки: portfolio-requests-v1. localStorage хранит данные только в текущем браузере и для текущего адреса. Синхронизации с другими устройствами нет. При очистке браузера данные исчезают.
+
+Отсутствующие данные заменяются начальными; повреждённые записи показывают предупреждение и исходные значения без автоматической перезаписи. При запрете хранилища показывается ошибка, успешное сохранение не имитируется.
+
+Тесты выполняются в Chromium; Firefox, Safari и реальные телефоны отдельно не проверялись. Скриншоты проверяют макет, но не заменяют полный аудит доступности.
+
+## Содержимое и публикация
+
+Имя, контакты, услуги и кейсы: src/content/profile.ts. Общие правила: AGENTS.md; CLAUDE.md ссылается на него.
+
+Для публикации указать реальный HTTPS-адрес без пути в SITE_URL (см. .env.example) и пересобрать. Пока адрес не задан, индексация закрыта и sitemap пуст.
+
+Резюме: /resume, кнопка «Печать / Сохранить PDF» → выбрать PDF в системном окне печати. Стили печати проверены эмуляцией печатной страницы: контент начинается от верхнего края A4, меню и кнопка печати скрыты, помещается на одну страницу.
+
+## Публикация: GitHub + Vercel
+
+Перед первым пушем убедиться, что все файлы сайта отслеживаются Git (`git status` не должен показывать как untracked папки `public/previews`, `public/illustrations`, `tests` и файл `playwright.config.ts` — без них сборка на Vercel соберётся, но превью-картинки и иллюстрации в каталоге будут отдавать 404). Добавить их и закоммитить перед публикацией.
+
+1. **Репозиторий на GitHub.** Создать пустой репозиторий на github.com (без README/лицензии, чтобы не было конфликта). Локально:
+   ```powershell
+   git remote add origin https://github.com/<username>/<repo>.git
+   git branch -M main
+   git push -u origin main
+   ```
+2. **Импорт в Vercel.** На vercel.com → Add New → Project → выбрать импортированный GitHub-репозиторий. Framework Preset определится как Next.js автоматически, команды сборки менять не нужно.
+3. **Переменная окружения.** В Project Settings → Environment Variables добавить `SITE_URL` со значением реального адреса (например, `https://имя-проекта.vercel.app` или домен из шага 5) для окружения Production (и, при необходимости, Preview). Без этого шага индексация останется закрытой и sitemap — пустым на проде.
+4. **Деплой.** Нажать Deploy. После первого деплоя и любого изменения SITE_URL нужен новый деплой (Vercel → Deployments → Redeploy), чтобы metadata, robots и sitemap пересобрались с новым адресом.
+5. **Подключение домена (опционально).** Project Settings → Domains → добавить свой домен, настроить DNS по инструкции Vercel (обычно CNAME/A-запись у регистратора). Покупка домена в задачи этого этапа не входит и выполняется владельцем самостоятельно.
+6. **Откат к предыдущей версии.** Vercel → Deployments → найти рабочий предыдущий деплой → меню «⋯» → Promote to Production. Откат мгновенный и не требует нового git-пуша; при необходимости откатить и код — `git revert` нужного коммита и пуш в main.
+

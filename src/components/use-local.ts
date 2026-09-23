@@ -20,18 +20,29 @@ export function useLocal<T>(
       try {
         return localStorage.getItem(key);
       } catch {
-        return null;
+        return "__storage_unavailable__";
       }
     },
     () => null,
   );
   let value = initial;
+  let storageWarning =
+    raw === "__storage_unavailable__"
+      ? "Хранилище браузера недоступно. Сохранение изменений невозможно."
+      : "";
   try {
     if (raw) {
       const parsed: unknown = JSON.parse(raw);
       if (validate(parsed)) value = parsed;
+      else
+        storageWarning =
+          "Сохранённые данные повреждены. Показаны исходные демоданные; новое сохранение заменит повреждённую запись.";
     }
-  } catch {}
+  } catch {
+    if (!storageWarning)
+      storageWarning =
+        "Сохранённые данные повреждены. Показаны исходные демоданные; новое сохранение заменит повреждённую запись.";
+  }
   function save(next: T) {
     try {
       localStorage.setItem(key, JSON.stringify(next));
@@ -41,5 +52,5 @@ export function useLocal<T>(
       return false;
     }
   }
-  return [value, save] as const;
+  return [value, save, storageWarning] as const;
 }

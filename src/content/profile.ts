@@ -32,6 +32,14 @@ export const services = [
 export const projects = [
   {
     slug: "cleaning",
+    preview: "/previews/cleaning.png",
+    scenarios: [
+      "Выбрать формат уборки и сравнить тарифы.",
+      "Указать площадь и дополнительные услуги, проверить состав оценки.",
+      "Получить понятное сообщение при пустой или недопустимой площади.",
+    ],
+    technologies:
+      "Next.js, React, TypeScript; доступные поля, проверка числовых значений и вычисляемый результат без сервера.",
     number: "01",
     title: "Чистое пространство",
     kind: "Сайт услуг",
@@ -45,6 +53,14 @@ export const projects = [
   },
   {
     slug: "furniture",
+    preview: "/previews/furniture.png",
+    scenarios: [
+      "Найти товар по названию, категории и максимальной цене.",
+      "Изменить сортировку или сбросить фильтры.",
+      "Добавить товар в избранное и вернуться к нему после перезагрузки.",
+    ],
+    technologies:
+      "Next.js, React, TypeScript, localStorage; совместные фильтры, сортировка, оригинальные SVG-иллюстрации.",
     number: "02",
     title: "Форма и функция",
     kind: "Каталог мебели",
@@ -57,6 +73,14 @@ export const projects = [
   },
   {
     slug: "requests",
+    preview: "/previews/requests.png",
+    scenarios: [
+      "Добавить вымышленную заявку с датой и суммой.",
+      "Изменить поля и статус, найти заявку через поиск и фильтр.",
+      "Удалить запись или сбросить демоданные с подтверждением; проверить сохранение после перезагрузки.",
+    ],
+    technologies:
+      "Next.js, React, TypeScript, localStorage и useSyncExternalStore; проверка структуры сохранённых данных, сводные показатели.",
     number: "03",
     title: "Всё по порядку",
     kind: "Панель заявок",

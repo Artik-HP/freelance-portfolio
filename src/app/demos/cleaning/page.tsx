@@ -11,7 +11,7 @@ export default function Cleaning() {
     area.trim() !== "" && Number.isFinite(n) && n >= 10 && n <= 1000;
   const total = n * Number(rate) + (windows ? 600 : 0) + (oven ? 350 : 0);
   return (
-    <DemoShell title="Чистое пространство">
+    <DemoShell title="Чистое пространство" theme="cleaning-theme">
       <div className="cleaning-intro">
         <p className="eyebrow">УБОРКА ДОМА БЕЗ ЛИШНИХ ЗАБОТ</p>
         <h2>
@@ -23,6 +23,40 @@ export default function Cleaning() {
           Выберите подходящий формат уборки и узнайте предварительную стоимость.
         </p>
       </div>
+      <section className="demo-section" aria-labelledby="services-title">
+        <p className="eyebrow">УСЛУГИ И ДЕМОНСТРАЦИОННЫЕ ТАРИФЫ</p>
+        <h2 id="services-title">Чистота под вашу задачу</h2>
+        <div className="tariff-grid">
+          {[
+            [
+              "Поддерживающая",
+              "40",
+              "Полы, пыль на доступных поверхностях, уборка кухни и санузла.",
+            ],
+            [
+              "Генеральная",
+              "70",
+              "Тщательная уборка, плинтусы, двери и труднодоступные участки.",
+            ],
+            [
+              "После ремонта",
+              "100",
+              "Удаление строительной пыли и влажная уборка доступных поверхностей.",
+            ],
+          ].map(([name, price, description]) => (
+            <article key={name}>
+              <h3>{name}</h3>
+              <strong>
+                {price} ₴<small>/м²</small>
+              </strong>
+              <p>{description}</p>
+            </article>
+          ))}
+        </div>
+        <p className="muted">
+          Все цены учебные, в гривнах. Окна и духовка рассчитываются отдельно.
+        </p>
+      </section>
       <div className="calculator">
         <section>
           <p className="eyebrow">ПРОЗРАЧНЫЙ РАСЧЁТ</p>
@@ -33,6 +67,9 @@ export default function Cleaning() {
               type="number"
               min="10"
               max="1000"
+              step="0.1"
+              aria-invalid={!valid}
+              aria-describedby={!valid ? "area-error" : undefined}
               value={area}
               onChange={(e) => setArea(e.target.value)}
             />
@@ -71,7 +108,9 @@ export default function Cleaning() {
               {oven ? " + духовка 350 ₴" : ""}
             </p>
           ) : (
-            <p role="alert">Введите площадь от 10 до 1000 м².</p>
+            <p role="alert" id="area-error">
+              Введите площадь от 10 до 1000 м².
+            </p>
           )}
           <hr />
           <p>
@@ -103,6 +142,20 @@ export default function Cleaning() {
           <p>
             В демонстрационном тарифе: полы, доступные поверхности, кухня и
             санузел.
+          </p>
+        </details>
+        <details>
+          <summary>Как рассчитывается итоговая сумма?</summary>
+          <p>
+            Площадь умножается на тариф. К результату добавляются выбранные
+            услуги: окна — 600 ₴, духовка — 350 ₴. Это предварительная оценка.
+          </p>
+        </details>
+        <details>
+          <summary>Какую площадь можно указать?</summary>
+          <p>
+            От 10 до 1000 м². Можно указать дробную площадь. Для нестандартных
+            помещений нужен отдельный расчёт.
           </p>
         </details>
         <details>

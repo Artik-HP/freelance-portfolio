@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { projects } from "@/content/profile";
 import { Header, Footer } from "@/components/header";
@@ -35,6 +36,13 @@ export default async function Case({
         <Link className="button" href={"/demos/" + p.slug}>
           Попробовать демонстрацию ↗
         </Link>
+        <Image
+          className="case-preview"
+          src={p.preview}
+          alt={"Реальный скриншот демонстрации «" + p.title + "»"}
+          width={1440}
+          height={900}
+        />
         <div className="case-grid">
           <section>
             <h2>Задача</h2>
@@ -45,11 +53,16 @@ export default async function Case({
             <p>{p.solution}</p>
           </section>
           <section>
+            <h2>Сценарии</h2>
+            <ul className="case-scenarios">
+              {p.scenarios.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          </section>
+          <section>
             <h2>Технологии</h2>
-            <p>
-              TypeScript, React, Next.js. Адаптивная вёрстка и доступные
-              элементы управления.
-            </p>
+            <p>{p.technologies}</p>
           </section>
           <section>
             <h2>Границы проекта</h2>

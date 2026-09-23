@@ -11,6 +11,13 @@ type Row = {
   date: string;
 };
 const statuses = ["Новая", "В работе", "Завершена"];
+function validDate(value: string) {
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value
+  );
+}
 const initial: Row[] = [
   {
     id: "demo-1",
@@ -40,6 +47,7 @@ const initial: Row[] = [
 function valid(v: unknown): v is Row[] {
   return (
     Array.isArray(v) &&
+    new Set(v.map((x) => x?.id)).size === v.length &&
     v.every(
       (x) =>
         x &&
@@ -48,20 +56,27 @@ function valid(v: unknown): v is Row[] {
         typeof x.service === "string" &&
         Number.isFinite(x.amount) &&
         x.amount >= 0 &&
+        x.amount <= 10000000 &&
         statuses.includes(x.status) &&
-        typeof x.date === "string",
+        typeof x.date === "string" &&
+        validDate(x.date),
     )
   );
 }
 export default function Requests() {
   const [pending, setPending] = useState<string | null>(null);
-  const [rows, save] = useLocal("portfolio-requests-v1", initial, valid);
+  const [rows, save, storageWarning] = useLocal(
+    "portfolio-requests-v1",
+    initial,
+    valid,
+  );
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState("Все"),
     [editing, setEditing] = useState<string | null>(null),
     [name, setName] = useState(""),
     [service, setService] = useState(""),
     [amount, setAmount] = useState(""),
+    [date, setDate] = useState(""),
     [status, setStatus] = useState("Новая"),
     [notice, setNotice] = useState("");
   function persist(next: Row[]) {
@@ -78,6 +93,7 @@ export default function Requests() {
     setName("");
     setService("");
     setAmount("");
+    setDate("");
     setStatus("Новая");
   }
   function submit(e: FormEvent) {
@@ -87,17 +103,18 @@ export default function Requests() {
       !service.trim() ||
       !amount.trim() ||
       Number(amount) < 0 ||
+      Number(amount) > 10000000 ||
+      !validDate(date) ||
       !Number.isFinite(Number(amount))
     )
       return;
-    const old = rows.find((r) => r.id === editing);
     const row = {
       id: editing ?? crypto.randomUUID(),
       name: name.trim(),
       service: service.trim(),
       amount: Number(amount),
       status,
-      date: old?.date ?? new Date().toISOString().slice(0, 10),
+      date,
     };
     if (
       persist(
@@ -114,12 +131,17 @@ export default function Requests() {
       (r.name + " " + r.service).toLowerCase().includes(query.toLowerCase()),
   );
   return (
-    <DemoShell title="Всё по порядку">
+    <DemoShell title="Всё по порядку" theme="requests-theme">
       <p className="lead">Заявки и работа над ними — в одном месте.</p>
       <p className="notice">
         Демонстрация. Только вымышленные данные: они хранятся в этом браузере и
         могут быть удалены при его очистке.
       </p>
+      {storageWarning && (
+        <p className="notice" role="alert">
+          {storageWarning}
+        </p>
+      )}
       <div className="stats">
         <div>
           <span>Всего заявок</span>
@@ -144,7 +166,7 @@ export default function Requests() {
           <p>
             {pending === "reset"
               ? "Заменить все заявки исходными демоданными?"
-              : "Удалить выбранную заявку?"}
+              : `Удалить заявку «${rows.find((r) => r.id === pending)?.name}»?`}
           </p>
           <div className="actions">
             <button
@@ -201,6 +223,15 @@ export default function Requests() {
               step="0.01"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
+            />
+          </label>
+          <label>
+            Дата
+            <input
+              required
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
             />
           </label>
           <label>
@@ -263,6 +294,7 @@ export default function Requests() {
                       setName(r.name);
                       setService(r.service);
                       setAmount(String(r.amount));
+                      setDate(r.date);
                       setStatus(r.status);
                     }}
                   >
