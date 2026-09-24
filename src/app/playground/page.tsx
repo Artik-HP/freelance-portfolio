@@ -9,7 +9,7 @@ import {
 } from "@/components/playground-experiments";
 
 export const metadata = {
-  title: "Playground",
+  title: "Песочница",
   description: "Настоящие работающие UI-эксперименты — не скриншоты, а живой код.",
 };
 
@@ -19,7 +19,7 @@ export default function Playground() {
       <Header />
       <main className="case section page-intro">
         <Reveal>
-          <p className="eyebrow">PLAYGROUND</p>
+          <p className="eyebrow">БЕЗ СКРИНШОТОВ</p>
           <h1>Живые эксперименты</h1>
           <p className="lead">
             Никаких скриншотов — всё ниже работает прямо на этой странице.
@@ -28,28 +28,28 @@ export default function Playground() {
         </Reveal>
         <Reveal className="playground-grid">
           <div className="playground-item">
-            <h3>Magnetic button</h3>
+            <h3>Магнитная кнопка</h3>
             <p>Кнопка слегка тянется к курсору.</p>
             <div className="playground-stage">
               <MagneticButton />
             </div>
           </div>
           <div className="playground-item">
-            <h3>Cursor glow</h3>
+            <h3>Курсорное свечение</h3>
             <p>Свечение следует за курсором внутри панели.</p>
             <div className="playground-stage playground-stage-flush">
               <CursorGlow />
             </div>
           </div>
           <div className="playground-item">
-            <h3>Tilt card</h3>
+            <h3>Наклон карточки</h3>
             <p>3D-наклон карточки по позиции курсора.</p>
             <div className="playground-stage">
               <TiltCard />
             </div>
           </div>
           <div className="playground-item">
-            <h3>Gradient generator</h3>
+            <h3>Генератор градиента</h3>
             <p>Настройте градиент и скопируйте готовый CSS.</p>
             <GradientGenerator />
           </div>

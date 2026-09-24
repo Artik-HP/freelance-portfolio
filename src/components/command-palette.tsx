@@ -14,7 +14,7 @@ const pages = [
   { label: "Инструменты", href: "/tools", group: "Навыки" },
   { label: "Опыт", href: "/experience", group: "Навыки" },
   { label: "AI Lab", href: "/ai-lab", group: "Навыки" },
-  { label: "Playground", href: "/playground", group: "Навыки" },
+  { label: "Песочница", href: "/playground", group: "Навыки" },
   { label: "Код", href: "/code", group: "Навыки" },
   { label: "Сейчас", href: "/now", group: "Навыки" },
   { label: "Проект: Чистое пространство", href: "/projects/cleaning", group: "Проекты" },

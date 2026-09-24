@@ -37,7 +37,7 @@ export default function AiLab() {
       <Header />
       <main className="case section page-intro dot-grid">
         <Reveal>
-          <p className="eyebrow">AI LAB</p>
+          <p className="eyebrow">БЕЗ ИМИТАЦИИ</p>
           <h1>Как я работаю с AI</h1>
           <p className="lead">
             Здесь честно — без демо-чата, который притворяется настоящим AI-

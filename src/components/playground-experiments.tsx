@@ -62,7 +62,7 @@ export function TiltCard() {
       }}
     >
       <span className="mono">{"<Card tilt />"}</span>
-      <p>3D-наклон следует за курсором.</p>
+      <p>наведи курсор</p>
     </div>
   );
 }

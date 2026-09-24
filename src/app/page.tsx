@@ -165,12 +165,12 @@ export default function Home() {
           </Reveal>
           <Reveal>
             {services.map(({ number: n, title: t, description: d }) => (
-              <div className="service" key={n}>
+              <Link className="service" href="/services" key={n}>
                 <span>{n}</span>
                 <h3>{t}</h3>
                 <p>{d}</p>
                 <span aria-hidden="true">↗</span>
-              </div>
+              </Link>
             ))}
           </Reveal>
         </section>

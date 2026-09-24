@@ -42,7 +42,7 @@ export default function Stack() {
       <Header />
       <main className="case section page-intro">
         <Reveal>
-          <p className="eyebrow">TECHNOLOGY MAP</p>
+          <p className="eyebrow">СТРУКТУРА СТЕКА</p>
           <h1>Карта стека</h1>
           <p className="lead">
             Те же технологии, что в резюме и коде — но как карта связей

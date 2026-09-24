@@ -108,7 +108,7 @@ export function Footer() {
               <Link href="/ai-lab">AI Lab</Link>
             </li>
             <li>
-              <Link href="/playground">Playground</Link>
+              <Link href="/playground">Песочница</Link>
             </li>
             <li>
               <Link href="/code">Код</Link>

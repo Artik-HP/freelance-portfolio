@@ -25,7 +25,7 @@ export default function ContactPage() {
         </Reveal>
         <Reveal className="contact-card">
           <div>
-            <h3>Email</h3>
+            <h3>Почта</h3>
             <ul>
               <li>
                 <a className="button" href={"mailto:" + profile.email}>
