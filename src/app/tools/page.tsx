@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { Header, Footer } from "@/components/header";
+import Reveal from "@/components/reveal";
+import { tools } from "@/content/profile";
+
+export const metadata = {
+  title: "Инструменты",
+  description: "Технологии и инструменты, которые использую в разработке.",
+};
+
+export default function Tools() {
+  return (
+    <>
+      <Header />
+      <main className="case section page-intro dot-grid">
+        <Reveal>
+          <p className="eyebrow">СТЕК</p>
+          <h1>Инструменты</h1>
+          <p className="lead">
+            То, чем действительно пользуюсь в работе — без списка «для галочки».
+          </p>
+        </Reveal>
+        <Reveal className="tools-grid">
+          {tools.map((group) => (
+            <div className="tool-group" key={group.group}>
+              <h3>{group.group}</h3>
+              <ul>
+                {group.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </Reveal>
+        <Reveal className="actions services-cta">
+          <Link className="button" href="/projects/requests">
+            Пример в деле ↗
+          </Link>
+          <Link className="plain-link" href="/resume">
+            Смотреть резюме ↗
+          </Link>
+        </Reveal>
+      </main>
+      <Footer />
+    </>
+  );
+}

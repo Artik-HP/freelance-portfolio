@@ -38,6 +38,10 @@ export default function Resume() {
           ))}
         </section>
         <section>
+          <h2>Языки</h2>
+          <p>{profile.languages}</p>
+        </section>
+        <section>
           <h2>Контакты</h2>
           {profile.email && (
             <p>

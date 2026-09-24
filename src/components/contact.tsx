@@ -1,11 +1,10 @@
-"use client";
-import { useState } from "react";
 import { profile } from "@/content/profile";
+import Reveal from "@/components/reveal";
+import CopyEmailButton from "@/components/copy-email-button";
 export default function Contact() {
-  const [message, setMessage] = useState("");
   return (
     <section className="contact section" id="contact">
-      <div>
+      <Reveal>
         <p className="eyebrow">НАЧНЁМ С ВАШЕЙ ЗАДАЧИ</p>
         <h2>
           Есть идея?
@@ -16,27 +15,14 @@ export default function Contact() {
           Расскажите, кому нужен сайт, что он должен делать и когда вы хотите
           его запустить.
         </p>
-      </div>
-      <div className="contact-links">
+      </Reveal>
+      <Reveal className="contact-links">
         {profile.email ? (
           <>
             <a className="button light" href={"mailto:" + profile.email}>
               {profile.email} ↗
             </a>
-            <button
-              className="text-button"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(profile.email);
-                  setMessage("Адрес скопирован");
-                } catch {
-                  setMessage("Не удалось скопировать. Выделите адрес вручную.");
-                }
-              }}
-            >
-              Скопировать email
-            </button>
-            <p role="status">{message}</p>
+            <CopyEmailButton email={profile.email} />
           </>
         ) : (
           <p className="contact-note">
@@ -61,7 +47,7 @@ export default function Contact() {
             </a>
           )}
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

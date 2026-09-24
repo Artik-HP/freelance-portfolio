@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { projects } from "@/content/profile";
 import { Header, Footer } from "@/components/header";
+import Reveal from "@/components/reveal";
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
@@ -43,7 +44,7 @@ export default async function Case({
           width={1440}
           height={900}
         />
-        <div className="case-grid">
+        <Reveal className="case-grid">
           <section>
             <h2>Задача</h2>
             <p>{p.description}</p>
@@ -70,7 +71,7 @@ export default async function Case({
               {p.limitation} Это учебная работа, а не заказ реального клиента.
             </p>
           </section>
-        </div>
+        </Reveal>
       </main>
       <Footer />
     </>

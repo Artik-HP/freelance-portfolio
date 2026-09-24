@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/content/profile";
 import { getSiteUrl } from "@/lib/site";
+import CommandPalette from "@/components/command-palette";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       {/* Extensions such as LanguageTool can add attributes before hydration. */}
       <body suppressHydrationWarning className="min-h-full flex flex-col">
         {children}
+        <CommandPalette />
       </body>
     </html>
   );

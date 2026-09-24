@@ -5,11 +5,11 @@ export const metadata = {
 export default function NotFound() {
   return (
     <main className="section case">
-      <p className="eyebrow">404</p>
+      <p className="error-code">404</p>
       <h1>Страница не найдена</h1>
-      <p>Возможно, адрес изменился.</p>
+      <p className="lead">Возможно, адрес изменился.</p>
       <Link className="button" href="/">
-        На главную
+        На главную ↗
       </Link>
     </main>
   );

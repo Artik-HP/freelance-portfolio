@@ -2,7 +2,23 @@ import Link from "next/link";
 import Image from "next/image";
 import { Header, Footer } from "@/components/header";
 import Contact from "@/components/contact";
-import { projects, profile, services } from "@/content/profile";
+import Reveal from "@/components/reveal";
+import { projects, profile, services, process } from "@/content/profile";
+const techItems = [
+  "TypeScript",
+  "React",
+  "Next.js",
+  "Адаптивный дизайн",
+  "localStorage",
+  "Playwright",
+  "Codex",
+  "Claude Code",
+];
+const stats = [
+  { value: "03", label: "демонстрационных проекта" },
+  { value: "17", label: "автотестов Playwright" },
+  { value: "100%", label: "честного контента — без выдуманных кейсов" },
+];
 export default function Home() {
   return (
     <>
@@ -64,15 +80,26 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <div className="tech-strip">
-          <span>TypeScript</span>
-          <span>React</span>
-          <span>Next.js</span>
-          <span>Адаптивный дизайн</span>
-          <span>Внимание к деталям</span>
-        </div>
+        <Reveal className="marquee">
+          <div className="marquee-track" aria-hidden="true">
+            {[...techItems, ...techItems].map((t, i) => (
+              <span key={t + i}>{t}</span>
+            ))}
+          </div>
+          <span className="sr-only">{techItems.join(", ")}</span>
+        </Reveal>
+        <section className="section stats-section">
+          <div className="stats-row">
+            {stats.map((s) => (
+              <div className="stat-card" key={s.label}>
+                <strong>{s.value}</strong>
+                <span>{s.label}</span>
+              </div>
+            ))}
+          </div>
+        </section>
         <section id="projects" className="section">
-          <div className="section-heading">
+          <Reveal className="section-heading">
             <div>
               <p className="eyebrow">ПРАКТИКА ВМЕСТО ОБЕЩАНИЙ</p>
               <h2>
@@ -84,8 +111,8 @@ export default function Home() {
               <br />
               Каждый можно открыть и попробовать.
             </p>
-          </div>
-          <div className="project-grid">
+          </Reveal>
+          <Reveal className="project-grid">
             {projects.map((p) => (
               <article className="project" key={p.slug}>
                 <Link
@@ -120,10 +147,10 @@ export default function Home() {
                 </div>
               </article>
             ))}
-          </div>
+          </Reveal>
         </section>
         <section className="section services" id="services">
-          <div className="section-heading">
+          <Reveal className="section-heading">
             <div>
               <p className="eyebrow">ЧЕМ МОГУ ПОМОЧЬ</p>
               <h2>
@@ -132,18 +159,23 @@ export default function Home() {
                 до рабочего инструмента.
               </h2>
             </div>
-          </div>
-          {services.map(({ number: n, title: t, description: d }) => (
-            <div className="service" key={n}>
-              <span>{n}</span>
-              <h3>{t}</h3>
-              <p>{d}</p>
-              <span aria-hidden="true">↗</span>
-            </div>
-          ))}
+            <Link className="plain-link" href="/services">
+              Все услуги подробно ↗
+            </Link>
+          </Reveal>
+          <Reveal>
+            {services.map(({ number: n, title: t, description: d }) => (
+              <div className="service" key={n}>
+                <span>{n}</span>
+                <h3>{t}</h3>
+                <p>{d}</p>
+                <span aria-hidden="true">↗</span>
+              </div>
+            ))}
+          </Reveal>
         </section>
         <section className="section about">
-          <div>
+          <Reveal>
             <p className="eyebrow">ПОДХОД К РАБОТЕ</p>
             <h2>
               Понятный процесс.
@@ -151,34 +183,52 @@ export default function Home() {
               Проверяемый результат.
             </h2>
             <p>{profile.about}</p>
-            <Link className="plain-link" href="/resume">
-              Посмотреть резюме ↗
+            <div className="actions">
+              <Link className="plain-link" href="/about">
+                Подробнее обо мне ↗
+              </Link>
+              <Link className="plain-link" href="/resume">
+                Посмотреть резюме ↗
+              </Link>
+            </div>
+          </Reveal>
+          <Reveal>
+            <ol className="steps">
+              {process.map(({ title: t, description: d }, i) => (
+                <li key={t}>
+                  <span>0{i + 1}</span>
+                  <div>
+                    <h3>{t}</h3>
+                    <p>{d}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <Link className="plain-link" href="/process">
+              Процесс работы подробнее ↗
             </Link>
-          </div>
-          <ol className="steps">
-            {[
-              [
-                "Обсуждаем задачу",
-                "Фиксируем страницы, функции, материалы и критерии готовности.",
-              ],
-              [
-                "Собираем и показываем",
-                "Делаем первую версию, смотрим результат и уточняем детали.",
-              ],
-              [
-                "Проверяем и запускаем",
-                "Проверяем основные сценарии и адаптивность, готовим сайт к публикации.",
-              ],
-            ].map(([t, d], i) => (
-              <li key={t}>
-                <span>0{i + 1}</span>
-                <div>
-                  <h3>{t}</h3>
-                  <p>{d}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          </Reveal>
+        </section>
+        <section className="section ai-teaser dot-grid">
+          <Reveal className="ai-teaser-inner">
+            <div>
+              <p className="eyebrow">AI В РАБОЧЕМ ПРОЦЕССЕ</p>
+              <h2>
+                AI ускоряет рутину.
+                <br />
+                Проверяю всё сам.
+              </h2>
+              <p>
+                Codex и Claude Code — часть процесса разработки, а не
+                маркетинговый ярлык. Без демо-чата, который притворяется
+                готовым AI-продуктом — только честный разбор того, как это
+                устроено на практике.
+              </p>
+              <Link className="button" href="/ai-lab">
+                Открыть AI Lab ↗
+              </Link>
+            </div>
+          </Reveal>
         </section>
         <Contact />
       </main>
