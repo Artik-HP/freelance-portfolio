@@ -15,6 +15,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Keep personal details, services and case content in src/content. Never invent experience, clients, reviews or results.
 - Label educational projects as demonstrations. Link only to existing routes.
 - No database, authentication, payments or simulated contact submission for this stage.
+  Exception, explicitly approved 2026-09-27: a public AI chat widget is allowed
+  (`src/app/api/chat/route.ts`, `src/components/chat-widget.tsx`, `src/lib/chat.ts`) —
+  a stateless proxy to a single OpenRouter model. No conversation history is persisted
+  server-side (the client resends its own transcript each turn), no accounts, no
+  payments handled by this app. `OPENROUTER_API_KEY` stays server-only (`.env.local`,
+  never committed, never sent to the client); spending is capped on OpenRouter's own
+  dashboard, not in application code.
 - Preserve keyboard focus, responsive layouts, reduced motion and A4 resume printing.
 - SITE_URL is the public HTTPS origin. Until configured, do not advertise localhost to search engines.
 - Run npm run lint, npm run typecheck and npm run build after meaningful changes. Update docs/progress.md honestly.

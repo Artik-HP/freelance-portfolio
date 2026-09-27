@@ -4,6 +4,7 @@ import "./globals.css";
 import { profile } from "@/content/profile";
 import { getSiteUrl } from "@/lib/site";
 import CommandPalette from "@/components/command-palette";
+import ChatWidget from "@/components/chat-widget";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body suppressHydrationWarning className="min-h-full flex flex-col">
         {children}
         <CommandPalette />
+        <ChatWidget />
       </body>
     </html>
   );

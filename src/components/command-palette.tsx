@@ -10,6 +10,7 @@ const pages = [
   { label: "Резюме", href: "/resume", group: "Портфолио" },
   { label: "Контакты", href: "/contact", group: "Портфолио" },
   { label: "Навыки", href: "/skills", group: "Навыки" },
+  { label: "Автоматизация и AI", href: "/automation", group: "Навыки" },
   { label: "Карта стека", href: "/stack", group: "Навыки" },
   { label: "Инструменты", href: "/tools", group: "Навыки" },
   { label: "Опыт", href: "/experience", group: "Навыки" },

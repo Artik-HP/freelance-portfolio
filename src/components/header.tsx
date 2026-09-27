@@ -96,6 +96,9 @@ export function Footer() {
               <Link href="/skills">Навыки</Link>
             </li>
             <li>
+              <Link href="/automation">Автоматизация и AI</Link>
+            </li>
+            <li>
               <Link href="/stack">Карта стека</Link>
             </li>
             <li>
