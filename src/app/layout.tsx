@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     ? { index: true, follow: true }
     : { index: false, follow: false },
   description:
-    "Адаптивные сайты услуг, каталоги и веб-интерфейсы. Демонстрационные проекты на React, TypeScript и Next.js.",
+    "Веб-разработка, автоматизация и AI-инструменты. Реальные проекты на React, Next.js и Node.js — без демо-кейсов.",
   icons: { icon: "/icon.svg" },
 };
 

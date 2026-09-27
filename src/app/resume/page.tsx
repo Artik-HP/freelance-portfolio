@@ -1,12 +1,9 @@
-import Link from "next/link";
-import Image from "next/image";
 import { Header, Footer } from "@/components/header";
 import Reveal from "@/components/reveal";
 import PrintButton from "@/components/print-button";
 import { resumeIcons } from "@/components/resume-icons";
 import {
   profile,
-  projects,
   experience,
   resumeSkillGroups,
   externalProjects,
@@ -15,7 +12,7 @@ import {
 export const metadata = {
   title: "Резюме",
   description:
-    "Полное резюме прямо на сайте: навыки, путь, демонстрационные проекты и контакты — без необходимости что-либо скачивать.",
+    "Полное резюме прямо на сайте: навыки, путь, реальные проекты и контакты — без необходимости что-либо скачивать.",
 };
 
 export default function Resume() {
@@ -83,34 +80,9 @@ export default function Resume() {
 
         <Reveal>
           <section>
-            <h2>Демонстрационные проекты</h2>
+            <h2>Проекты</h2>
             <div className="resume-projects-grid">
-              {projects.map((p) => (
-                <article className="resume-project-card" key={p.slug}>
-                  <Link
-                    href={"/demos/" + p.slug}
-                    className={"project-cover has-preview " + p.color}
-                    aria-label={"Открыть демонстрацию: " + p.title}
-                  >
-                    <Image
-                      src={p.preview}
-                      alt={"Скриншот: " + p.title}
-                      width={1440}
-                      height={900}
-                      sizes="(max-width: 640px) 100vw, 33vw"
-                    />
-                    <div className="cover-bottom" aria-hidden="true">
-                      <span>{p.number}</span>
-                      <span>Открыть демо ↗</span>
-                    </div>
-                  </Link>
-                  <h3>
-                    <Link href={"/projects/" + p.slug}>{p.title} ↗</Link>
-                  </h3>
-                  <p>{p.solution}</p>
-                </article>
-              ))}
-              {externalProjects.map((p) => {
+              {externalProjects.map((p, i) => {
                 const BotIcon = resumeIcons.bot;
                 return (
                   <article className="resume-project-card" key={p.title}>
@@ -125,7 +97,7 @@ export default function Resume() {
                         <BotIcon />
                       </div>
                       <div className="cover-bottom" aria-hidden="true">
-                        <span>04</span>
+                        <span>0{i + 1}</span>
                         <span>GitHub ↗</span>
                       </div>
                     </a>

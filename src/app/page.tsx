@@ -1,29 +1,21 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Header, Footer } from "@/components/header";
 import Contact from "@/components/contact";
 import Reveal from "@/components/reveal";
 import { resumeIcons } from "@/components/resume-icons";
-import {
-  projects,
-  profile,
-  services,
-  process,
-  externalProjects,
-} from "@/content/profile";
+import { profile, services, process, externalProjects } from "@/content/profile";
 const techItems = [
   "TypeScript",
   "React",
   "Next.js",
   "Адаптивный дизайн",
-  "localStorage",
+  "OpenRouter",
   "Playwright",
   "Codex",
   "Claude Code",
 ];
 const stats = [
-  { value: "03", label: "демонстрационных проекта" },
-  { value: "17", label: "автотестов Playwright" },
+  { value: "03", label: "реальных проекта" },
   { value: "100%", label: "честного контента — без выдуманных кейсов" },
 ];
 export default function Home() {
@@ -60,34 +52,36 @@ export default function Home() {
           </div>
           <div className="hero-work">
             <div className="window-bar">
-              <span>ИЗБРАННЫЙ ПРОЕКТ</span>
+              <span>РЕАЛЬНЫЙ ПРОЕКТ</span>
               <span>01 / 03</span>
             </div>
             <div className="hero-preview">
-              <p>ЧИСТОЕ ПРОСТРАНСТВО</p>
+              <p>AI_AGENT_ARTIK</p>
               <h2>
-                Больше времени
+                Один агент,
                 <br />
-                для важного.
+                три интерфейса.
               </h2>
               <div className="preview-line" />
               <div className="preview-bottom">
                 <span>
-                  Уборка дома
+                  CLI · Telegram
                   <br />
-                  без лишних забот
+                  · веб-интерфейс
                 </span>
-                <Link
-                  href="/demos/cleaning"
-                  aria-label="Открыть демонстрацию клининга"
+                <a
+                  href="https://github.com/Artik-HP/AI_Agent_Artik"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Открыть репозиторий AI_Agent_Artik на GitHub"
                 >
                   ↗
-                </Link>
+                </a>
               </div>
             </div>
             <div className="preview-caption">
-              <span>Сайт услуг + калькулятор</span>
-              <span>Демонстрация</span>
+              <span>Node.js · AI-агент</span>
+              <span>GitHub</span>
             </div>
           </div>
         </section>
@@ -114,51 +108,16 @@ export default function Home() {
             <div>
               <p className="eyebrow">ПРАКТИКА ВМЕСТО ОБЕЩАНИЙ</p>
               <h2>
-                Избранные работы<span className="muted"> / 03</span>
+                Реальные работы<span className="muted"> / 03</span>
               </h2>
             </div>
             <p>
-              Три демонстрационных проекта.
-              <br />
-              Каждый можно открыть и попробовать.
+              Не демо для портфолио — рабочие инструменты, которыми
+              пользуюсь сам.
             </p>
           </Reveal>
           <Reveal className="project-grid">
-            {projects.map((p) => (
-              <article className="project" key={p.slug}>
-                <Link
-                  href={"/demos/" + p.slug}
-                  className={"project-cover has-preview " + p.color}
-                  aria-label={"Открыть демонстрацию: " + p.title}
-                >
-                  <Image
-                    src={p.preview}
-                    alt={"Скриншот: " + p.title}
-                    width={1440}
-                    height={900}
-                    sizes="(max-width: 640px) 100vw, 33vw"
-                  />
-                  <div className="cover-bottom" aria-hidden="true">
-                    <span>{p.number}</span>
-                    <span>Открыть демо ↗</span>
-                  </div>
-                </Link>
-                <div className="project-info">
-                  <p className="eyebrow">ДЕМОНСТРАЦИОННЫЙ ПРОЕКТ</p>
-                  <h3>{p.title}</h3>
-                  <p>{p.description}</p>
-                  <div className="tags">
-                    {p.tags.map((t) => (
-                      <span key={t}>{t}</span>
-                    ))}
-                  </div>
-                  <Link className="plain-link" href={"/projects/" + p.slug}>
-                    Подробнее о работе ↗
-                  </Link>
-                </div>
-              </article>
-            ))}
-            {externalProjects.map((p) => {
+            {externalProjects.map((p, i) => {
               const BotIcon = resumeIcons.bot;
               return (
                 <article className="project" key={p.title}>
@@ -173,7 +132,7 @@ export default function Home() {
                       <BotIcon />
                     </div>
                     <div className="cover-bottom" aria-hidden="true">
-                      <span>04</span>
+                      <span>0{i + 1}</span>
                       <span>GitHub ↗</span>
                     </div>
                   </a>

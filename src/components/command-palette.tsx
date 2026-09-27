@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { externalProjects } from "@/content/profile";
 
 const pages = [
   { label: "Главная", href: "/", group: "Портфолио" },
@@ -18,12 +19,11 @@ const pages = [
   { label: "Песочница", href: "/playground", group: "Навыки" },
   { label: "Код", href: "/code", group: "Навыки" },
   { label: "Сейчас", href: "/now", group: "Навыки" },
-  { label: "Проект: Чистое пространство", href: "/projects/cleaning", group: "Проекты" },
-  { label: "Проект: Форма и функция", href: "/projects/furniture", group: "Проекты" },
-  { label: "Проект: Всё по порядку", href: "/projects/requests", group: "Проекты" },
-  { label: "Демо: Чистое пространство", href: "/demos/cleaning", group: "Демонстрации" },
-  { label: "Демо: Форма и функция", href: "/demos/furniture", group: "Демонстрации" },
-  { label: "Демо: Всё по порядку", href: "/demos/requests", group: "Демонстрации" },
+  ...externalProjects.map((p) => ({
+    label: "Проект: " + p.title,
+    href: p.url,
+    group: "Проекты",
+  })),
   { label: "Политика конфиденциальности", href: "/privacy", group: "Прочее" },
 ];
 
@@ -78,7 +78,11 @@ export default function CommandPalette() {
 
   function go(href: string) {
     setOpen(false);
-    router.push(href);
+    if (href.startsWith("http")) {
+      window.open(href, "_blank", "noopener,noreferrer");
+    } else {
+      router.push(href);
+    }
   }
 
   if (!open) {

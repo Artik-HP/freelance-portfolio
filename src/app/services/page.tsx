@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Header, Footer } from "@/components/header";
 import Reveal from "@/components/reveal";
-import { services, projects } from "@/content/profile";
+import { services } from "@/content/profile";
 
 export const metadata = {
   title: "Услуги",
@@ -23,22 +23,14 @@ export default function Services() {
           </p>
         </Reveal>
         <Reveal className="service-detail-grid">
-          {services.map((s) => {
-            const related = projects.find((p) => p.slug === s.relatedProject);
-            return (
-              <div className="service-card" key={s.number}>
-                <span>{s.number}</span>
-                <h2>{s.title}</h2>
-                <p>{s.description}</p>
-                <p>{s.details}</p>
-                {related && (
-                  <Link className="plain-link" href={"/demos/" + related.slug}>
-                    Похожий пример: {related.title} ↗
-                  </Link>
-                )}
-              </div>
-            );
-          })}
+          {services.map((s) => (
+            <div className="service-card" key={s.number}>
+              <span>{s.number}</span>
+              <h2>{s.title}</h2>
+              <p>{s.description}</p>
+              <p>{s.details}</p>
+            </div>
+          ))}
         </Reveal>
         <Reveal className="actions services-cta">
           <Link className="button" href="/process">

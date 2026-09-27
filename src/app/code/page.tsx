@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Header, Footer } from "@/components/header";
 import Reveal from "@/components/reveal";
 import SectionNav from "@/components/section-nav";
@@ -10,46 +9,27 @@ export const metadata = {
     "Реальные фрагменты кода из этого репозитория, а не выдуманная статистика GitHub.",
 };
 
-const useLocalSnippet = `export function useLocal<T>(
-  key: string,
-  initial: T,
-  validate: (v: unknown) => v is T,
-) {
-  const raw = useSyncExternalStore(
-    subscribe,
-    () => {
-      try {
-        return localStorage.getItem(key);
-      } catch {
-        return "__storage_unavailable__";
-      }
-    },
-    () => null,
-  );
-  let value = initial;
-  let storageWarning =
-    raw === "__storage_unavailable__"
-      ? "Хранилище браузера недоступно. Сохранение изменений невозможно."
-      : "";
-  try {
-    if (raw) {
-      const parsed: unknown = JSON.parse(raw);
-      if (validate(parsed)) value = parsed;
-      else
-        storageWarning =
-          "Сохранённые данные повреждены. Показаны исходные демоданные.";
-    }
-  } catch {
-    if (!storageWarning)
-      storageWarning = "Сохранённые данные повреждены.";
+const cursorGlowSnippet = `function step() {
+  x += (targetX - x) * 0.14;
+  y += (targetY - y) * 0.14;
+  node.style.transform = \`translate3d(\${x}px, \${y}px, 0)\`;
+  if (Math.abs(targetX - x) > 0.5 || Math.abs(targetY - y) > 0.5) {
+    raf = requestAnimationFrame(step);
+  } else {
+    raf = null; // догнали курсор — не гоняем кадры вхолостую
   }
-  return [value, save, storageWarning] as const;
 }`;
 
-const calcSnippet = `const n = Number(area);
-const valid =
-  area.trim() !== "" && Number.isFinite(n) && n >= 10 && n <= 1000;
-const total = n * Number(rate) + (windows ? 600 : 0) + (oven ? 350 : 0);`;
+const reasoningFixSnippet = `body: JSON.stringify({
+  model: MODEL,
+  messages: [{ role: "system", content: SYSTEM_PROMPT }, ...history],
+  max_tokens: MAX_TOKENS,
+  temperature: 0.7,
+  // Без этого DeepSeek иногда тратил весь max_tokens на скрытое
+  // "размышление" и возвращал пустой content — баг нашёлся при
+  // тестировании, а не выдуман для этой страницы.
+  reasoning: { enabled: false },
+}),`;
 
 export default function Code() {
   return (
@@ -67,35 +47,36 @@ export default function Code() {
         </Reveal>
         <div className="stack">
           <Reveal>
-            <h2>Честное хранилище в браузере</h2>
+            <h2>Плавное свечение без лишней работы</h2>
             <p>
-              Хук <code className="mono">useLocal</code> из{" "}
-              <code className="mono">src/components/use-local.ts</code>{" "}
-              оборачивает localStorage через{" "}
-              <code className="mono">useSyncExternalStore</code>: данные
-              синхронизируются между вкладками, а повреждённые записи не
-              обрушивают интерфейс — вместо этого показывается предупреждение
-              и исходные демоданные.
+              Позиция свечения курсора (
+              <code className="mono">cursor-glow.tsx</code>) пишется прямо в
+              DOM через ref на каждый <code className="mono">requestAnimationFrame</code>,
+              а не через React state — иначе на каждый пиксель движения мыши
+              был бы ре-рендер. Цикл сам останавливается, как только
+              свечение догнало курсор, вместо бесконечного расчёта вхолостую.
             </p>
             <div className="code-block">
-              <div className="code-block-header">use-local.ts</div>
+              <div className="code-block-header">cursor-glow.tsx</div>
               <pre>
-                <code>{useLocalSnippet}</code>
+                <code>{cursorGlowSnippet}</code>
               </pre>
             </div>
           </Reveal>
           <Reveal>
-            <h2>Валидация вместо доверия к вводу</h2>
+            <h2>Найденный баг: пустые ответы от AI</h2>
             <p>
-              Из калькулятора демонстрации «Чистое пространство»: площадь
-              проверяется на пустоту, конечность и границы диапазона прежде,
-              чем участвовать в расчёте — некорректный ввод не превращается в{" "}
-              <code className="mono">NaN</code> на экране.
+              Чат-виджет использует reasoning-модель DeepSeek через
+              OpenRouter. Без флага ниже модель иногда тратила весь лимит
+              токенов на скрытое «размышление» и возвращала пустой ответ —
+              обнаружилось при живом тестировании, не в теории.
             </p>
             <div className="code-block">
-              <div className="code-block-header">demos/cleaning/page.tsx</div>
+              <div className="code-block-header">
+                src/app/api/chat/route.ts
+              </div>
               <pre>
-                <code>{calcSnippet}</code>
+                <code>{reasoningFixSnippet}</code>
               </pre>
             </div>
           </Reveal>
@@ -109,9 +90,14 @@ export default function Code() {
           >
             Профиль на GitHub ↗
           </a>
-          <Link className="plain-link" href="/projects/cleaning">
-            Смотреть проект целиком ↗
-          </Link>
+          <a
+            className="plain-link"
+            href="https://github.com/Artik-HP/freelance-portfolio"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Смотреть репозиторий целиком ↗
+          </a>
         </Reveal>
       </main>
       <Footer />

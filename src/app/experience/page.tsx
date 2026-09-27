@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Header, Footer } from "@/components/header";
 import Reveal from "@/components/reveal";
 import SectionNav from "@/components/section-nav";
-import { experience } from "@/content/profile";
+import { experience, profile } from "@/content/profile";
 
 export const metadata = {
   title: "Опыт",
@@ -38,9 +38,14 @@ export default function Experience() {
           </ol>
         </Reveal>
         <Reveal className="actions services-cta">
-          <Link className="button" href="/projects/cleaning">
-            Смотреть первый кейс ↗
-          </Link>
+          <a
+            className="button"
+            href={profile.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Реальные проекты на GitHub ↗
+          </a>
           <Link className="plain-link" href="/resume">
             Резюме целиком ↗
           </Link>

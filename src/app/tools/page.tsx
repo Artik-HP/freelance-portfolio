@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Header, Footer } from "@/components/header";
 import Reveal from "@/components/reveal";
 import SectionNav from "@/components/section-nav";
-import { tools } from "@/content/profile";
+import { tools, profile } from "@/content/profile";
 
 export const metadata = {
   title: "Инструменты",
@@ -35,9 +35,14 @@ export default function Tools() {
           ))}
         </Reveal>
         <Reveal className="actions services-cta">
-          <Link className="button" href="/projects/requests">
-            Пример в деле ↗
-          </Link>
+          <a
+            className="button"
+            href={profile.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Пример в деле на GitHub ↗
+          </a>
           <Link className="plain-link" href="/resume">
             Смотреть резюме ↗
           </Link>

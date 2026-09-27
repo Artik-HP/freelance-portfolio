@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { profile, projects } from "@/content/profile";
+import { profile, externalProjects } from "@/content/profile";
 
 function NavLink({
   href,
@@ -124,9 +124,11 @@ export function Footer() {
         <div>
           <h4>Проекты</h4>
           <ul>
-            {projects.map((p) => (
-              <li key={p.slug}>
-                <Link href={"/projects/" + p.slug}>{p.title}</Link>
+            {externalProjects.map((p) => (
+              <li key={p.title}>
+                <a href={p.url} target="_blank" rel="noopener noreferrer">
+                  {p.title}
+                </a>
               </li>
             ))}
           </ul>
