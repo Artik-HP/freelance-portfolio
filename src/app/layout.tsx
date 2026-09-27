@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { fontVariables } from "./fonts";
 import { profile } from "@/content/profile";
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             resolves on Vercel's edge network; everywhere else that's a
             guaranteed 404 on every single page. */}
         {process.env.VERCEL_ENV && <Analytics />}
+        {process.env.VERCEL_ENV && <SpeedInsights />}
       </body>
     </html>
   );
