@@ -7,6 +7,7 @@ import { getSiteUrl } from "@/lib/site";
 import CommandPalette from "@/components/command-palette";
 import ChatWidget from "@/components/chat-widget";
 import CursorGlow from "@/components/cursor-glow";
+import MotionFX from "@/components/motion-fx";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       {/* Extensions such as LanguageTool can add attributes before hydration. */}
       <body suppressHydrationWarning className="min-h-full flex flex-col">
         <CursorGlow />
+        <MotionFX />
         {children}
         <CommandPalette />
         <ChatWidget />

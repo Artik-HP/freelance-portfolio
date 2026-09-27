@@ -68,6 +68,8 @@ export default function Stack() {
                 />
               );
             })}
+            <circle cx="320" cy="320" r="64" className="stack-pulse" aria-hidden="true" />
+            <circle cx="320" cy="320" r="64" className="stack-pulse" aria-hidden="true" />
             <circle cx="320" cy="320" r="64" className="stack-node-center" />
             <text x="320" y="315" textAnchor="middle" className="stack-node-center-label">
               {center.label.split(" ")[0]}

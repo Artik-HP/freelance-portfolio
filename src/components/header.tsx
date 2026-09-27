@@ -50,7 +50,7 @@ export function Header() {
         <NavLink href="/skills">Навыки</NavLink>
         <NavLink href="/ai-lab">AI Lab</NavLink>
         <NavLink href="/resume" className="nav-resume">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
             <path
               d="M7 3.5h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1Z"
               stroke="currentColor"

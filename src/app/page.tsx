@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Header, Footer } from "@/components/header";
 import Contact from "@/components/contact";
 import Reveal from "@/components/reveal";
+import CountUp from "@/components/count-up";
 import { resumeIcons } from "@/components/resume-icons";
 import { profile, services, process, externalProjects } from "@/content/profile";
 const techItems = [
@@ -27,11 +28,17 @@ export default function Home() {
           <div>
             <p className="eyebrow">ВЕБ-РАЗРАБОТКА / ОТ ИДЕИ ДО ЗАПУСКА</p>
             <h1>
-              Ваш бизнес.
-              <br />
-              Новый <span>цифровой</span>
-              <br />
-              уровень.
+              <span className="hero-line">
+                <span>Ваш бизнес.</span>
+              </span>{" "}
+              <span className="hero-line">
+                <span>
+                  Новый <span className="hero-accent">цифровой</span>
+                </span>
+              </span>{" "}
+              <span className="hero-line">
+                <span>уровень.</span>
+              </span>
             </h1>
             <p className="hero-copy">
               Создаю понятные сайты и удобные интерфейсы для малого бизнеса. С
@@ -94,14 +101,16 @@ export default function Home() {
           <span className="sr-only">{techItems.join(", ")}</span>
         </Reveal>
         <section className="section stats-section">
-          <div className="stats-row">
+          <Reveal className="stats-row">
             {stats.map((s) => (
               <div className="stat-card" key={s.label}>
-                <strong>{s.value}</strong>
+                <strong>
+                  <CountUp value={s.value} />
+                </strong>
                 <span>{s.label}</span>
               </div>
             ))}
-          </div>
+          </Reveal>
         </section>
         <section id="projects" className="section">
           <Reveal className="section-heading">

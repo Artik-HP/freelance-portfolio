@@ -132,7 +132,12 @@ export default function ChatWidget() {
         ))}
         {pending && (
           <div className="chat-message chat-message-assistant chat-message-pending">
-            Печатает…
+            Печатает
+            <span className="typing-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
           </div>
         )}
       </div>

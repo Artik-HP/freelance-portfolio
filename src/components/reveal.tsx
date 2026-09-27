@@ -1,6 +1,14 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
+// Scroll-reveal wrapper. The server renders plain, fully visible content;
+// after hydration the wrapper is hidden (.reveal) and shown again
+// (.reveal-visible) once it scrolls into view — its children then rise in
+// one by one (stagger lives in globals.css, "MOTION SYSTEM").
+//
+// Both classes are toggled through classList instead of React state: the
+// className prop never changes, so React never re-renders this node and
+// never wipes a class the effect added. Skipped for prefers-reduced-motion.
 export default function Reveal({
   children,
   className = "",
@@ -9,7 +17,6 @@ export default function Reveal({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
@@ -19,21 +26,18 @@ export default function Reveal({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setVisible(true);
+          node.classList.add("reveal-visible");
           observer.disconnect();
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -60px 0px" },
+      { threshold: 0.12, rootMargin: "0px 0px -60px 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
   return (
-    <div
-      ref={ref}
-      className={`${className} ${visible ? "reveal-visible" : ""}`.trim()}
-    >
+    <div ref={ref} className={className || undefined}>
       {children}
     </div>
   );
