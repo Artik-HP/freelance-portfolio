@@ -252,6 +252,19 @@ export const resumeSkillGroups = [
     ],
   },
 ];
+// A real, independently-running project (not a portfolio demo): no local
+// screenshot or /demos page exists for it, so it's rendered with its own
+// card variant (external-cover) instead of reusing the `projects` shape
+// below, which assumes a real preview image and an on-site demo route.
+export const externalProjects = [
+  {
+    title: "AI_Agent_Artik",
+    url: "https://github.com/Artik-HP/AI_Agent_Artik",
+    description:
+      "Реальный рабочий инструмент, не демонстрация для портфолио. Один и тот же AI-агент на Node.js работает как консольный ассистент, Telegram-бот и веб-интерфейс: несколько ролей, долговременная память в PostgreSQL, работа с Excel/CSV (заказ поставщику, перенос товара между магазинами, отчёты). Развёрнут на Render с PM2 для круглосуточной работы.",
+    tags: ["Node.js", "Telegram-бот", "PostgreSQL"],
+  },
+];
 export const projects = [
   {
     slug: "cleaning",

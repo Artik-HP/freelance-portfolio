@@ -9,6 +9,7 @@ import {
   projects,
   experience,
   resumeSkillGroups,
+  externalProjects,
 } from "@/content/profile";
 
 export const metadata = {
@@ -109,6 +110,34 @@ export default function Resume() {
                   <p>{p.solution}</p>
                 </article>
               ))}
+              {externalProjects.map((p) => {
+                const BotIcon = resumeIcons.bot;
+                return (
+                  <article className="resume-project-card" key={p.title}>
+                    <a
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="project-cover external-cover"
+                      aria-label={"Открыть на GitHub: " + p.title}
+                    >
+                      <div className="external-cover-icon">
+                        <BotIcon />
+                      </div>
+                      <div className="cover-bottom" aria-hidden="true">
+                        <span>04</span>
+                        <span>GitHub ↗</span>
+                      </div>
+                    </a>
+                    <h3>
+                      <a href={p.url} target="_blank" rel="noopener noreferrer">
+                        {p.title} ↗
+                      </a>
+                    </h3>
+                    <p>{p.description}</p>
+                  </article>
+                );
+              })}
             </div>
           </section>
         </Reveal>

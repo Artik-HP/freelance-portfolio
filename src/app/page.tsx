@@ -3,7 +3,14 @@ import Image from "next/image";
 import { Header, Footer } from "@/components/header";
 import Contact from "@/components/contact";
 import Reveal from "@/components/reveal";
-import { projects, profile, services, process } from "@/content/profile";
+import { resumeIcons } from "@/components/resume-icons";
+import {
+  projects,
+  profile,
+  services,
+  process,
+  externalProjects,
+} from "@/content/profile";
 const techItems = [
   "TypeScript",
   "React",
@@ -151,6 +158,46 @@ export default function Home() {
                 </div>
               </article>
             ))}
+            {externalProjects.map((p) => {
+              const BotIcon = resumeIcons.bot;
+              return (
+                <article className="project" key={p.title}>
+                  <a
+                    href={p.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="project-cover external-cover"
+                    aria-label={"Открыть на GitHub: " + p.title}
+                  >
+                    <div className="external-cover-icon">
+                      <BotIcon />
+                    </div>
+                    <div className="cover-bottom" aria-hidden="true">
+                      <span>04</span>
+                      <span>GitHub ↗</span>
+                    </div>
+                  </a>
+                  <div className="project-info">
+                    <p className="eyebrow">РЕАЛЬНЫЙ ПРОЕКТ · GITHUB</p>
+                    <h3>{p.title}</h3>
+                    <p>{p.description}</p>
+                    <div className="tags">
+                      {p.tags.map((t) => (
+                        <span key={t}>{t}</span>
+                      ))}
+                    </div>
+                    <a
+                      className="plain-link"
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Открыть репозиторий ↗
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
           </Reveal>
         </section>
         <section className="section services" id="services">

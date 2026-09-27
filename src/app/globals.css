@@ -757,6 +757,27 @@ h3 {
   color: #3e4780;
   --accent: #8b93f5;
 }
+.project-cover.external-cover {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--text-secondary);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+.project-cover.external-cover:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 26px 50px -22px color-mix(in srgb, var(--cyan) 45%, transparent);
+}
+.external-cover-icon {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cyan);
+}
+.external-cover-icon svg {
+  width: 48px;
+  height: 48px;
+}
 .cover-bottom {
   display: flex;
   justify-content: space-between;
