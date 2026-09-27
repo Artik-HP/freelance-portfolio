@@ -211,7 +211,12 @@ h3 {
   padding-left: 48px;
   padding-right: 48px;
 }
+/* Full-bleed bar (its content still lines up with the 1280px column), so
+   the page artwork doesn't show a hard-edged dark box behind the header. */
 .header {
+  max-width: none;
+  padding-left: max(48px, calc((100% - 1280px) / 2 + 48px));
+  padding-right: max(48px, calc((100% - 1280px) / 2 + 48px));
   width: 100%;
   display: flex;
   align-items: center;
@@ -397,28 +402,41 @@ h3 {
   position: relative;
   overflow: hidden;
 }
+/* The photo fades out on every side (mask, not a solid colour) so it melts
+   into the page artwork behind it instead of ending in a hard edge. The
+   outer 60px stay fully transparent: .hero clips this layer 40px in, and
+   the Ken Burns zoom below moves it around a little. */
 .hero::before {
   content: "";
   position: absolute;
   inset: -40px;
   z-index: -1;
   background-image: linear-gradient(
-      180deg,
-      var(--background) 0%,
-      color-mix(in srgb, var(--background) 40%, transparent) 35%,
-      color-mix(in srgb, var(--background) 40%, transparent) 65%,
-      var(--background) 100%
-    ),
-    linear-gradient(
       90deg,
-      var(--background) 0%,
-      color-mix(in srgb, var(--background) 25%, transparent) 45%,
-      transparent 100%
+      color-mix(in srgb, var(--background) 75%, transparent) 0%,
+      color-mix(in srgb, var(--background) 35%, transparent) 45%,
+      color-mix(in srgb, var(--background) 20%, transparent) 100%
     ),
     url("/hero-bg.webp");
-  background-size: cover, cover, cover;
-  background-position: center, center, center;
+  background-size: cover, cover;
+  background-position: center, center;
   background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(
+      180deg,
+      transparent 0 60px,
+      #000 220px calc(100% - 260px),
+      transparent calc(100% - 60px)
+    ),
+    linear-gradient(90deg, transparent 0 60px, #000 240px calc(100% - 240px), transparent calc(100% - 60px));
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(
+      180deg,
+      transparent 0 60px,
+      #000 220px calc(100% - 260px),
+      transparent calc(100% - 60px)
+    ),
+    linear-gradient(90deg, transparent 0 60px, #000 240px calc(100% - 240px), transparent calc(100% - 60px));
+  mask-composite: intersect;
 }
 .eyebrow {
   font-family: var(--font-code);
@@ -2260,6 +2278,36 @@ body::before {
   }
 }
 
+/* --- Page artwork: each page's own picture, fixed behind everything ----- */
+/* It doesn't scroll with the page, so the picture is behind every screen,
+   not just the first. Which picture: "PER-PAGE BACKGROUNDS" at the end of
+   this file; the pictures are drawn by scripts/backgrounds. */
+body::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh; /* no jump when a phone's address bar hides */
+  z-index: -2;
+  pointer-events: none;
+  background-image: var(--page-scrim, none), var(--page-art, none);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+@media (max-aspect-ratio: 4/5) {
+  body::after {
+    background-image: var(--page-scrim, none), var(--page-art-tall, var(--page-art, none));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body::after {
+    transition: background-image 0.6s ease;
+  }
+}
+
 /* --- Page transition: every route's <main> glides in on navigation ------ */
 body > main {
   animation: page-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
@@ -3576,6 +3624,7 @@ body > main {
     animation: none !important;
   }
   body::before,
+  body::after,
   .scroll-progress,
   .cursor-ring {
     display: none !important;
@@ -4108,6 +4157,97 @@ main[data-page="services"] :is(h1, h2) {
     font-size: 28px;
   }
 }
+
+/* ==========================================================================
+   PER-PAGE BACKGROUNDS
+   The picture behind each page (the layer itself: "Page artwork").
+   --page-art is for wide screens, --page-art-tall for upright phones and
+   tablets. --page-scrim dims the picture so text on it stays readable.
+   Browsers without :has() simply keep the plain dark background.
+   ========================================================================== */
+body:has(> main[data-page]) {
+  --page-scrim: linear-gradient(
+    90deg,
+    rgba(10, 11, 14, 0.3),
+    rgba(10, 11, 14, 0.55) 18%,
+    rgba(10, 11, 14, 0.55) 82%,
+    rgba(10, 11, 14, 0.3)
+  );
+}
+@media (max-aspect-ratio: 4/5) {
+  body:has(> main[data-page]) {
+    --page-scrim: linear-gradient(rgba(10, 11, 14, 0.5), rgba(10, 11, 14, 0.5));
+  }
+}
+body:has(> main[data-page="home"]) {
+  --page-art: url("/backgrounds/home.webp");
+  --page-art-tall: url("/backgrounds/home-tall.webp");
+}
+body:has(> main[data-page="about"]) {
+  --page-art: url("/backgrounds/about.webp");
+  --page-art-tall: url("/backgrounds/about-tall.webp");
+}
+body:has(> main[data-page="services"]) {
+  --page-art: url("/backgrounds/services.webp");
+  --page-art-tall: url("/backgrounds/services-tall.webp");
+}
+body:has(> main[data-page="process"]) {
+  --page-art: url("/backgrounds/process.webp");
+  --page-art-tall: url("/backgrounds/process-tall.webp");
+}
+body:has(> main[data-page="contact"]) {
+  --page-art: url("/backgrounds/contact.webp");
+  --page-art-tall: url("/backgrounds/contact-tall.webp");
+}
+body:has(> main[data-page="skills"]) {
+  --page-art: url("/backgrounds/skills.webp");
+  --page-art-tall: url("/backgrounds/skills-tall.webp");
+}
+body:has(> main[data-page="automation"]) {
+  --page-art: url("/backgrounds/automation.webp");
+  --page-art-tall: url("/backgrounds/automation-tall.webp");
+}
+body:has(> main[data-page="stack"]) {
+  --page-art: url("/backgrounds/stack.webp");
+  --page-art-tall: url("/backgrounds/stack-tall.webp");
+}
+body:has(> main[data-page="tools"]) {
+  --page-art: url("/backgrounds/tools.webp");
+  --page-art-tall: url("/backgrounds/tools-tall.webp");
+}
+body:has(> main[data-page="experience"]) {
+  --page-art: url("/backgrounds/experience.webp");
+  --page-art-tall: url("/backgrounds/experience-tall.webp");
+}
+body:has(> main[data-page="ai-lab"]) {
+  --page-art: url("/backgrounds/ai-lab.webp");
+  --page-art-tall: url("/backgrounds/ai-lab-tall.webp");
+}
+body:has(> main[data-page="playground"]) {
+  --page-art: url("/backgrounds/playground.webp");
+  --page-art-tall: url("/backgrounds/playground-tall.webp");
+}
+body:has(> main[data-page="code"]) {
+  --page-art: url("/backgrounds/code.webp");
+  --page-art-tall: url("/backgrounds/code-tall.webp");
+}
+body:has(> main[data-page="now"]) {
+  --page-art: url("/backgrounds/now.webp");
+  --page-art-tall: url("/backgrounds/now-tall.webp");
+}
+body:has(> main[data-page="resume"]) {
+  --page-art: url("/backgrounds/resume.webp");
+  --page-art-tall: url("/backgrounds/resume-tall.webp");
+}
+body:has(> main[data-page="privacy"]) {
+  --page-art: url("/backgrounds/privacy.webp");
+  --page-art-tall: url("/backgrounds/privacy-tall.webp");
+}
+body:has(> main[data-page="not-found"]) {
+  --page-art: url("/backgrounds/not-found.webp");
+  --page-art-tall: url("/backgrounds/not-found-tall.webp");
+}
+
 .skills-more {
   margin-top: 24px;
 }
