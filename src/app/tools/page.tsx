@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Header, Footer } from "@/components/header";
 import Reveal from "@/components/reveal";
+import SectionNav from "@/components/section-nav";
 import { tools } from "@/content/profile";
 
 export const metadata = {
@@ -13,6 +14,7 @@ export default function Tools() {
     <>
       <Header />
       <main className="case section page-intro dot-grid">
+        <SectionNav />
         <Reveal>
           <p className="eyebrow">СТЕК</p>
           <h1>Инструменты</h1>

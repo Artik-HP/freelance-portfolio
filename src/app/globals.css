@@ -2046,6 +2046,41 @@ input[type="color"] {
     max-height: calc(100vh - 96px);
   }
 }
+
+/* Sub-navigation for the skills/practice page cluster (see SectionNav). */
+.section-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 32px;
+  scrollbar-width: thin;
+}
+.section-tab {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--line);
+  color: var(--text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+.section-tab:hover {
+  border-color: var(--text-secondary);
+  color: var(--foreground);
+}
+.section-tab[aria-current="page"] {
+  background: color-mix(in srgb, var(--blue) 16%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--blue) 45%, transparent);
+  color: var(--foreground);
+  font-weight: 500;
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-tab {
+    transition: none;
+  }
+}
 @media (max-width: 900px) {
   .header,
   .hero,

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Header, Footer } from "@/components/header";
 import Reveal from "@/components/reveal";
+import SectionNav from "@/components/section-nav";
 import { stack } from "@/content/profile";
 
 export const metadata = {
@@ -41,6 +42,7 @@ export default function Stack() {
     <>
       <Header />
       <main className="case section page-intro">
+        <SectionNav />
         <Reveal>
           <p className="eyebrow">СТРУКТУРА СТЕКА</p>
           <h1>Карта стека</h1>

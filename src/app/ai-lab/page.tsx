@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Header, Footer } from "@/components/header";
 import Reveal from "@/components/reveal";
+import SectionNav from "@/components/section-nav";
 
 export const metadata = {
   title: "AI Lab",
@@ -36,6 +37,7 @@ export default function AiLab() {
     <>
       <Header />
       <main className="case section page-intro dot-grid">
+        <SectionNav />
         <Reveal>
           <p className="eyebrow">БЕЗ ИМИТАЦИИ</p>
           <h1>Как я работаю с AI</h1>

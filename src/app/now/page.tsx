@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Header, Footer } from "@/components/header";
 import Reveal from "@/components/reveal";
+import SectionNav from "@/components/section-nav";
 import { now } from "@/content/profile";
 
 export const metadata = {
@@ -13,6 +14,7 @@ export default function Now() {
     <>
       <Header />
       <main className="case section page-intro">
+        <SectionNav />
         <Reveal>
           <p className="eyebrow">/NOW</p>
           <h1>Чем занят сейчас</h1>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Header, Footer } from "@/components/header";
 import Reveal from "@/components/reveal";
+import SectionNav from "@/components/section-nav";
 import {
   MagneticButton,
   CursorGlow,
@@ -18,6 +19,7 @@ export default function Playground() {
     <>
       <Header />
       <main className="case section page-intro">
+        <SectionNav />
         <Reveal>
           <p className="eyebrow">БЕЗ СКРИНШОТОВ</p>
           <h1>Живые эксперименты</h1>

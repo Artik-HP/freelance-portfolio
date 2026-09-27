@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Header, Footer } from "@/components/header";
 import Reveal from "@/components/reveal";
+import SectionNav from "@/components/section-nav";
 import { experience } from "@/content/profile";
 
 export const metadata = {
@@ -14,6 +15,7 @@ export default function Experience() {
     <>
       <Header />
       <main className="case section page-intro">
+        <SectionNav />
         <Reveal>
           <p className="eyebrow">КАК Я К ЭТОМУ ПРИШЁЛ</p>
           <h1>Опыт</h1>

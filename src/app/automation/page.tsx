@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Header, Footer } from "@/components/header";
 import Reveal from "@/components/reveal";
+import SectionNav from "@/components/section-nav";
 import { automation, automationSkills } from "@/content/profile";
 
 export const metadata = {
@@ -14,6 +15,7 @@ export default function Automation() {
     <>
       <Header />
       <main className="case section page-intro">
+        <SectionNav />
         <Reveal>
           <p className="eyebrow">NODE.JS / БОТЫ / AI-АГЕНТЫ</p>
           <h1>Автоматизация и AI</h1>
