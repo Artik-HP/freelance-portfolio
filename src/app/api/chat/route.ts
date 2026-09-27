@@ -4,6 +4,7 @@ import {
   CHAT_MAX_MESSAGE_LENGTH,
   type ChatMessage,
 } from "@/lib/chat";
+import { SYSTEM_PROMPT, pageContext } from "@/lib/site-knowledge";
 
 // Stateless proxy to a single OpenRouter model — see AGENTS.md's "Exception"
 // note for why this is allowed to exist on a stage that otherwise has no
@@ -13,19 +14,9 @@ const MODEL = "deepseek/deepseek-v4-flash";
 const MAX_TOKENS = 500;
 const REQUEST_TIMEOUT_MS = 20_000;
 
-// TODO(human): write the system prompt the model receives before every
-// message — 2-10 lines. This is the one real design decision in this file:
-// what is this bot for, what tone should it use, and what should it refuse?
-// A few things worth deciding explicitly:
-//  - Should it stay on topics related to this portfolio/Artem's work, or is
-//    open-ended chat fine? (There's no retrieval here — it won't actually
-//    know profile.ts content unless you paste facts into this prompt.)
-//  - It should say plainly that it's an independent LLM via OpenRouter, not
-//    Artem himself — the honesty rule (AGENTS.md) applies to what it claims
-//    about itself too.
-//  - Keep it short: a long system prompt is billed as input tokens on every
-//    single message.
-const SYSTEM_PROMPT = ``;
+// The system prompt is built from the site's own content (src/content) in
+// src/lib/site-knowledge.ts, so the bot knows services, projects, skills and
+// the page map — and says so honestly when something isn't on the site.
 
 function isValidHistory(value: unknown): value is ChatMessage[] {
   return (
@@ -63,6 +54,8 @@ export async function POST(req: NextRequest) {
   }
 
   const history = (body as { messages?: unknown } | null)?.messages;
+  // Path of the page the visitor has open; ignored unless it's a real route.
+  const page = (body as { page?: unknown } | null)?.page;
   if (!isValidHistory(history)) {
     return NextResponse.json(
       {
@@ -87,9 +80,10 @@ export async function POST(req: NextRequest) {
         },
         body: JSON.stringify({
           model: MODEL,
-          messages: [{ role: "system", content: SYSTEM_PROMPT }, ...history],
+          messages: [{ role: "system", content: SYSTEM_PROMPT }, ...pageContext(page), ...history],
           max_tokens: MAX_TOKENS,
-          temperature: 0.7,
+          // Low-ish: answers should stick to the site's facts, not improvise.
+          temperature: 0.4,
           // DeepSeek V4 Flash is a reasoning model: left on, it spends
           // completion tokens "thinking" before it ever writes a visible
           // answer, and a modest max_tokens can be exhausted by that phase

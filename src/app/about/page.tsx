@@ -13,7 +13,7 @@ export default function About() {
   return (
     <>
       <Header />
-      <main className="case section page-intro page-about">
+      <main data-section="portfolio" className="case section page-intro page-about">
         <Reveal>
           <p className="eyebrow">ОБО МНЕ</p>
           <h1>Привет, я {profile.name}.</h1>

@@ -2,29 +2,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { externalProjects } from "@/content/profile";
+import { sitePages } from "@/content/site-map";
 
+// Same page list the AI chat knows (src/content/site-map.ts), plus the real
+// GitHub projects, with service pages last.
+const toItem = (p: (typeof sitePages)[number]) => ({ label: p.title, href: p.href });
 const pages = [
-  { label: "Главная", href: "/", group: "Портфолио" },
-  { label: "О себе", href: "/about", group: "Портфолио" },
-  { label: "Услуги", href: "/services", group: "Портфолио" },
-  { label: "Процесс работы", href: "/process", group: "Портфолио" },
-  { label: "Резюме", href: "/resume", group: "Портфолио" },
-  { label: "Контакты", href: "/contact", group: "Портфолио" },
-  { label: "Навыки", href: "/skills", group: "Навыки" },
-  { label: "Автоматизация и AI", href: "/automation", group: "Навыки" },
-  { label: "Карта стека", href: "/stack", group: "Навыки" },
-  { label: "Инструменты", href: "/tools", group: "Навыки" },
-  { label: "Опыт", href: "/experience", group: "Навыки" },
-  { label: "AI Lab", href: "/ai-lab", group: "Навыки" },
-  { label: "Песочница", href: "/playground", group: "Навыки" },
-  { label: "Код", href: "/code", group: "Навыки" },
-  { label: "Сейчас", href: "/now", group: "Навыки" },
-  ...externalProjects.map((p) => ({
-    label: "Проект: " + p.title,
-    href: p.url,
-    group: "Проекты",
-  })),
-  { label: "Политика конфиденциальности", href: "/privacy", group: "Прочее" },
+  ...sitePages.filter((p) => p.section !== "service").map(toItem),
+  ...externalProjects.map((p) => ({ label: "Проект: " + p.title, href: p.url })),
+  ...sitePages.filter((p) => p.section === "service").map(toItem),
 ];
 
 export default function CommandPalette() {

@@ -13,7 +13,7 @@ export default function Services() {
   return (
     <>
       <Header />
-      <main className="section page-intro">
+      <main data-section="portfolio" className="section page-intro">
         <Reveal>
           <p className="eyebrow">ЧЕМ МОГУ ПОМОЧЬ</p>
           <h1>Услуги</h1>

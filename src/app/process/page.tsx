@@ -13,7 +13,7 @@ export default function Process() {
   return (
     <>
       <Header />
-      <main className="case section page-intro">
+      <main data-section="portfolio" className="case section page-intro">
         <Reveal>
           <p className="eyebrow">КАК ЭТО РАБОТАЕТ</p>
           <h1>Процесс работы</h1>

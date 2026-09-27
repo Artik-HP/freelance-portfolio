@@ -22,9 +22,9 @@ const cursorGlowSnippet = `function step() {
 
 const reasoningFixSnippet = `body: JSON.stringify({
   model: MODEL,
-  messages: [{ role: "system", content: SYSTEM_PROMPT }, ...history],
+  messages: [{ role: "system", content: SYSTEM_PROMPT }, ...pageContext(page), ...history],
   max_tokens: MAX_TOKENS,
-  temperature: 0.7,
+  temperature: 0.4,
   // Без этого DeepSeek иногда тратил весь max_tokens на скрытое
   // "размышление" и возвращал пустой content — баг нашёлся при
   // тестировании, а не выдуман для этой страницы.
@@ -35,7 +35,7 @@ export default function Code() {
   return (
     <>
       <Header />
-      <main className="case section page-intro">
+      <main data-section="practice" className="case section page-intro">
         <SectionNav />
         <Reveal>
           <p className="eyebrow">РЕАЛЬНЫЙ КОД</p>

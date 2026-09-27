@@ -1,21 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { sitePages } from "@/content/site-map";
 
 // Sub-navigation shown at the top of every page in the "skills & practice"
 // cluster, so visitors don't have to scroll to the footer to see what else
-// is here. Order matches the footer/command-palette listing.
-const sections = [
-  { label: "Навыки", href: "/skills" },
-  { label: "Автоматизация и AI", href: "/automation" },
-  { label: "Карта стека", href: "/stack" },
-  { label: "Инструменты", href: "/tools" },
-  { label: "Опыт", href: "/experience" },
-  { label: "AI Lab", href: "/ai-lab" },
-  { label: "Песочница", href: "/playground" },
-  { label: "Код", href: "/code" },
-  { label: "Сейчас", href: "/now" },
-];
+// is here. The list comes from src/content/site-map.ts (section "practice").
+const sections = sitePages
+  .filter((p) => p.section === "practice")
+  .map((p) => ({ label: p.title, href: p.href }));
 
 export default function SectionNav() {
   const pathname = usePathname();

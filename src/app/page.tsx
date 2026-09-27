@@ -23,14 +23,11 @@ export default function Home() {
   return (
     <>
       <Header />
-      <main>
+      <main data-section="portfolio">
         <section className="hero">
           <div>
             <p className="eyebrow">ВЕБ-РАЗРАБОТКА / ОТ ИДЕИ ДО ЗАПУСКА</p>
             <h1>
-              <span className="hero-line">
-                <span>Ваш бизнес.</span>
-              </span>{" "}
               <span className="hero-line">
                 <span>
                   Новый <span className="hero-accent">цифровой</span>

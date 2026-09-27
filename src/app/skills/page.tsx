@@ -13,7 +13,7 @@ export default function Skills() {
   return (
     <>
       <Header />
-      <main className="case section page-intro">
+      <main data-section="practice" className="case section page-intro">
         <SectionNav />
         <Reveal>
           <p className="eyebrow">МАТРИЦА НАВЫКОВ</p>

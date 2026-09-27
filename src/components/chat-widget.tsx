@@ -1,6 +1,68 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CHAT_MAX_MESSAGE_LENGTH, type ChatMessage } from "@/lib/chat";
+import { sitePages } from "@/content/site-map";
+import { profile, externalProjects } from "@/content/profile";
+
+// Links the bot is allowed to produce. Only exact site routes and the URLs /
+// email that are already on the site become clickable — anything else the
+// model writes stays plain text, so a manipulated answer can't turn into a
+// phishing link.
+const INTERNAL_LINKS = sitePages.map((p) => p.href).filter((href) => href !== "/");
+const EXTERNAL_LINKS = [profile.github, profile.freelance, ...externalProjects.map((p) => p.url)].filter(
+  Boolean,
+);
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const LINK_RE = new RegExp(
+  `(?<![\\w/.-])(${[...EXTERNAL_LINKS, profile.email, ...INTERNAL_LINKS]
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRe)
+    .join("|")})(?![\\w/-])`,
+  "g",
+);
+
+// The prompt asks for plain text, but models slip into markdown now and then.
+function stripMarkdown(text: string) {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, "$1 ($2)")
+    .replace(/`([^`\n]+)`/g, "$1");
+}
+
+function renderReply(raw: string) {
+  const text = stripMarkdown(raw);
+  const parts: React.ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(LINK_RE)) {
+    const token = m[0];
+    const at = m.index ?? 0;
+    if (at > last) parts.push(text.slice(last, at));
+    if (token === profile.email) {
+      parts.push(
+        <a key={at} href={"mailto:" + token}>
+          {token}
+        </a>,
+      );
+    } else if (token.startsWith("/")) {
+      parts.push(
+        <Link key={at} href={token}>
+          {token}
+        </Link>,
+      );
+    } else {
+      parts.push(
+        <a key={at} href={token} target="_blank" rel="noopener noreferrer">
+          {token}
+        </a>,
+      );
+    }
+    last = at + token.length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
+}
 
 // Floating widget, mounted once in the root layout so it's present on every
 // route. Deliberately keeps no server-side memory: the whole transcript
@@ -8,6 +70,7 @@ import { CHAT_MAX_MESSAGE_LENGTH, type ChatMessage } from "@/lib/chat";
 // Reloading the page clears it — see AGENTS.md's chat-widget exception for
 // why that trade-off (no database, this stage) is the point, not a bug.
 export default function ChatWidget() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -57,7 +120,9 @@ export default function ChatWidget() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next }),
+        // `page` lets the bot answer "what's on this page?"; the server only
+        // accepts paths that exist in the site map.
+        body: JSON.stringify({ messages: next, page: pathname }),
       });
       const data = (await res.json()) as { reply?: string; error?: string };
       const reply = data.reply;
@@ -120,14 +185,16 @@ export default function ChatWidget() {
       <div className="chat-widget-messages" ref={listRef} aria-live="polite">
         {messages.length === 0 && (
           <p className="chat-widget-empty">
-            Это независимая языковая модель, а не Артём и не запись его
-            ответов. История разговора нигде не сохраняется на сервере — она
+            Это языковая модель, а не Артём и не запись его ответов. Она знает
+            содержимое этого сайта — услуги, проекты, навыки, резюме — и
+            подскажет, где что найти. Договориться о проекте можно только с
+            Артёмом напрямую. История разговора не сохраняется на сервере — она
             живёт только в этой открытой вкладке.
           </p>
         )}
         {messages.map((m, i) => (
           <div key={i} className={"chat-message chat-message-" + m.role}>
-            {m.content}
+            {m.role === "assistant" ? renderReply(m.content) : m.content}
           </div>
         ))}
         {pending && (

@@ -61,12 +61,41 @@
   --z-header: 50;
   --z-chat: 200;
   --z-palette: 300;
+
+  /* Typography — the "portfolio" pair is the default. Other sections swap
+     these tokens below, keyed off <main data-section="…"> (set per page). */
+  --font-body: var(--ff-onest), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-display: var(--ff-manrope), var(--ff-onest), system-ui, sans-serif;
+  --font-code: var(--ff-jetbrains), ui-monospace, "Cascadia Code", Consolas, monospace;
+  --display-weight: 700;
+  --display-tracking: -0.04em;
+}
+/* Навыки и практика: широкий технический Unbounded + IBM Plex Sans */
+body:has(> main[data-section="practice"]) {
+  --font-body: var(--ff-plex), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-display: var(--ff-unbounded), var(--ff-plex), system-ui, sans-serif;
+  --display-weight: 500;
+  --display-tracking: -0.025em;
+}
+/* Резюме: классический антиквенный Playfair Display + Golos Text */
+body:has(> main[data-section="resume"]) {
+  --font-body: var(--ff-golos), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-display: var(--ff-playfair), Georgia, "Times New Roman", serif;
+  --display-weight: 600;
+  --display-tracking: -0.01em;
+}
+/* Служебные (политика, 404): мягкий округлый Comfortaa + Rubik */
+body:has(> main[data-section="service"]) {
+  --font-body: var(--ff-rubik), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-display: var(--ff-comfortaa), var(--ff-rubik), system-ui, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.02em;
 }
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), Arial, Helvetica, sans-serif;
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
 }
 * {
   box-sizing: border-box;
@@ -91,12 +120,12 @@ body {
     radial-gradient(800px circle at 50% 100%, rgba(53, 224, 196, 0.07), transparent 60%);
   background-repeat: no-repeat;
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.65;
 }
 .mono {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-code);
 }
 .cursor-glow {
   position: fixed;
@@ -159,8 +188,15 @@ p {
 h1,
 h2,
 h3 {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
   line-height: 1.12;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--display-tracking);
+  overflow-wrap: break-word;
+}
+.brand,
+.error-code {
+  font-family: var(--font-display);
 }
 p {
   color: var(--text-secondary);
@@ -403,7 +439,7 @@ h3 {
   background-repeat: no-repeat;
 }
 .eyebrow {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-code);
   font-size: 12px;
   letter-spacing: 0.08em;
   font-weight: 500;
@@ -647,7 +683,7 @@ h3 {
   animation: marquee-scroll 32s linear infinite;
 }
 .marquee-track span {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-code);
   padding: 7px 16px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -686,7 +722,7 @@ h3 {
 }
 .stat-card strong {
   display: block;
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-code);
   font-size: 38px;
   font-weight: 700;
   color: var(--blue);
@@ -788,7 +824,7 @@ h3 {
   flex-wrap: wrap;
 }
 .tags span {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-code);
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 4px 11px;
@@ -813,7 +849,7 @@ h3 {
   padding-left: 12px;
 }
 .service > span {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-code);
   color: var(--text-muted);
   transition: transform 0.25s ease, color 0.25s ease;
 }
@@ -843,7 +879,7 @@ h3 {
   padding: 0 0 32px;
 }
 .steps li > span {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-code);
   color: var(--blue);
   font-size: 13px;
   font-weight: 600;
@@ -960,7 +996,7 @@ h3 {
   color: var(--text-muted);
 }
 .footer h4 {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-code);
   font-size: 12px;
   letter-spacing: 0.04em;
   color: var(--text-muted);
@@ -1201,7 +1237,7 @@ select:focus {
   box-shadow: 0 26px 50px -28px rgba(0, 0, 0, 0.8);
 }
 .service-card > span {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-code);
   font-size: 13px;
   font-weight: 600;
   color: var(--blue);
@@ -1225,7 +1261,7 @@ select:focus {
   background: var(--surface);
 }
 .tool-group h3 {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-code);
   font-size: 14px;
   font-weight: 500;
   color: var(--text-secondary);
@@ -1277,7 +1313,7 @@ select:focus {
   padding-bottom: 0;
 }
 .process-detail li > span {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-code);
   position: relative;
   z-index: 1;
   color: var(--blue);
@@ -1312,7 +1348,7 @@ select:focus {
   gap: 40px;
 }
 .contact-card h3 {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-code);
   font-size: 13px;
   letter-spacing: 0.02em;
   color: var(--text-muted);
@@ -1357,7 +1393,7 @@ select:focus {
   align-items: center;
   padding: 12px 16px;
   border-bottom: 1px solid var(--line);
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-code);
   font-size: 12px;
   color: var(--text-muted);
 }
@@ -1375,7 +1411,7 @@ select:focus {
   margin: 0;
   padding: 20px;
   overflow-x: auto;
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-code);
   font-size: 12.5px;
   line-height: 1.7;
   color: var(--text-secondary);
@@ -1407,18 +1443,18 @@ select:focus {
 }
 .stack-node-center-label {
   fill: var(--foreground);
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-code);
   font-size: 20px;
   font-weight: 700;
 }
 .stack-node-center-sub {
   fill: var(--text-muted);
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-code);
   font-size: 11px;
 }
 .stack-node-label {
   fill: var(--text-secondary);
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-code);
   font-size: 13px;
 }
 .stack-legend {
@@ -1527,7 +1563,7 @@ select:focus {
 }
 .cursor-glow-panel span {
   position: relative;
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-code);
   font-size: 12px;
   color: var(--text-muted);
   pointer-events: none;
@@ -3261,4 +3297,27 @@ body > main {
   .resume-meta-row {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+/* Unbounded is a wide display face — the practice section's page titles
+   get their own, smaller scale so long words ("Автоматизация") fit. */
+body:has(> main[data-section="practice"]) .case h1 {
+  font-size: 50px;
+}
+@media (max-width: 640px) {
+  body:has(> main[data-section="practice"]) .case h1 {
+    font-size: 30px;
+  }
+  body:has(> main[data-section="practice"]) h2 {
+    font-size: 24px;
+  }
+}
+.chat-message a {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.chat-message a:hover {
+  color: var(--foreground);
 }
