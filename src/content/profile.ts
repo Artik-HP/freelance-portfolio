@@ -264,6 +264,13 @@ export const externalProjects = [
       "Реальный рабочий инструмент, не демонстрация для портфолио. Один и тот же AI-агент на Node.js работает как консольный ассистент, Telegram-бот и веб-интерфейс: несколько ролей, долговременная память в PostgreSQL, работа с Excel/CSV (заказ поставщику, перенос товара между магазинами, отчёты). Развёрнут на Render с PM2 для круглосуточной работы.",
     tags: ["Node.js", "Telegram-бот", "PostgreSQL"],
   },
+  {
+    title: "AI_BOT",
+    url: "https://github.com/Artik-HP/AI_BOT",
+    description:
+      "Telegram-бот на Node.js с тремя режимами: обычный бот с голосовой обработкой, userbot для входа в личный Telegram-аккаунт, и account-assistant — фоновый помощник, который готовит черновики ответов от вашего имени и ждёт подтверждения перед отправкой. AI-ответы и распознавание речи — через OpenRouter.",
+    tags: ["Node.js", "Telegram Bot API", "OpenRouter"],
+  },
 ];
 export const projects = [
   {
