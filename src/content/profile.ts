@@ -271,6 +271,13 @@ export const externalProjects = [
       "Telegram-бот на Node.js с тремя режимами: обычный бот с голосовой обработкой, userbot для входа в личный Telegram-аккаунт, и account-assistant — фоновый помощник, который готовит черновики ответов от вашего имени и ждёт подтверждения перед отправкой. AI-ответы и распознавание речи — через OpenRouter.",
     tags: ["Node.js", "Telegram Bot API", "OpenRouter"],
   },
+  {
+    title: "Bot_API",
+    url: "https://github.com/Artik-HP/Bot_API",
+    description:
+      "HTTP-шлюз к Telegram Bot API: любой метод Telegram доступен как REST-эндпоинт с авторизацией по API-ключу, плюс готовые маршруты вроде sendMessage и sendPhoto. Тот же сервер одновременно работает как полноценный Telegram-бот — отвечает через OpenRouter и распознаёт голосовые сообщения. Поддерживает режимы polling и webhook.",
+    tags: ["Node.js", "REST API", "Telegram Bot API"],
+  },
 ];
 export const projects = [
   {
