@@ -35,10 +35,11 @@ const MAGNET = [
   ".header nav a",
   ".header .brand",
   ".social-links a",
+  ".skills-chip",
 ].join(",");
 const TILT =
-  ".hero-work, .stat-card, .project-cover, .service-card, .resume-skill-card, .tool-group, .contact-card";
-const RIPPLE = ".button, .nav-resume, .nav-contact, .section-tab, .hero-badge";
+  ".hero-work, .stat-card, .project-cover, .service-card, .resume-skill-card, .tool-group, .contact-card, .skill-card, .skill-source";
+const RIPPLE = ".button, .nav-resume, .nav-contact, .section-tab, .hero-badge, .skills-chip";
 const CLICKABLE = "a, button, summary, select, label, [role='button'], [role='option']";
 const TEXT_INPUT = "input:not([type='range']):not([type='color']), textarea";
 const GLYPHS = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ0123456789/<>_#*+";

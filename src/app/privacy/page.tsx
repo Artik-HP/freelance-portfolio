@@ -12,7 +12,7 @@ export default function Privacy() {
   return (
     <>
       <Header />
-      <main data-section="service" className="case section">
+      <main data-page="privacy" className="case section">
         <p className="eyebrow">ПРАВОВАЯ ИНФОРМАЦИЯ</p>
         <h1>Политика конфиденциальности</h1>
         <p className="lead">

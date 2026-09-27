@@ -23,6 +23,9 @@ export default function Reveal({
     if (!node) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     node.classList.add("reveal");
+    // Trigger on the block's top edge entering the lower part of the screen,
+    // not on a share of its area: a block taller than a few screens (e.g. the
+    // skills list on a phone) can never be 12% visible and would stay hidden.
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -30,7 +33,7 @@ export default function Reveal({
           observer.disconnect();
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -60px 0px" },
+      { threshold: 0, rootMargin: "0px 0px -12% 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();

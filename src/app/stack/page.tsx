@@ -41,7 +41,7 @@ export default function Stack() {
   return (
     <>
       <Header />
-      <main data-section="practice" className="case section page-intro">
+      <main data-page="stack" className="case section page-intro">
         <SectionNav />
         <Reveal>
           <p className="eyebrow">СТРУКТУРА СТЕКА</p>

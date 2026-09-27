@@ -35,7 +35,7 @@ export default function Code() {
   return (
     <>
       <Header />
-      <main data-section="practice" className="case section page-intro">
+      <main data-page="code" className="case section page-intro">
         <SectionNav />
         <Reveal>
           <p className="eyebrow">РЕАЛЬНЫЙ КОД</p>

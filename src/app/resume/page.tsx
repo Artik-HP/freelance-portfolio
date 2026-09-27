@@ -19,7 +19,7 @@ export default function Resume() {
   return (
     <>
       <Header />
-      <main data-section="resume" className="resume section">
+      <main data-page="resume" className="resume section">
         <Reveal>
           <p className="eyebrow">РЕЗЮМЕ</p>
           <h1>{profile.name}</h1>

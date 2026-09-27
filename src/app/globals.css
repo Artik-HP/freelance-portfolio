@@ -62,35 +62,15 @@
   --z-chat: 200;
   --z-palette: 300;
 
-  /* Typography — the "portfolio" pair is the default. Other sections swap
-     these tokens below, keyed off <main data-section="…"> (set per page). */
+  /* Typography — the home page pair is the default. Every other page swaps
+     these tokens, keyed off <main data-page="…"> (see src/app/fonts.ts). */
   --font-body: var(--ff-onest), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-display: var(--ff-manrope), var(--ff-onest), system-ui, sans-serif;
   --font-code: var(--ff-jetbrains), ui-monospace, "Cascadia Code", Consolas, monospace;
   --display-weight: 700;
   --display-tracking: -0.04em;
 }
-/* Навыки и практика: широкий технический Unbounded + IBM Plex Sans */
-body:has(> main[data-section="practice"]) {
-  --font-body: var(--ff-plex), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  --font-display: var(--ff-unbounded), var(--ff-plex), system-ui, sans-serif;
-  --display-weight: 500;
-  --display-tracking: -0.025em;
-}
-/* Резюме: классический антиквенный Playfair Display + Golos Text */
-body:has(> main[data-section="resume"]) {
-  --font-body: var(--ff-golos), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  --font-display: var(--ff-playfair), Georgia, "Times New Roman", serif;
-  --display-weight: 600;
-  --display-tracking: -0.01em;
-}
-/* Служебные (политика, 404): мягкий округлый Comfortaa + Rubik */
-body:has(> main[data-section="service"]) {
-  --font-body: var(--ff-rubik), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  --font-display: var(--ff-comfortaa), var(--ff-rubik), system-ui, sans-serif;
-  --display-weight: 700;
-  --display-tracking: -0.02em;
-}
+/* Per-page overrides of these tokens: see "PER-PAGE TYPOGRAPHY" near the end. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -188,6 +168,7 @@ p {
 h1,
 h2,
 h3 {
+  font-synthesis: none;
   font-family: var(--font-display);
   font-weight: var(--display-weight);
   line-height: 1.12;
@@ -197,6 +178,7 @@ h3 {
 .brand,
 .error-code {
   font-family: var(--font-display);
+  font-synthesis: none;
 }
 p {
   color: var(--text-secondary);
@@ -2385,10 +2367,10 @@ body > main {
 }
 
 /* --- Cards: 3D tilt (vars from MotionFX), glare, spinning gradient edge -- */
-:is(.stat-card, .project-cover, .service-card, .resume-skill-card, .tool-group, .contact-card, .resume-download) {
+:is(.stat-card, .project-cover, .service-card, .resume-skill-card, .tool-group, .contact-card, .resume-download, .skill-card, .skill-source) {
   position: relative;
 }
-:is(.stat-card, .project-cover, .service-card, .resume-skill-card, .tool-group, .contact-card) {
+:is(.stat-card, .project-cover, .service-card, .resume-skill-card, .tool-group, .contact-card, .skill-card, .skill-source) {
   transform: perspective(1000px) translateY(var(--lift, 0px)) rotateX(var(--rx, 0deg))
     rotateY(var(--ry, 0deg));
 }
@@ -2403,7 +2385,7 @@ body > main {
   border-color: color-mix(in srgb, var(--blue) 40%, var(--line));
   box-shadow: 0 22px 40px -24px rgba(0, 0, 0, 0.7);
 }
-:is(.stat-card, .project-cover.external-cover, .service-card, .resume-skill-card, .tool-group)::before {
+:is(.stat-card, .project-cover.external-cover, .service-card, .resume-skill-card, .tool-group, .skill-card, .skill-source)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -2417,10 +2399,10 @@ body > main {
   opacity: 0;
   transition: opacity 0.35s ease;
 }
-:is(.stat-card, .project-cover.external-cover, .service-card, .resume-skill-card, .tool-group):hover::before {
+:is(.stat-card, .project-cover.external-cover, .service-card, .resume-skill-card, .tool-group, .skill-card, .skill-source):hover::before {
   opacity: 1;
 }
-:is(.stat-card, .project-cover.external-cover, .service-card, .resume-skill-card, .tool-group, .resume-download)::after {
+:is(.stat-card, .project-cover.external-cover, .service-card, .resume-skill-card, .tool-group, .resume-download, .skill-card, .skill-source)::after {
   content: "";
   position: absolute;
   inset: -1px;
@@ -2441,7 +2423,7 @@ body > main {
   opacity: 0;
   transition: opacity 0.35s ease;
 }
-:is(.stat-card, .project-cover.external-cover, .service-card, .resume-skill-card, .tool-group, .resume-download):hover::after {
+:is(.stat-card, .project-cover.external-cover, .service-card, .resume-skill-card, .tool-group, .resume-download, .skill-card, .skill-source):hover::after {
   opacity: 1;
   animation: fx-spin 3s linear infinite;
 }
@@ -2520,12 +2502,12 @@ body > main {
     transform: translateX(110%);
   }
 }
-:is(.nav-contact, .section-tab, .hero-badge) {
+:is(.nav-contact, .section-tab, .hero-badge, .skills-chip) {
   position: relative;
   overflow: hidden;
   isolation: isolate;
 }
-:is(.button, .nav-resume, .nav-contact, .section-tab, .hero-badge)::before {
+:is(.button, .nav-resume, .nav-contact, .section-tab, .hero-badge, .skills-chip)::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -2540,7 +2522,7 @@ body > main {
   opacity: 0;
   pointer-events: none;
 }
-:is(.nav-resume, .nav-contact, .section-tab, .hero-badge)::before {
+:is(.nav-resume, .nav-contact, .section-tab, .hero-badge, .skills-chip)::before {
   background: color-mix(in srgb, var(--cyan) 45%, transparent);
 }
 .light::before {
@@ -3299,19 +3281,7 @@ body > main {
   }
 }
 
-/* Unbounded is a wide display face — the practice section's page titles
-   get their own, smaller scale so long words ("Автоматизация") fit. */
-body:has(> main[data-section="practice"]) .case h1 {
-  font-size: 50px;
-}
-@media (max-width: 640px) {
-  body:has(> main[data-section="practice"]) .case h1 {
-    font-size: 30px;
-  }
-  body:has(> main[data-section="practice"]) h2 {
-    font-size: 24px;
-  }
-}
+
 .chat-message a {
   color: var(--cyan);
   text-decoration: underline;
@@ -3320,4 +3290,478 @@ body:has(> main[data-section="practice"]) .case h1 {
 }
 .chat-message a:hover {
   color: var(--foreground);
+}
+
+/* ==========================================================================
+   /skills — "навыки в деле"
+   ========================================================================== */
+.skill-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--proj);
+  box-shadow: 0 0 10px -1px var(--proj);
+}
+.skill-dot-site,
+.skill-project-site,
+.skill-source-site {
+  --proj: var(--blue);
+}
+.skill-dot-agent,
+.skill-project-agent,
+.skill-source-agent {
+  --proj: var(--cyan);
+}
+.skill-dot-aibot,
+.skill-project-aibot,
+.skill-source-aibot {
+  --proj: var(--violet);
+}
+.skill-dot-botapi,
+.skill-project-botapi,
+.skill-source-botapi {
+  --proj: #f5a524;
+}
+.skills-intro {
+  margin: 12px 0 26px;
+  max-width: 640px;
+}
+
+/* Source projects strip */
+.skill-sources {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.skill-source {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.35s ease-out;
+}
+.skill-source:hover {
+  --lift: -4px;
+  border-color: color-mix(in srgb, var(--proj) 55%, var(--line));
+  box-shadow: 0 22px 40px -26px color-mix(in srgb, var(--proj) 70%, transparent);
+}
+.skill-source-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.skill-source strong {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 19px;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.skill-source-stack {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.skill-source-count {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.skill-source-count b {
+  color: var(--proj);
+  font-family: var(--font-code);
+  font-size: 15px;
+}
+
+/* Filters */
+.skills-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.skills-filter-label {
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  min-width: 70px;
+}
+.skills-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+.skills-chip:hover:not(:disabled) {
+  border-color: var(--text-secondary);
+  color: var(--foreground);
+}
+.skills-chip[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--blue) 18%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--blue) 55%, transparent);
+  color: var(--foreground);
+  box-shadow: 0 0 20px -8px color-mix(in srgb, var(--blue) 80%, transparent);
+}
+.skills-chip:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.skills-chip-count {
+  font-family: var(--font-code);
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+.skills-result {
+  margin: 18px 0 20px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Skill cards */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+.skill-card {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  background: var(--surface);
+  animation: fx-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--fx-i) * 35ms);
+  transition: transform 0.35s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.skill-card:hover {
+  --lift: -4px;
+  border-color: color-mix(in srgb, var(--blue) 40%, var(--line));
+  box-shadow: 0 22px 40px -26px rgba(0, 0, 0, 0.8);
+}
+.skill-card-area {
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.skill-card h3 {
+  font-size: 21px;
+  margin-bottom: 16px;
+}
+.skill-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.skill-card li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  padding-left: 12px;
+  border-left: 2px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.skill-project {
+  font-family: var(--font-code);
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: var(--r-full);
+  border: 1px solid color-mix(in srgb, var(--proj) 50%, transparent);
+  background: color-mix(in srgb, var(--proj) 12%, transparent);
+  color: var(--proj);
+  transition: background-color 0.2s ease;
+}
+.skill-project:hover {
+  background: color-mix(in srgb, var(--proj) 26%, transparent);
+}
+.skill-page-link {
+  font-size: 12px;
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.skill-page-link:hover {
+  color: var(--foreground);
+}
+
+/* Matrix */
+.skill-matrix-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.skill-matrix {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.skill-matrix th,
+.skill-matrix td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+.skill-matrix thead th {
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+.skill-matrix thead th .skill-dot {
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.skill-matrix th[scope="row"],
+.skill-matrix thead th:first-child {
+  text-align: left;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+.skill-matrix-group th {
+  text-align: left;
+  font-family: var(--font-code);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blue);
+  background: var(--surface-2);
+}
+.skill-matrix tbody tr:not(.skill-matrix-group) {
+  transition: background-color 0.2s ease;
+}
+.skill-matrix tbody tr:not(.skill-matrix-group):hover {
+  background: color-mix(in srgb, var(--blue) 7%, transparent);
+}
+.skill-matrix td .skill-dot {
+  width: 11px;
+  height: 11px;
+}
+.reveal-visible .skill-matrix td .skill-dot {
+  animation: chip-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: 0.4s;
+}
+
+@media (max-width: 900px) {
+  .skill-sources {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .skills-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .skill-sources {
+    grid-template-columns: 1fr;
+  }
+  .skills-filter-label {
+    width: 100%;
+  }
+  .skill-card {
+    padding: 20px;
+  }
+}
+
+
+/* ==========================================================================
+   PER-PAGE TYPOGRAPHY
+   Each page swaps the font tokens from :root (home = Manrope + Onest).
+   The table of pairs lives in src/app/fonts.ts. The selector sets the
+   tokens on <body> (so header, footer, chat and palette follow the page) and,
+   as a fallback for browsers without :has(), directly on <main>.
+   ========================================================================== */
+:is(body:has(> main[data-page="about"]), main[data-page="about"]) {
+  --font-display: var(--ff-yeseva), Georgia, serif;
+  --font-body: var(--ff-literata), system-ui, Georgia, serif;
+  --display-weight: 400;
+  --display-tracking: -0.01em;
+}
+:is(body:has(> main[data-page="services"]), main[data-page="services"]) {
+  --font-display: var(--ff-oswald), Impact, sans-serif;
+  --font-body: var(--ff-fira-sans), system-ui, sans-serif;
+  --display-weight: 600;
+  --display-tracking: 0;
+}
+:is(body:has(> main[data-page="process"]), main[data-page="process"]) {
+  --font-display: var(--ff-podkova), Georgia, serif;
+  --font-body: var(--ff-ubuntu), system-ui, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.02em;
+}
+:is(body:has(> main[data-page="contact"]), main[data-page="contact"]) {
+  --font-display: var(--ff-caveat), cursive;
+  --font-body: var(--ff-nunito), system-ui, sans-serif;
+  --display-weight: 700;
+  --display-tracking: 0;
+}
+:is(body:has(> main[data-page="skills"]), main[data-page="skills"]) {
+  --font-display: var(--ff-unbounded), sans-serif;
+  --font-body: var(--ff-plex), system-ui, sans-serif;
+  --display-weight: 500;
+  --display-tracking: -0.025em;
+}
+:is(body:has(> main[data-page="automation"]), main[data-page="automation"]) {
+  --font-display: var(--ff-russo), sans-serif;
+  --font-body: var(--ff-exo), system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.01em;
+}
+:is(body:has(> main[data-page="stack"]), main[data-page="stack"]) {
+  --font-display: var(--ff-montserrat-alt), sans-serif;
+  --font-body: var(--ff-montserrat), system-ui, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.03em;
+}
+:is(body:has(> main[data-page="tools"]), main[data-page="tools"]) {
+  --font-display: var(--ff-rubik-mono), monospace;
+  --font-body: var(--ff-commissioner), system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.02em;
+}
+:is(body:has(> main[data-page="experience"]), main[data-page="experience"]) {
+  --font-display: var(--ff-prata), Georgia, serif;
+  --font-body: var(--ff-alegreya-sans), system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.01em;
+}
+:is(body:has(> main[data-page="ai-lab"]), main[data-page="ai-lab"]) {
+  --font-display: var(--ff-jura), sans-serif;
+  --font-body: var(--ff-sofia-sans), system-ui, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.02em;
+}
+:is(body:has(> main[data-page="playground"]), main[data-page="playground"]) {
+  --font-display: var(--ff-press-start), monospace;
+  --font-body: var(--ff-play), system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: 0;
+}
+:is(body:has(> main[data-page="code"]), main[data-page="code"]) {
+  --font-display: var(--ff-fira-code), monospace;
+  --font-body: var(--ff-source-sans), system-ui, sans-serif;
+  --display-weight: 600;
+  --display-tracking: -0.03em;
+}
+:is(body:has(> main[data-page="now"]), main[data-page="now"]) {
+  --font-display: var(--ff-bad-script), cursive;
+  --font-body: var(--ff-raleway), system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: 0;
+}
+:is(body:has(> main[data-page="resume"]), main[data-page="resume"]) {
+  --font-display: var(--ff-playfair), Georgia, serif;
+  --font-body: var(--ff-golos), system-ui, sans-serif;
+  --display-weight: 600;
+  --display-tracking: -0.01em;
+}
+:is(body:has(> main[data-page="privacy"]), main[data-page="privacy"]) {
+  --font-display: var(--ff-comfortaa), sans-serif;
+  --font-body: var(--ff-rubik), system-ui, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.02em;
+}
+:is(body:has(> main[data-page="not-found"]), main[data-page="not-found"]) {
+  --font-display: var(--ff-rubik-glitch), sans-serif;
+  --font-body: var(--ff-jost), system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: 0;
+}
+
+/* Size tweaks for faces that are much wider / narrower than a normal
+   grotesque — so long Russian words fit on a phone without breaking. */
+main[data-page="skills"] h1,
+main[data-page="automation"] h1 {
+  font-size: 50px;
+}
+main[data-page="tools"] h1 {
+  font-size: 44px;
+}
+main[data-page="playground"] :is(h1, h2, h3) {
+  line-height: 1.45;
+}
+main[data-page="playground"] h1 {
+  font-size: 34px;
+}
+main[data-page="playground"] h3 {
+  font-size: 13px;
+}
+main[data-page="contact"] h1,
+main[data-page="now"] h1 {
+  font-size: 68px;
+}
+main[data-page="not-found"] h1 {
+  font-size: 48px;
+}
+main[data-page="services"] :is(h1, h2) {
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+@media (max-width: 640px) {
+  main[data-page="skills"] h1,
+  main[data-page="automation"] h1 {
+    font-size: 30px;
+  }
+  main[data-page="skills"] h2 {
+    font-size: 24px;
+  }
+  main[data-page="tools"] h1 {
+    font-size: 26px;
+  }
+  main[data-page="tools"] h2 {
+    font-size: 22px;
+  }
+  main[data-page="playground"] h1 {
+    font-size: 18px;
+  }
+  main[data-page="playground"] h2 {
+    font-size: 16px;
+  }
+  main[data-page="contact"] h1,
+  main[data-page="now"] h1 {
+    font-size: 46px;
+  }
+  main[data-page="not-found"] h1 {
+    font-size: 32px;
+  }
+  main[data-page="privacy"] h1 {
+    font-size: 28px;
+  }
+}
+.skills-more {
+  margin-top: 24px;
 }

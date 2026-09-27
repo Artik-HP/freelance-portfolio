@@ -4,8 +4,8 @@
 // which gets this map in its instructions so it can point visitors to the
 // right page. When a page is added or its content changes, update it here.
 //
-// `section` also matches <main data-section="…"> on each page, which is what
-// switches the typeface pair in globals.css.
+// `section` groups pages for the palette, the sub-navigation and the bot.
+// (Fonts are per page, keyed off <main data-page="…"> — see src/app/fonts.ts.)
 
 export type SiteSection = "portfolio" | "practice" | "resume" | "service";
 
@@ -69,7 +69,8 @@ export const sitePages: SitePage[] = [
     href: "/skills",
     title: "Навыки",
     section: "practice",
-    summary: "Матрица навыков без «процентов владения»: frontend, практики, работа с данными на клиенте.",
+    summary:
+      "Навыки в деле: где каждый навык реально применён (задачи в открытых проектах и в коде этого сайта), фильтр по областям и проектам, матрица навык × проект, зависимости из package.json.",
   },
   {
     href: "/automation",

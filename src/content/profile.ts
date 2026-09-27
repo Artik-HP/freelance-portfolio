@@ -59,24 +59,9 @@ export const process = [
       "Прохожу по сайту на разных размерах экрана, проверяю ссылки, формы и текстовые сценарии. После подтверждения помогаю опубликовать сайт и подключить домен.",
   },
 ];
-export const skills = [
-  {
-    group: "Frontend",
-    items: ["HTML", "CSS", "TypeScript", "React", "Next.js"],
-  },
-  {
-    group: "Практики",
-    items: [
-      "Адаптивная вёрстка",
-      "Видимый фокус и доступность",
-      "Работа с состоянием интерфейса",
-    ],
-  },
-  {
-    group: "Данные на клиенте",
-    items: ["localStorage", "useSyncExternalStore", "Валидация ввода"],
-  },
-];
+// The old /skills matrix (Frontend / Практики / Данные на клиенте) lived
+// here; it duplicated the resume, so /skills now uses src/content/skills.ts —
+// every skill with where it was actually applied.
 export const tools = [
   {
     group: "Контроль версий и хостинг",

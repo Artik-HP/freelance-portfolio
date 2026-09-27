@@ -13,7 +13,7 @@ export default function Tools() {
   return (
     <>
       <Header />
-      <main data-section="practice" className="case section page-intro dot-grid">
+      <main data-page="tools" className="case section page-intro dot-grid">
         <SectionNav />
         <Reveal>
           <p className="eyebrow">СТЕК</p>

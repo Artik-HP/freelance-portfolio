@@ -18,7 +18,7 @@ export default function Playground() {
   return (
     <>
       <Header />
-      <main data-section="practice" className="case section page-intro">
+      <main data-page="playground" className="case section page-intro">
         <SectionNav />
         <Reveal>
           <p className="eyebrow">БЕЗ СКРИНШОТОВ</p>

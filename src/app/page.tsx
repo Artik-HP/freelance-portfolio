@@ -23,7 +23,7 @@ export default function Home() {
   return (
     <>
       <Header />
-      <main data-section="portfolio">
+      <main data-page="home">
         <section className="hero">
           <div>
             <p className="eyebrow">ВЕБ-РАЗРАБОТКА / ОТ ИДЕИ ДО ЗАПУСКА</p>

@@ -14,7 +14,7 @@ export default function ContactPage() {
   return (
     <>
       <Header />
-      <main data-section="portfolio" className="case section page-intro">
+      <main data-page="contact" className="case section page-intro">
         <Reveal>
           <p className="eyebrow">НАЧНЁМ С ВАШЕЙ ЗАДАЧИ</p>
           <h1>Контакты</h1>

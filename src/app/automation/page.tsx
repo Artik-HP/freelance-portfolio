@@ -14,7 +14,7 @@ export default function Automation() {
   return (
     <>
       <Header />
-      <main data-section="practice" className="case section page-intro">
+      <main data-page="automation" className="case section page-intro">
         <SectionNav />
         <Reveal>
           <p className="eyebrow">NODE.JS / БОТЫ / AI-АГЕНТЫ</p>

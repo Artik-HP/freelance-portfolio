@@ -7,9 +7,9 @@ import {
   profile,
   resumeSkillGroups,
   services,
-  skills,
   tools,
 } from "@/content/profile";
+import { skillAreas, skillItems, skillProjects, projectOrder } from "@/content/skills";
 import { findSitePage, siteSections, sitePages, type SiteSection } from "@/content/site-map";
 
 // Builds the AI chat's instructions from the same content the pages render
@@ -54,8 +54,18 @@ ${externalProjects.map((p) => `${p.title} (${p.url}) — ${p.description} Тег
 # Навыки по группам (из резюме)
 ${resumeSkillGroups.map((g) => `${g.title}: ${g.items.join(", ")}.`).join("\n")}
 
-# Матрица навыков (/skills)
-${skills.map((g) => `${g.group}: ${g.items.join(", ")}.`).join("\n")}
+# Навыки в деле (/skills): где каждый навык применён
+${skillAreas
+  .map(
+    (a) =>
+      `${a.title}:\n` +
+      skillItems
+        .filter((s) => s.area === a.id)
+        .map((s) => `— ${s.title}: ${s.evidence.map((e) => `${skillProjects[e.project].title} — ${e.text}`).join(" ")}`)
+        .join("\n"),
+  )
+  .join("\n")}
+Зависимости из package.json: ${projectOrder.map((id) => `${skillProjects[id].title}: ${skillProjects[id].packages.join(", ")}`).join("; ")}.
 
 # Автоматизация и AI (/automation)
 ${automation.intro}

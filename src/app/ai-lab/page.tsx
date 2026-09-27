@@ -36,7 +36,7 @@ export default function AiLab() {
   return (
     <>
       <Header />
-      <main data-section="practice" className="case section page-intro dot-grid">
+      <main data-page="ai-lab" className="case section page-intro dot-grid">
         <SectionNav />
         <Reveal>
           <p className="eyebrow">БЕЗ ИМИТАЦИИ</p>
