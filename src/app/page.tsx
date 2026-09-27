@@ -3,7 +3,7 @@ import { Header, Footer } from "@/components/header";
 import Contact from "@/components/contact";
 import Reveal from "@/components/reveal";
 import CountUp from "@/components/count-up";
-import { resumeIcons } from "@/components/resume-icons";
+import ProjectCover from "@/components/project-cover";
 import { profile, services, process, externalProjects } from "@/content/profile";
 const techItems = [
   "TypeScript",
@@ -123,46 +123,29 @@ export default function Home() {
             </p>
           </Reveal>
           <Reveal className="project-grid">
-            {externalProjects.map((p, i) => {
-              const BotIcon = resumeIcons.bot;
-              return (
-                <article className="project" key={p.title}>
+            {externalProjects.map((p, i) => (
+              <article className="project" key={p.title}>
+                <ProjectCover project={p} index={i} />
+                <div className="project-info">
+                  <p className="eyebrow">РЕАЛЬНЫЙ ПРОЕКТ · GITHUB</p>
+                  <h3>{p.title}</h3>
+                  <p>{p.description}</p>
+                  <div className="tags">
+                    {p.tags.map((t) => (
+                      <span key={t}>{t}</span>
+                    ))}
+                  </div>
                   <a
+                    className="plain-link"
                     href={p.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="project-cover external-cover"
-                    aria-label={"Открыть на GitHub: " + p.title}
                   >
-                    <div className="external-cover-icon">
-                      <BotIcon />
-                    </div>
-                    <div className="cover-bottom" aria-hidden="true">
-                      <span>0{i + 1}</span>
-                      <span>GitHub ↗</span>
-                    </div>
+                    Открыть репозиторий ↗
                   </a>
-                  <div className="project-info">
-                    <p className="eyebrow">РЕАЛЬНЫЙ ПРОЕКТ · GITHUB</p>
-                    <h3>{p.title}</h3>
-                    <p>{p.description}</p>
-                    <div className="tags">
-                      {p.tags.map((t) => (
-                        <span key={t}>{t}</span>
-                      ))}
-                    </div>
-                    <a
-                      className="plain-link"
-                      href={p.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Открыть репозиторий ↗
-                    </a>
-                  </div>
-                </article>
-              );
-            })}
+                </div>
+              </article>
+            ))}
           </Reveal>
         </section>
         <section className="section services" id="services">

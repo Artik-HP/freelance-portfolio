@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "backgrounds": "node scripts/backgrounds/generate.mjs",
     "test": "npm run build && playwright test"
   },
   "dependencies": {

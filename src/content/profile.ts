@@ -245,6 +245,8 @@ export const externalProjects = [
     description:
       "Реальный рабочий инструмент, не демонстрация для портфолио. Один и тот же AI-агент на Node.js работает как консольный ассистент, Telegram-бот и веб-интерфейс: несколько ролей, долговременная память в PostgreSQL, работа с Excel/CSV (заказ поставщику, перенос товара между магазинами, отчёты). Развёрнут на Render с PM2 для круглосуточной работы.",
     tags: ["Node.js", "Telegram-бот", "PostgreSQL"],
+    telegram: { handle: "@ai_artik_bot", url: "https://t.me/ai_artik_bot" },
+    cover: "agent" as const,
   },
   {
     title: "AI_BOT",
@@ -252,6 +254,8 @@ export const externalProjects = [
     description:
       "Telegram-бот на Node.js с тремя режимами: обычный бот с голосовой обработкой, userbot для входа в личный Telegram-аккаунт, и account-assistant — фоновый помощник, который готовит черновики ответов от вашего имени и ждёт подтверждения перед отправкой. AI-ответы и распознавание речи — через OpenRouter.",
     tags: ["Node.js", "Telegram Bot API", "OpenRouter"],
+    telegram: { handle: "@chat_artik_bot", url: "https://t.me/chat_artik_bot" },
+    cover: "chat" as const,
   },
   {
     title: "Bot_API",
@@ -259,6 +263,7 @@ export const externalProjects = [
     description:
       "HTTP-шлюз к Telegram Bot API: любой метод Telegram доступен как REST-эндпоинт с авторизацией по API-ключу, плюс готовые маршруты вроде sendMessage и sendPhoto. Тот же сервер одновременно работает как полноценный Telegram-бот — отвечает через OpenRouter и распознаёт голосовые сообщения. Поддерживает режимы polling и webhook.",
     tags: ["Node.js", "REST API", "Telegram Bot API"],
+    cover: "gateway" as const,
   },
 ];
 // The three local demo apps (cleaning/furniture/requests) that used to live
