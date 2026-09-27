@@ -7,7 +7,7 @@ import { profile } from "@/content/profile";
 export const metadata = {
   title: "Контакты",
   description:
-    "Как связаться с Artem: email, GitHub и Freelancehunt. Форма заявки на сайте пока не отправляет данные.",
+    "Как связаться с Artik HP: email, GitHub и Freelancehunt. Форма заявки на сайте пока не отправляет данные.",
 };
 
 export default function ContactPage() {

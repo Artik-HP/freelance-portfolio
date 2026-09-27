@@ -6,7 +6,7 @@ import { profile } from "@/content/profile";
 export const metadata = {
   title: "Обо мне",
   description:
-    "Artem — начинающий веб-разработчик. Чем занимаюсь, какие навыки использую и как устроен рабочий процесс.",
+    "Artik HP — начинающий веб-разработчик. Чем занимаюсь, какие навыки использую и как устроен рабочий процесс.",
 };
 
 export default function About() {
