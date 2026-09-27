@@ -11,9 +11,11 @@ import { profile, externalProjects } from "@/content/profile";
 // model writes stays plain text, so a manipulated answer can't turn into a
 // phishing link.
 const INTERNAL_LINKS = sitePages.map((p) => p.href).filter((href) => href !== "/");
-const EXTERNAL_LINKS = [profile.github, profile.freelance, ...externalProjects.map((p) => p.url)].filter(
-  Boolean,
-);
+const EXTERNAL_LINKS = [
+  profile.github,
+  profile.freelance,
+  ...externalProjects.flatMap((p) => (p.telegram ? [p.url, p.telegram.url] : [p.url])),
+].filter(Boolean);
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const LINK_RE = new RegExp(
   `(?<![\\w/.-])(${[...EXTERNAL_LINKS, profile.email, ...INTERNAL_LINKS]

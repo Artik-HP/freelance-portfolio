@@ -49,7 +49,7 @@ ${services.map((s) => `${s.number}. ${s.title} — ${s.description} ${s.details}
 ${process.map((s, i) => `${i + 1}. ${s.title} — ${s.details}`).join("\n")}
 
 # Реальные проекты (открытые репозитории на GitHub, не демо)
-${externalProjects.map((p) => `${p.title} (${p.url}) — ${p.description} Теги: ${p.tags.join(", ")}.`).join("\n")}
+${externalProjects.map((p) => `${p.title} (${p.url}) — ${p.description} Теги: ${p.tags.join(", ")}.${p.telegram ? ` Попробовать бота в Telegram: ${p.telegram.handle} (${p.telegram.url}).` : ""}`).join("\n")}
 
 # Навыки по группам (из резюме)
 ${resumeSkillGroups.map((g) => `${g.title}: ${g.items.join(", ")}.`).join("\n")}

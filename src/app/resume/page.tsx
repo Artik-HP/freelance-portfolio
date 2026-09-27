@@ -2,6 +2,7 @@ import { Header, Footer } from "@/components/header";
 import Reveal from "@/components/reveal";
 import PrintButton from "@/components/print-button";
 import { resumeIcons } from "@/components/resume-icons";
+import ProjectCover from "@/components/project-cover";
 import {
   profile,
   experience,
@@ -82,34 +83,17 @@ export default function Resume() {
           <section>
             <h2>Проекты</h2>
             <div className="resume-projects-grid">
-              {externalProjects.map((p, i) => {
-                const BotIcon = resumeIcons.bot;
-                return (
-                  <article className="resume-project-card" key={p.title}>
-                    <a
-                      href={p.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="project-cover external-cover"
-                      aria-label={"Открыть на GitHub: " + p.title}
-                    >
-                      <div className="external-cover-icon">
-                        <BotIcon />
-                      </div>
-                      <div className="cover-bottom" aria-hidden="true">
-                        <span>0{i + 1}</span>
-                        <span>GitHub ↗</span>
-                      </div>
+              {externalProjects.map((p, i) => (
+                <article className="resume-project-card" key={p.title}>
+                  <ProjectCover project={p} index={i} />
+                  <h3>
+                    <a href={p.url} target="_blank" rel="noopener noreferrer">
+                      {p.title} ↗
                     </a>
-                    <h3>
-                      <a href={p.url} target="_blank" rel="noopener noreferrer">
-                        {p.title} ↗
-                      </a>
-                    </h3>
-                    <p>{p.description}</p>
-                  </article>
-                );
-              })}
+                  </h3>
+                  <p>{p.description}</p>
+                </article>
+              ))}
             </div>
           </section>
         </Reveal>

@@ -750,6 +750,11 @@ h3 {
   grid-template-columns: repeat(3, 1fr);
   gap: 25px;
 }
+/* Keeps columns equal: a long bot handle truncates instead of widening its column. */
+.project-grid > *,
+.resume-projects-grid > * {
+  min-width: 0;
+}
 .project-cover {
   display: flex;
   flex-direction: column;
@@ -761,31 +766,235 @@ h3 {
 .project-cover:hover {
   --lift: -6px;
 }
+/* Real-project covers (src/components/project-cover.tsx): each project has
+   its own duotone, --c1 (main) and --c2 (accent), which the whole card and
+   its illustration are painted with. Motion lives in the MOTION SYSTEM. */
 .project-cover.external-cover {
-  background: var(--surface-2);
-  border: 1px solid var(--line);
+  --c1: var(--cyan);
+  --c2: var(--blue);
+  --ink: color-mix(in srgb, var(--c2) 30%, #fff);
+  isolation: isolate;
+  background:
+    radial-gradient(120% 85% at 0% 0%, color-mix(in srgb, var(--c1) 24%, transparent), transparent 58%),
+    radial-gradient(100% 80% at 100% 100%, color-mix(in srgb, var(--c2) 18%, transparent), transparent 62%),
+    linear-gradient(165deg, color-mix(in srgb, var(--c1) 8%, var(--surface-2)), var(--surface));
+  border: 1px solid color-mix(in srgb, var(--c1) 30%, var(--line));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   color: var(--text-secondary);
   transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
+.project-cover.cover-agent {
+  --c1: var(--blue);
+  --c2: #38bdf8;
+}
+.project-cover.cover-chat {
+  --c1: var(--violet);
+  --c2: #f472b6;
+}
+.project-cover.cover-gateway {
+  --c1: var(--cyan);
+  --c2: #a3e635;
+}
 .project-cover.external-cover:hover {
-  border-color: var(--cyan);
-  box-shadow: 0 26px 50px -22px color-mix(in srgb, var(--cyan) 45%, transparent);
+  border-color: color-mix(in srgb, var(--c1) 75%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 26px 50px -22px color-mix(in srgb, var(--c1) 60%, transparent);
 }
-.external-cover-icon {
-  flex: 1;
+.cover-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cover-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--c1) 50%, transparent) 1px,
+    transparent 1.6px
+  );
+  background-size: 16px 16px;
+  -webkit-mask-image: radial-gradient(ellipse 65% 60% at 50% 42%, #000, transparent 75%);
+  mask-image: radial-gradient(ellipse 65% 60% at 50% 42%, #000, transparent 75%);
+  opacity: 0.5;
+}
+/* closest-side: each glow fades out exactly at the box edge, so the box
+   (which rotates) never shows a hard outline. */
+.cover-backdrop::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 85%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background:
+    radial-gradient(
+      closest-side at 40% 42%,
+      color-mix(in srgb, var(--c1) 32%, transparent),
+      color-mix(in srgb, var(--c1) 12%, transparent) 55%,
+      transparent
+    ),
+    radial-gradient(
+      closest-side at 62% 60%,
+      color-mix(in srgb, var(--c2) 22%, transparent),
+      color-mix(in srgb, var(--c2) 8%, transparent) 55%,
+      transparent
+    );
+}
+.cover-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+/* Same height with or without a bot link, so covers in a row line up. */
+.cover-top {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--cyan);
+  min-height: 28px;
 }
-.external-cover-icon svg {
-  width: 48px;
-  height: 48px;
+.cover-tg {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 11px 0 9px;
+  border: 1px solid color-mix(in srgb, var(--c2) 55%, transparent);
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--c2) 14%, rgba(10, 11, 14, 0.6));
+  color: var(--foreground);
+  font-family: var(--font-code);
+  font-size: 12px;
+  white-space: nowrap;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.cover-tg svg {
+  flex: none;
+  color: var(--c2);
+}
+.cover-tg span:first-of-type {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cover-tg:hover {
+  border-color: var(--c2);
+  background: var(--c2);
+  color: var(--background);
+  box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--c2) 75%, transparent);
+}
+.cover-tg:hover svg {
+  color: inherit;
+}
+.external-cover-art {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 4px 0 16px;
+}
+.external-cover-art svg {
+  display: block;
+  width: min(100%, 290px);
+  height: auto;
+  overflow: visible;
+}
+.art-link {
+  stroke: var(--c1);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+  opacity: 0.6;
+}
+.art-arrow {
+  stroke: var(--c1);
+  stroke-width: 1.8;
+}
+.art-tile,
+.art-pill {
+  fill: color-mix(in srgb, var(--c1) 12%, var(--surface));
+  stroke: color-mix(in srgb, var(--c1) 50%, transparent);
+  stroke-width: 1.5;
+}
+.art-core {
+  fill: color-mix(in srgb, var(--c1) 26%, var(--surface));
+  stroke: var(--c1);
+  stroke-width: 2;
+}
+.art-glyph {
+  stroke: color-mix(in srgb, var(--c2) 80%, #fff);
+  stroke-width: 2;
+}
+.art-ink {
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
+.art-eye,
+.art-play {
+  fill: var(--ink);
+}
+.art-packet,
+.art-spark,
+.art-typing circle,
+.art-twinkle,
+.art-live,
+.art-check-bg {
+  fill: var(--c2);
+}
+.art-ring {
+  stroke: var(--c2);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 7;
+  opacity: 0.8;
+}
+.art-ping {
+  stroke: var(--c1);
+  stroke-width: 1.5;
+  opacity: 0;
+}
+.art-wave path {
+  stroke-width: 3.2;
+}
+.art-draft {
+  fill: color-mix(in srgb, var(--c2) 12%, var(--surface));
+  stroke: var(--c2);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.art-check {
+  stroke: var(--background);
+  stroke-width: 2.4;
+}
+.art-label {
+  fill: var(--ink);
+  font-family: var(--font-code);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
 }
 .cover-bottom {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
+}
+.external-cover .cover-bottom {
+  align-items: center;
+  font-family: var(--font-code);
+}
+.external-cover .cover-bottom span:first-child {
+  color: color-mix(in srgb, var(--c1) 70%, var(--foreground));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.external-cover .cover-bottom span:last-child {
+  padding: 4px 12px;
+  border: 1px solid color-mix(in srgb, var(--c1) 45%, transparent);
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--c1) 12%, transparent);
+  color: var(--foreground);
 }
 .project-info {
   padding: 24px 0;
@@ -2439,33 +2648,170 @@ body > main {
 .stat-card:hover strong {
   text-shadow: 0 0 26px color-mix(in srgb, var(--blue) 75%, transparent);
 }
-.external-cover-icon svg {
-  animation: bob 4.5s ease-in-out infinite;
-  transition: scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), rotate 0.45s ease,
-    filter 0.3s ease;
+/* Real-project covers: the spinning edge takes the card's own duotone, the
+   illustration floats and its parts move. Keyframes start from each part's
+   resting look, so with motion off the picture is simply still; packets and
+   pings rest invisible. */
+.project-cover.external-cover::after {
+  background: conic-gradient(
+    from var(--fx-angle),
+    transparent 0deg,
+    var(--c1) 70deg,
+    var(--c2) 150deg,
+    transparent 240deg
+  );
 }
-:nth-child(2) > .project-cover .external-cover-icon svg {
-  animation-delay: -1.5s;
+.cover-backdrop::after {
+  animation: cover-aurora 9s ease-in-out infinite alternate;
 }
-:nth-child(3) > .project-cover .external-cover-icon svg {
-  animation-delay: -3s;
+@keyframes cover-aurora {
+  to {
+    rotate: 50deg;
+    scale: 1.15;
+  }
 }
-.external-cover:hover .external-cover-icon svg {
-  scale: 1.22;
-  rotate: -8deg;
-  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--cyan) 65%, transparent));
+.external-cover-art svg {
+  animation: art-float 6s ease-in-out infinite;
+  transition: scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-@keyframes bob {
+:nth-child(2) > .project-cover .external-cover-art svg {
+  animation-delay: -2s;
+}
+:nth-child(3) > .project-cover .external-cover-art svg {
+  animation-delay: -4s;
+}
+.external-cover:hover .external-cover-art svg {
+  scale: 1.06;
+}
+@keyframes art-float {
   50% {
-    translate: 0 -9px;
+    translate: 0 -6px;
+  }
+}
+/* Travel length along each link, in SVG units. */
+.art-agent {
+  --len: 42px;
+}
+.art-gateway {
+  --len: 16px;
+}
+.art-packet {
+  opacity: 0;
+  animation: art-packet 2.4s ease-in-out infinite;
+}
+@keyframes art-packet {
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--len) 0;
+  }
+}
+:is(.art-ring, .art-ping, .art-eye, .art-wave path, .art-twinkle, .art-pop) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.art-ring {
+  animation: art-spin 26s linear infinite;
+}
+@keyframes art-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.art-ping {
+  animation: art-ping 3s ease-out infinite;
+}
+@keyframes art-ping {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+    scale: 1.45;
+  }
+}
+.art-spark,
+.art-live {
+  animation: art-glow 2s ease-in-out infinite;
+}
+@keyframes art-glow {
+  50% {
+    opacity: 0.35;
+  }
+}
+.art-eye {
+  animation: art-blink 5s infinite;
+}
+@keyframes art-blink {
+  0%,
+  92%,
+  100% {
+    scale: 1;
+  }
+  95% {
+    scale: 1 0.15;
+  }
+}
+.art-wave path {
+  animation: art-eq 1.3s ease-in-out infinite;
+}
+@keyframes art-eq {
+  50% {
+    scale: 1 0.35;
+  }
+}
+.art-typing circle {
+  animation: art-typing 1.2s ease-in-out infinite;
+}
+.art-typing circle:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.art-typing circle:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes art-typing {
+  30% {
+    translate: 0 -3.5px;
+  }
+  60% {
+    translate: 0 0;
+  }
+}
+.art-twinkle {
+  animation: art-twinkle 2.6s ease-in-out infinite;
+}
+@keyframes art-twinkle {
+  50% {
+    scale: 0.6;
+    rotate: 45deg;
+    opacity: 0.6;
+  }
+}
+.art-pop {
+  animation: art-pop 2.6s ease-in-out infinite;
+}
+@keyframes art-pop {
+  0%,
+  70%,
+  100% {
+    scale: 1;
+  }
+  80% {
+    scale: 1.18;
   }
 }
 .cover-bottom span:last-child {
-  transition: translate 0.3s ease, color 0.3s ease;
+  transition: translate 0.3s ease, color 0.3s ease, background-color 0.3s ease,
+    border-color 0.3s ease;
 }
-.external-cover:hover .cover-bottom span:last-child {
+.external-cover:has(.cover-link:is(:hover, :focus-visible)) .cover-bottom span:last-child {
   translate: 4px 0;
-  color: var(--cyan);
+  border-color: var(--c1);
+  background: var(--c1);
+  color: var(--background);
 }
 
 /* --- Buttons: shine sweep on hover + click ripple ------------------------ */
