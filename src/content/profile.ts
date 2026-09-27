@@ -171,6 +171,87 @@ export const automationSkills = [
     ],
   },
 ];
+// Same real skills as `skills`/`automationSkills`/`tools` above, regrouped
+// by function (not by "frontend vs. practices vs. AI-process") for the
+// resume page — a reader scanning a resume looks for "Backend"/"DevOps",
+// not the dev-workflow categories the /skills page uses.
+export const resumeSkillGroups = [
+  {
+    icon: "code" as const,
+    title: "Frontend / Web",
+    items: [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Адаптивная вёрстка",
+      "Современные интерфейсы",
+    ],
+  },
+  {
+    icon: "server" as const,
+    title: "Backend",
+    items: [
+      "Node.js",
+      "REST API",
+      "Серверная логика",
+      "Работа с внешними API",
+      "Интеграции сервисов",
+    ],
+  },
+  {
+    icon: "bot" as const,
+    title: "Боты / AI",
+    items: [
+      "Telegram Bot API",
+      "Разработка Telegram-ботов",
+      "AI-агенты",
+      "Интеграция LLM / API",
+      "AI-ассистенты",
+      "Автоматизация задач",
+    ],
+  },
+  {
+    icon: "database" as const,
+    title: "Данные / Автоматизация",
+    items: [
+      "XLSX / Excel",
+      "Чтение, изменение и создание XLSX-файлов",
+      "Базы данных",
+      "Автоматизация обработки данных",
+    ],
+  },
+  {
+    icon: "deploy" as const,
+    title: "DevOps / Деплой",
+    items: [
+      "Git",
+      "GitHub",
+      "Vercel",
+      "Render",
+      "VPS",
+      "PM2",
+      "Деплой приложений",
+      "Настройка работы 24/7",
+      "Подключение доменов",
+    ],
+  },
+  {
+    icon: "sparkle" as const,
+    title: "AI Development Tools",
+    items: [
+      "Claude Code",
+      "Codex",
+      "Проектирование архитектуры с AI",
+      "Анализ кода",
+      "Рефакторинг",
+      "Поиск ошибок",
+      "Ускорение разработки",
+    ],
+  },
+];
 export const projects = [
   {
     slug: "cleaning",

@@ -2,7 +2,7 @@
 export default function PrintButton() {
   return (
     <button className="button no-print" onClick={() => window.print()}>
-      Печать / Сохранить PDF
+      Скачать резюме PDF
     </button>
   );
 }
