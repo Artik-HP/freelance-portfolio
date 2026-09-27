@@ -46,7 +46,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <CommandPalette />
         <ChatWidget />
-        <Analytics />
+        {/* VERCEL_ENV is set only by Vercel's own infra (any of
+            production/preview/development there) — never locally or in CI.
+            Off Vercel this component would still inject a script tag
+            pointing at /_vercel/insights/script.js, a path that only
+            resolves on Vercel's edge network; everywhere else that's a
+            guaranteed 404 on every single page. */}
+        {process.env.VERCEL_ENV && <Analytics />}
       </body>
     </html>
   );

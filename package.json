@@ -8,8 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "npm run build && playwright test",
-    "screenshots": "npm run build && playwright test tests/visual.spec.ts"
+    "test": "npm run build && playwright test"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
