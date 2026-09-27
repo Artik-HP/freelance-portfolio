@@ -49,7 +49,18 @@ export function Header() {
         <NavLink href="/about">О себе</NavLink>
         <NavLink href="/skills">Навыки</NavLink>
         <NavLink href="/ai-lab">AI Lab</NavLink>
-        <NavLink href="/resume">Резюме</NavLink>
+        <NavLink href="/resume" className="nav-resume">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+            <path
+              d="M7 3.5h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1Z"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            />
+            <path d="M14 3.5V8h4M9 13h6M9 16.5h6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          </svg>
+          Резюме
+        </NavLink>
         <Link href="/contact" className="nav-contact">
           Обсудить проект ↗
         </Link>
