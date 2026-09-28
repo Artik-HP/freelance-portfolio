@@ -318,12 +318,12 @@ export const skillItems: SkillItem[] = [
 
   // Deploy
   {
-    title: "Работа 24/7: Render и PM2",
+    title: "Работа 24/7: VPS и PM2",
     area: "deploy",
     evidence: [
       {
         project: "agent",
-        text: "Готовый PM2-конфиг для запуска бота на сервере или VPS и health-check для Render.",
+        text: "Готовый PM2-конфиг для запуска бота на VPS: автозапуск при перезагрузке сервера и автоматический перезапуск при сбое.",
       },
     ],
   },

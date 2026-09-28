@@ -244,7 +244,7 @@ export const externalProjects = [
     title: "AI_Agent_Artik",
     url: "https://github.com/Artik-HP/AI_Agent_Artik",
     description:
-      "Реальный рабочий инструмент, не демонстрация для портфолио. Один и тот же AI-агент на Node.js работает как консольный ассистент, Telegram-бот и веб-интерфейс: несколько ролей, долговременная память в PostgreSQL, работа с Excel/CSV (заказ поставщику, перенос товара между магазинами, отчёты). Развёрнут на Render с PM2 для круглосуточной работы.",
+      "Реальный рабочий инструмент, не демонстрация для портфолио. Один и тот же AI-агент на Node.js работает как консольный ассистент, Telegram-бот и веб-интерфейс: несколько ролей, долговременная память в PostgreSQL, работа с Excel/CSV (заказ поставщику, перенос товара между магазинами, отчёты). Развёрнут на VPS с PM2 для круглосуточной работы.",
     tags: ["Node.js", "Telegram-бот", "PostgreSQL"],
     telegram: { handle: "@ai_artik_bot", url: "https://t.me/ai_artik_bot" },
     cover: "agent" as const,
