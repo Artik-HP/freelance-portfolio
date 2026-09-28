@@ -39,14 +39,9 @@ export function AccountMenu({ user }: { user: NonNullable<Session["user"]> }) {
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        {user.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={user.image} alt="" className="account-avatar" width={28} height={28} />
-        ) : (
-          <span className="account-avatar account-avatar-placeholder" aria-hidden="true">
-            {label[0]?.toUpperCase()}
-          </span>
-        )}
+        <span className="account-avatar" aria-hidden="true">
+          {label[0]?.toUpperCase()}
+        </span>
         <span>{label}</span>
       </button>
 

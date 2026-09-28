@@ -70,7 +70,17 @@ export function Header() {
         {status === "authenticated" && session.user ? (
           <AccountMenu user={session.user} />
         ) : status === "unauthenticated" ? (
-          <Link href="/login">Войти</Link>
+          <Link href="/login" className="nav-login">
+            Войти
+            <svg
+              className="nav-login-squiggle"
+              viewBox="0 0 90 16"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d="M2 9c8-8 14 6 22-1s14-6 22 1 14 6 22-1 14 6 20-1" />
+            </svg>
+          </Link>
         ) : null}
       </nav>
     </header>

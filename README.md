@@ -9,7 +9,7 @@
 - Собственный CSS на переменных (`src/app/globals.css`) поверх Tailwind v4 — токены темы, без готовой UI-библиотеки
 - **Geist Sans / Geist Mono** (`next/font/google`) — основной и моноширинный шрифты
 - **Playwright** — автотесты (адаптивность, отсутствие переполнения на всех страницах)
-- **Auth.js v5 + Drizzle ORM + Neon Postgres** — реальные аккаунты (email/пароль и Google/GitHub), см. [`docs/authentication.md`](docs/authentication.md)
+- **Auth.js v5 + Drizzle ORM + Neon Postgres** — реальные аккаунты по email и паролю, см. [`docs/authentication.md`](docs/authentication.md)
 - Два внешних вызова помимо аутентификации: чат-виджет пересылает сообщения модели через OpenRouter (`src/app/api/chat/route.ts`), Vercel Analytics считает посещения — оба честно описаны на `/privacy`
 
 ## Страницы сайта
@@ -32,8 +32,8 @@
 | Резюме | `/resume` | Полное резюме на сайте — навыки, путь, реальные проекты; PDF — опция внизу страницы |
 | Контакты | `/contact` | Email, GitHub, Freelancehunt, честная заметка про форму |
 | Политика конфиденциальности | `/privacy` | Что сайт делает с данными (и чего не делает) |
-| Вход | `/login` | Email/пароль + Google/GitHub |
-| Регистрация | `/register` | Email/пароль + быстрая регистрация через Google/GitHub |
+| Вход | `/login` | Email и пароль |
+| Регистрация | `/register` | Email и пароль |
 | Профиль | `/profile` | Только для авторизованных: аватар, никнейм, email, дата регистрации, способ входа |
 | Забыли пароль? | `/forgot-password` | Честная заглушка — восстановления пароля по email пока нет |
 
@@ -115,7 +115,7 @@ src/
   components/
     header.tsx           — Header (навигация, active-состояние, аккаунт) и Footer (сайтмап)
     account-menu.tsx      — выпадающее меню аккаунта в шапке
-    login-form.tsx, register-form.tsx, oauth-buttons.tsx  — формы аутентификации
+    login-form.tsx, register-form.tsx  — формы аутентификации
     command-palette.tsx   — ⌘K навигация
     reveal.tsx             — появление секций при скролле
     cursor-glow.tsx         — свечение за курсором
@@ -132,8 +132,6 @@ src/
     validation/auth.ts  — zod-схемы регистрации/входа
     actions/auth.ts     — Server Actions регистрации/входа/выхода
     dal/user.ts          — проверка сессии и данные профиля
-    username.ts           — генератор никнейма для OAuth-регистраций
-    oauth-errors.ts        — тексты ошибок OAuth-входа
   auth.ts, auth.config.ts   — конфигурация Auth.js
   proxy.ts                    — защита /profile (Next.js 16: не middleware.ts)
 tests/
@@ -163,7 +161,7 @@ npm run test сначала выполняет production build, затем за
 
 ## Данные и ограничения
 
-Реальные аккаунты пользователей хранятся в Neon Postgres (email, никнейм, хеш пароля через bcrypt-ts или связанный OAuth-аккаунт) — подробности в [`docs/authentication.md`](docs/authentication.md). Помимо этого сайт не хранит пользовательские данные постоянно: у чат-виджета нет истории на сервере (живёт только в открытой вкладке), localStorage-демо на сайте больше нет.
+Реальные аккаунты пользователей хранятся в Neon Postgres (email, никнейм, хеш пароля через bcrypt-ts) — подробности в [`docs/authentication.md`](docs/authentication.md). Помимо этого сайт не хранит пользовательские данные постоянно: у чат-виджета нет истории на сервере (живёт только в открытой вкладке), localStorage-демо на сайте больше нет.
 
 Тесты выполняются в Chromium; Firefox, Safari и реальные телефоны отдельно не проверялись.
 
@@ -186,7 +184,7 @@ npm run test сначала выполняет production build, затем за
    git push -u origin main
    ```
 2. **Импорт в Vercel.** На vercel.com → Add New → Project → выбрать импортированный GitHub-репозиторий. Framework Preset определится как Next.js автоматически, команды сборки менять не нужно.
-3. **Переменные окружения.** В Project Settings → Environment Variables добавить `SITE_URL` со значением реального адреса (например, `https://имя-проекта.vercel.app` или домен из шага 5) для окружения Production (и, при необходимости, Preview). Без этого шага индексация останется закрытой и sitemap — пустым на проде. Туда же добавить `OPENROUTER_API_KEY` (тот же ключ, что и в локальном `.env.local`) — без него виджет чата на проде будет отвечать ошибкой «не настроен ключ API». Для аутентификации добавить `DATABASE_URL`, `AUTH_SECRET`, `AUTH_GOOGLE_ID`/`AUTH_GOOGLE_SECRET`, `AUTH_GITHUB_ID`/`AUTH_GITHUB_SECRET` — прод-значения OAuth-приложений отличаются от локальных (см. [`docs/authentication.md`](docs/authentication.md) про отдельное GitHub OAuth App для прода).
+3. **Переменные окружения.** В Project Settings → Environment Variables добавить `SITE_URL` со значением реального адреса (например, `https://имя-проекта.vercel.app` или домен из шага 5) для окружения Production (и, при необходимости, Preview). Без этого шага индексация останется закрытой и sitemap — пустым на проде. Туда же добавить `OPENROUTER_API_KEY` (тот же ключ, что и в локальном `.env.local`) — без него виджет чата на проде будет отвечать ошибкой «не настроен ключ API». Для аутентификации добавить `DATABASE_URL` и `AUTH_SECRET` (см. [`docs/authentication.md`](docs/authentication.md)).
 4. **Деплой.** Нажать Deploy. После первого деплоя и любого изменения SITE_URL нужен новый деплой (Vercel → Deployments → Redeploy), чтобы metadata, robots и sitemap пересобрались с новым адресом.
 5. **Подключение домена (опционально).** Project Settings → Domains → добавить свой домен, настроить DNS по инструкции Vercel (обычно CNAME/A-запись у регистратора). Покупка домена в задачи этого этапа не входит и выполняется владельцем самостоятельно.
 6. **Откат к предыдущей версии.** Vercel → Deployments → найти рабочий предыдущий деплой → меню «⋯» → Promote to Production. Откат мгновенный и не требует нового git-пуша; при необходимости откатить и код — `git revert` нужного коммита и пуш в main.

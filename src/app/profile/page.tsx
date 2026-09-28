@@ -6,21 +6,11 @@ export const metadata = {
   description: "Ваш профиль.",
 };
 
-const PROVIDER_LABELS: Record<string, string> = {
-  google: "Google",
-  github: "GitHub",
-};
-
 export default async function ProfilePage() {
   // getProfileData() → verifySession() redirects to /login if there's no
   // session — this is the "close to the data" check the auth guide asks
   // for, on top of (not instead of) src/proxy.ts's optimistic redirect.
   const profile = await getProfileData();
-
-  const signInMethods = [
-    ...(profile.hasPassword ? ["Email и пароль"] : []),
-    ...profile.linkedProviders.map((p) => PROVIDER_LABELS[p] ?? p),
-  ];
 
   return (
     <>
@@ -28,16 +18,11 @@ export default async function ProfilePage() {
       <main data-page="profile" className="case section auth-page">
         <div className="auth-card profile-card">
           <div className="profile-avatar-row">
-            {profile.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={profile.image} alt="" className="profile-avatar" width={72} height={72} />
-            ) : (
-              <span className="profile-avatar profile-avatar-placeholder" aria-hidden="true">
-                {(profile.username ?? profile.email)[0]?.toUpperCase()}
-              </span>
-            )}
+            <span className="profile-avatar" aria-hidden="true">
+              {profile.username[0]?.toUpperCase()}
+            </span>
             <div>
-              <h1>{profile.username ?? profile.email}</h1>
+              <h1>{profile.username}</h1>
               <p className="profile-email">{profile.email}</p>
             </div>
           </div>
@@ -47,12 +32,10 @@ export default async function ProfilePage() {
               <dt>Дата регистрации</dt>
               <dd>{new Intl.DateTimeFormat("ru-RU", { dateStyle: "long" }).format(profile.createdAt)}</dd>
             </div>
-            {signInMethods.length > 0 && (
-              <div>
-                <dt>Способ входа</dt>
-                <dd>{signInMethods.join(", ")}</dd>
-              </div>
-            )}
+            <div>
+              <dt>Способ входа</dt>
+              <dd>Email и пароль</dd>
+            </div>
           </dl>
         </div>
       </main>

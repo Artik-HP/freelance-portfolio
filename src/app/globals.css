@@ -392,6 +392,87 @@ h3 {
     animation: none;
   }
 }
+/* "Войти" — deliberately louder than the rest of the nav: handwritten
+   Caveat (already loaded for /contact), flowing gradient text (reuses
+   accent-flow, the same technique already used for the hero accent word
+   and the header logo), a hand-drawn squiggle underline that draws itself
+   in a loop, and a gentle wiggle. Wiggle/flow pause on hover so the
+   scale/rotate transition below isn't fighting a running transform
+   animation. */
+.nav-login {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  font-family: var(--ff-caveat), cursive;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 4px 12px;
+  background: linear-gradient(90deg, var(--blue), var(--violet), var(--cyan), var(--blue));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: accent-flow 5s linear infinite, nav-login-wiggle 3.4s ease-in-out infinite;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.nav-login-squiggle {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 0;
+  width: calc(100% - 4px);
+  height: 14px;
+  overflow: visible;
+}
+.nav-login-squiggle path {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 130;
+  stroke-dashoffset: 130;
+  animation: nav-login-draw 3.4s ease-in-out infinite;
+}
+@keyframes nav-login-draw {
+  0%,
+  6% {
+    stroke-dashoffset: 130;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes nav-login-wiggle {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+.nav-login:hover {
+  animation-play-state: paused, paused;
+  transform: scale(1.15) rotate(-4deg);
+}
+.nav-login:hover .nav-login-squiggle path {
+  animation-duration: 0.7s;
+}
+.nav-login:active {
+  transform: scale(0.95) rotate(0deg);
+}
+@media (max-width: 640px) {
+  .nav-login {
+    font-size: 26px;
+  }
+}
 .hero {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
@@ -4325,56 +4406,11 @@ body:has(> main[data-page="not-found"]) {
   margin-bottom: 8px;
   font-size: 13px;
 }
-.auth-divider {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 24px 0;
-  color: var(--text-muted);
-  font-size: 13px;
-}
-.auth-divider::before,
-.auth-divider::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-}
 .auth-switch {
   margin-top: 20px;
   text-align: center;
   font-size: 14px;
   color: var(--text-secondary);
-}
-.auth-top-error {
-  margin: 0 0 20px;
-}
-.oauth-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.oauth-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  color: var(--foreground);
-  font-weight: 600;
-  font-size: 14px;
-  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
-}
-.oauth-button:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--blue) 50%, var(--line));
-  transform: translateY(-1px);
-}
-.oauth-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 /* Account menu — mounted in the header's nav, next to .nav-contact. */
@@ -4389,15 +4425,12 @@ body:has(> main[data-page="not-found"]) {
   font: inherit;
 }
 .account-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  object-fit: cover;
-}
-.account-avatar-placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
   background: linear-gradient(120deg, var(--blue), var(--violet));
   color: white;
   font-size: 13px;
@@ -4441,16 +4474,13 @@ body:has(> main[data-page="not-found"]) {
   margin-bottom: 28px;
 }
 .profile-avatar {
-  width: 72px;
-  height: 72px;
-  border-radius: 999px;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-.profile-avatar-placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  flex-shrink: 0;
   background: linear-gradient(120deg, var(--blue), var(--violet));
   color: white;
   font-size: 28px;

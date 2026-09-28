@@ -1,25 +1,18 @@
 import NextAuth from "next-auth";
-import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import authConfig from "@/auth.config";
-import { db } from "@/db";
-import { accounts, sessions, users, verificationTokens } from "@/db/schema";
-import { assignGeneratedUsername } from "@/lib/username";
 
+// No adapter: Auth.js's adapter methods (createUser/linkAccount/sessions...)
+// exist to support OAuth account persistence and linking. With only a
+// Credentials provider, none of that runs — the Credentials authorize()
+// callback (src/auth.config.ts) already queries src/db directly, and
+// registerAction (src/lib/actions/auth.ts) does the insert.
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
-  adapter: DrizzleAdapter(db, {
-    usersTable: users,
-    accountsTable: accounts,
-    sessionsTable: sessions,
-    verificationTokensTable: verificationTokens,
-  }),
   callbacks: {
-    async jwt({ token, user }) {
+    jwt({ token, user }) {
       if (user?.id) {
         token.id = user.id;
-        const existingUsername = "username" in user ? (user.username as string | null) : null;
-        token.username =
-          existingUsername ?? (await assignGeneratedUsername(user.id, user.email ?? "", user.name));
+        token.username = "username" in user ? (user.username as string) : null;
       }
       return token;
     },

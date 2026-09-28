@@ -6,8 +6,17 @@ import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/auth";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { isUniqueViolation } from "@/lib/username";
 import { loginSchema, registerSchema } from "@/lib/validation/auth";
+
+// Postgres unique_violation — see https://www.postgresql.org/docs/current/errcodes-appendix.html
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === "23505"
+  );
+}
 
 export type AuthActionState =
   | {
