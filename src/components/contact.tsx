@@ -23,6 +23,11 @@ export default function Contact() {
               {profile.email} ↗
             </a>
             <CopyEmailButton email={profile.email} />
+            {profile.phone && (
+              <a className="plain-link" href={"tel:" + profile.phone.replace(/\s+/g, "")}>
+                {profile.phone}
+              </a>
+            )}
           </>
         ) : (
           <p className="contact-note">

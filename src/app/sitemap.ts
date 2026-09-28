@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/playground",
     "/code",
     "/now",
+    "/shop",
     "/resume",
     "/contact",
     "/privacy",

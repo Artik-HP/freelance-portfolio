@@ -63,7 +63,7 @@ export const sitePages: SitePage[] = [
     title: "Контакты",
     section: "portfolio",
     summary:
-      "Email (с кнопкой копирования), GitHub и Freelancehunt. Формы заявки на сайте нет — писать напрямую.",
+      "Телефон, email (с кнопкой копирования), GitHub и Freelancehunt. Формы заявки на сайте нет — писать или звонить напрямую.",
   },
   {
     href: "/skills",
@@ -123,6 +123,13 @@ export const sitePages: SitePage[] = [
     title: "Сейчас",
     section: "practice",
     summary: "Текущий фокус и то, что изучает прямо сейчас.",
+  },
+  {
+    href: "/shop",
+    title: "Магазин (демо)",
+    section: "practice",
+    summary:
+      "Демонстрационный интернет-магазин косметики вымышленного бренда Lumora: каталог из 30 товаров, категории, карточки и страницы товаров — показывает работу с App Router, динамическими маршрутами и generateStaticParams. Не настоящий магазин: без корзины, оформления заказа и оплаты.",
   },
   {
     href: "/privacy",

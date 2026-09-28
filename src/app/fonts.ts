@@ -4,6 +4,7 @@ import {
   Caveat,
   Comfortaa,
   Commissioner,
+  Cormorant,
   Exo_2,
   Fira_Code,
   Fira_Sans,
@@ -16,6 +17,7 @@ import {
   Manrope,
   Montserrat,
   Montserrat_Alternates,
+  Mulish,
   Nunito,
   Onest,
   Oswald,
@@ -57,6 +59,7 @@ import {
 //   /now          Bad Script             Raleway
 //   /resume       Playfair Display       Golos Text
 //   /privacy      Comfortaa              Rubik
+//   /shop (+ /shop/*) Cormorant          Mulish
 //   404           Rubik Glitch           Jost
 //   (everywhere)  JetBrains Mono — labels, code, numbers
 //
@@ -119,6 +122,9 @@ const rubik = Rubik({ subsets: ["latin", "cyrillic"], variable: "--ff-rubik", pr
 // 404
 const rubikGlitch = Rubik_Glitch({ subsets: ["latin", "cyrillic"], weight: "400", variable: "--ff-rubik-glitch", preload: false });
 const jost = Jost({ subsets: ["latin", "cyrillic"], variable: "--ff-jost", preload: false });
+// Магазин (демо)
+const cormorant = Cormorant({ subsets: ["latin", "cyrillic"], variable: "--ff-cormorant", preload: false });
+const mulish = Mulish({ subsets: ["latin", "cyrillic"], variable: "--ff-mulish", preload: false });
 
 export const fontVariables = [
   manrope,
@@ -156,6 +162,8 @@ export const fontVariables = [
   rubik,
   rubikGlitch,
   jost,
+  cormorant,
+  mulish,
 ]
   .map((f) => f.variable)
   .join(" ");

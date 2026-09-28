@@ -1,6 +1,7 @@
 export const profile = {
   name: "Artem",
   email: "artik95android@gmail.com",
+  phone: "+380 50 944 69 12",
   github: "https://github.com/Artik-HP",
   freelance: "https://freelancehunt.com/freelancer/ArtikXXX.html",
   about:

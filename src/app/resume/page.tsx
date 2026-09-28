@@ -110,6 +110,11 @@ export default function Resume() {
                 <a href={"mailto:" + profile.email}>{profile.email}</a>
               </p>
             )}
+            {profile.phone && (
+              <p>
+                <a href={"tel:" + profile.phone.replace(/\s+/g, "")}>{profile.phone}</a>
+              </p>
+            )}
             <div className="social-links">
               {profile.github && (
                 <a href={profile.github} target="_blank" rel="noopener noreferrer">

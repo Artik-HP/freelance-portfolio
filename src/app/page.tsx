@@ -5,6 +5,7 @@ import Reveal from "@/components/reveal";
 import CountUp from "@/components/count-up";
 import ProjectCover from "@/components/project-cover";
 import { profile, services, process, externalProjects } from "@/content/profile";
+import { shopProducts } from "@/content/shop";
 const techItems = [
   "TypeScript",
   "React",
@@ -225,6 +226,27 @@ export default function Home() {
               </p>
               <Link className="button" href="/ai-lab">
                 Открыть AI Lab ↗
+              </Link>
+            </div>
+          </Reveal>
+        </section>
+        <section className="section shop-teaser dot-grid" id="shop">
+          <Reveal className="shop-teaser-inner">
+            <div>
+              <span className="shop-badge">Демонстрационный проект</span>
+              <h2>
+                Демо-магазин косметики.
+                <br />
+                Каталог на {shopProducts.length} товаров.
+              </h2>
+              <p>
+                Отдельный раздел портфолио: вымышленный бренд Lumora, каталог,
+                карточки и страницы товаров — чтобы показать, как устроен
+                интернет-магазин на Next.js. Реальных продаж, корзины и оплаты
+                здесь нет.
+              </p>
+              <Link className="button" href="/shop">
+                Открыть магазин ↗
               </Link>
             </div>
           </Reveal>

@@ -5,6 +5,8 @@ const paths = [
   "/tools", "/experience", "/ai-lab", "/playground", "/code", "/now",
   "/resume", "/contact", "/privacy",
   "/login", "/register", "/forgot-password", "/profile",
+  "/shop", "/shop/catalog", "/shop/about",
+  "/shop/category/face-care", "/shop/product/face-cream-oblako",
   "/does-not-exist",
 ];
 

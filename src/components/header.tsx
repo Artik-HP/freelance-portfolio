@@ -148,6 +148,9 @@ export function Footer() {
             <li>
               <Link href="/now">Сейчас</Link>
             </li>
+            <li>
+              <Link href="/shop">Магазин (демо)</Link>
+            </li>
           </ul>
         </div>
         <div>
@@ -171,6 +174,11 @@ export function Footer() {
             {profile.email && (
               <li>
                 <a href={"mailto:" + profile.email}>{profile.email}</a>
+              </li>
+            )}
+            {profile.phone && (
+              <li>
+                <a href={"tel:" + profile.phone.replace(/\s+/g, "")}>{profile.phone}</a>
               </li>
             )}
             {profile.github && (

@@ -7,7 +7,7 @@ import { profile } from "@/content/profile";
 export const metadata = {
   title: "Контакты",
   description:
-    "Как связаться с Artem: email, GitHub и Freelancehunt. Форма заявки на сайте пока не отправляет данные.",
+    "Как связаться с Artem: телефон, email, GitHub и Freelancehunt. Форма заявки на сайте пока не отправляет данные.",
 };
 
 export default function ContactPage() {
@@ -25,7 +25,7 @@ export default function ContactPage() {
         </Reveal>
         <Reveal className="contact-card">
           <div>
-            <h3>Почта</h3>
+            <h3>Связаться</h3>
             <ul>
               <li>
                 <a className="button" href={"mailto:" + profile.email}>
@@ -35,6 +35,13 @@ export default function ContactPage() {
               <li>
                 <CopyEmailButton email={profile.email} />
               </li>
+              {profile.phone && (
+                <li>
+                  <a className="plain-link" href={"tel:" + profile.phone.replace(/\s+/g, "")}>
+                    {profile.phone} ↗
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
           <div>
