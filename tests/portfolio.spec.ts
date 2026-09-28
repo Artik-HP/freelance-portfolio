@@ -4,6 +4,7 @@ const paths = [
   "/", "/about", "/services", "/process", "/skills", "/automation", "/stack",
   "/tools", "/experience", "/ai-lab", "/playground", "/code", "/now",
   "/resume", "/contact", "/privacy",
+  "/login", "/register", "/forgot-password", "/profile",
   "/does-not-exist",
 ];
 

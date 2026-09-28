@@ -4096,6 +4096,23 @@ body > main {
   --display-weight: 400;
   --display-tracking: 0;
 }
+/* Auth pages reuse /privacy's pair rather than adding new font files — same
+   utility/transactional register, no new next/font requests. */
+:is(
+  body:has(> main[data-page="login"]),
+  body:has(> main[data-page="register"]),
+  body:has(> main[data-page="profile"]),
+  body:has(> main[data-page="forgot-password"]),
+  main[data-page="login"],
+  main[data-page="register"],
+  main[data-page="profile"],
+  main[data-page="forgot-password"]
+) {
+  --font-display: var(--ff-comfortaa), sans-serif;
+  --font-body: var(--ff-rubik), system-ui, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.02em;
+}
 
 /* Size tweaks for faces that are much wider / narrower than a normal
    grotesque — so long Russian words fit on a phone without breaking. */
@@ -4250,4 +4267,222 @@ body:has(> main[data-page="not-found"]) {
 
 .skills-more {
   margin-top: 24px;
+}
+
+/* AUTH: /login, /register, /profile, /forgot-password. New classes only —
+   the sitewide `input, select` rule above stays untouched (it's deliberately
+   light-themed for the one <input type="range"> on /playground). */
+.auth-page {
+  display: flex;
+  justify-content: center;
+}
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 40px 36px;
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.6);
+}
+.auth-card h1 {
+  font-size: 28px;
+  margin-bottom: 28px;
+}
+.auth-form {
+  display: flex;
+  flex-direction: column;
+}
+.auth-form input {
+  background: var(--surface-2);
+  color: var(--foreground);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.auth-form input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 18%, transparent);
+}
+.field-error {
+  color: #ff8a8a;
+  font-size: 13px;
+  margin: -10px 0 12px;
+}
+.auth-submit {
+  width: 100%;
+  margin-top: 8px;
+}
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+.auth-forgot {
+  align-self: flex-end;
+  margin-top: -8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 24px 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.auth-switch {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.auth-top-error {
+  margin: 0 0 20px;
+}
+.oauth-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.oauth-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--foreground);
+  font-weight: 600;
+  font-size: 14px;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+.oauth-button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--blue) 50%, var(--line));
+  transform: translateY(-1px);
+}
+.oauth-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Account menu — mounted in the header's nav, next to .nav-contact. */
+.account-menu {
+  position: relative;
+}
+.account-menu-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  font: inherit;
+}
+.account-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+.account-avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(120deg, var(--blue), var(--violet));
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+}
+.account-menu-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  z-index: var(--z-header);
+}
+.account-menu-panel a,
+.account-menu-item-button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--foreground);
+  background: none;
+  transition: background-color 0.15s ease;
+}
+.account-menu-panel a:hover,
+.account-menu-item-button:hover {
+  background: var(--surface-2);
+}
+
+/* /profile */
+.profile-avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+.profile-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.profile-avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(120deg, var(--blue), var(--violet));
+  color: white;
+  font-size: 28px;
+  font-weight: 700;
+}
+.profile-card h1 {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+.profile-email {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.profile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.profile-meta dt {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.profile-meta dd {
+  font-size: 15px;
+}
+@media (max-width: 640px) {
+  .auth-card {
+    padding: 30px 22px;
+  }
 }

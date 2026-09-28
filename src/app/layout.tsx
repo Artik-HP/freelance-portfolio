@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import { SessionProvider } from "next-auth/react";
 import "./globals.css";
 import { fontVariables } from "./fonts";
 import { profile } from "@/content/profile";
@@ -35,11 +36,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       {/* Extensions such as LanguageTool can add attributes before hydration. */}
       <body suppressHydrationWarning className="min-h-full flex flex-col">
-        <CursorGlow />
-        <MotionFX />
-        {children}
-        <CommandPalette />
-        <ChatWidget />
+        {/* No server-side auth() call here on purpose: reading the session
+            server-side in the root layout would taint every page under it
+            as dynamic, pulling all ~20 static marketing pages into
+            per-request rendering for a feature only the header/profile need.
+            SessionProvider fetches /api/auth/session client-side instead —
+            the marketing site stays fully static; the cost is a brief flash
+            of "Войти" before it flips to the account menu on return visits. */}
+        <SessionProvider>
+          <CursorGlow />
+          <MotionFX />
+          {children}
+          <CommandPalette />
+          <ChatWidget />
+        </SessionProvider>
         {/* VERCEL_ENV is set only by Vercel's own infra (any of
             production/preview/development there) — never locally or in CI.
             Off Vercel this component would still inject a script tag

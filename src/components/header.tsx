@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { profile, externalProjects } from "@/content/profile";
+import { AccountMenu } from "@/components/account-menu";
 
 function NavLink({
   href,
@@ -25,6 +27,7 @@ function NavLink({
 export function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const { data: session, status } = useSession();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -64,6 +67,11 @@ export function Header() {
         <Link href="/contact" className="nav-contact">
           Обсудить проект ↗
         </Link>
+        {status === "authenticated" && session.user ? (
+          <AccountMenu user={session.user} />
+        ) : status === "unauthenticated" ? (
+          <Link href="/login">Войти</Link>
+        ) : null}
       </nav>
     </header>
   );
