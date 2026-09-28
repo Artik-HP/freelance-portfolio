@@ -10,7 +10,7 @@ const paths = [
   "/does-not-exist",
 ];
 
-for (const width of [375, 768, 1440]) {
+for (const width of [375, 768, 1024, 1440]) {
   for (const path of paths) {
     test(`${path} @ ${width}px no overflow`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });

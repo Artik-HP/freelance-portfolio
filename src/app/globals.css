@@ -270,12 +270,12 @@ h3 {
   gap: 30px;
   font-size: 14px;
 }
-.header nav a:not(.nav-contact):not(.nav-resume) {
+.header nav a:not(.nav-contact):not(.nav-resume):not(.nav-shop) {
   position: relative;
   padding-bottom: 4px;
   transition: color 0.2s ease, transform 0.2s ease;
 }
-.header nav a:not(.nav-contact):not(.nav-resume)::after {
+.header nav a:not(.nav-contact):not(.nav-resume):not(.nav-shop)::after {
   content: "";
   position: absolute;
   left: 0;
@@ -286,15 +286,15 @@ h3 {
   background: linear-gradient(135deg, var(--blue), var(--violet));
   transition: right 0.25s ease;
 }
-.header nav a:not(.nav-contact):not(.nav-resume):hover {
+.header nav a:not(.nav-contact):not(.nav-resume):not(.nav-shop):hover {
   color: var(--blue);
   transform: translateY(-1px);
 }
-.header nav a:not(.nav-contact):not(.nav-resume):hover::after,
-.header nav a:not(.nav-resume)[aria-current="page"]::after {
+.header nav a:not(.nav-contact):not(.nav-resume):not(.nav-shop):hover::after,
+.header nav a:not(.nav-resume):not(.nav-shop)[aria-current="page"]::after {
   right: 0;
 }
-.header nav a:not(.nav-resume)[aria-current="page"] {
+.header nav a:not(.nav-resume):not(.nav-shop)[aria-current="page"] {
   color: var(--blue);
 }
 .nav-contact {
@@ -393,6 +393,81 @@ h3 {
 @media (prefers-reduced-motion: reduce) {
   .nav-resume,
   .nav-resume::after {
+    animation: none;
+  }
+}
+/* "Магазин (демо)" — тот же приём, что у .nav-resume, свой акцент. */
+.nav-shop {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px 10px 16px;
+  border-radius: var(--r-full);
+  border: 1px solid color-mix(in srgb, var(--shop-c1) 50%, transparent);
+  background: color-mix(in srgb, var(--shop-c1) 12%, transparent);
+  color: var(--shop-c1);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--shop-c1) 40%, transparent);
+  animation: nav-shop-pulse 3.6s ease-in-out infinite;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease,
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+.nav-shop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    color-mix(in srgb, var(--shop-c1) 45%, transparent) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  animation: nav-shop-sweep 5s ease-in-out 2.3s infinite;
+  pointer-events: none;
+}
+@keyframes nav-shop-sweep {
+  0%,
+  62% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+.nav-shop:hover {
+  border-color: var(--shop-c1);
+  background: color-mix(in srgb, var(--shop-c1) 22%, transparent);
+  color: var(--foreground);
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--shop-c1) 70%, transparent),
+    0 0 22px -6px color-mix(in srgb, var(--shop-c1) 60%, transparent);
+}
+.nav-shop:active {
+  transform: translateY(0) scale(0.97);
+}
+.nav-shop[aria-current="page"] {
+  background: color-mix(in srgb, var(--shop-c1) 22%, transparent);
+  box-shadow: 0 0 20px -4px color-mix(in srgb, var(--shop-c1) 45%, transparent);
+}
+@keyframes nav-shop-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--shop-c1) 35%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--shop-c1) 0%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-shop,
+  .nav-shop::after {
     animation: none;
   }
 }
@@ -3446,6 +3521,16 @@ body > main {
     translate: 0 -14px;
   }
 }
+/* Own, earlier breakpoint: the nav (now seven items, two of them pills)
+   needs to wrap before the rest of the layout's 900px tier kicks in. */
+@media (max-width: 1120px) {
+  .header nav {
+    gap: 17px;
+    flex-wrap: wrap;
+    row-gap: 10px;
+    justify-content: flex-end;
+  }
+}
 @media (max-width: 900px) {
   .header,
   .hero,
@@ -3484,11 +3569,6 @@ body > main {
   .service {
     grid-template-columns: 30px 1fr 1fr 20px;
   }
-  .header nav {
-    gap: 17px;
-    flex-wrap: wrap;
-    row-gap: 10px;
-  }
   .footer-grid {
     grid-template-columns: 1fr 1fr 1fr;
   }
@@ -3526,12 +3606,14 @@ body > main {
   .nav-contact {
     padding: 7px 9px;
   }
-  .nav-resume {
+  .nav-resume,
+  .nav-shop {
     padding: 8px 13px 8px 11px;
     font-size: 13px;
     gap: 6px;
   }
-  .nav-resume svg {
+  .nav-resume svg,
+  .nav-shop svg {
     width: 16px;
     height: 16px;
   }

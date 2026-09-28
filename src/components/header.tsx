@@ -64,6 +64,18 @@ export function Header() {
           </svg>
           Резюме
         </NavLink>
+        <NavLink href="/shop" className="nav-shop">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <path
+              d="M6 8h12l-1 12H7L6 8Z"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            />
+            <path d="M9 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          </svg>
+          Магазин (демо)
+        </NavLink>
         <Link href="/contact" className="nav-contact">
           Обсудить проект ↗
         </Link>
