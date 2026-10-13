@@ -264,11 +264,22 @@ h3 {
   color: transparent;
   margin: 0 10px;
 }
+/* How wide the nav needs to be depends on the page: its labels use the page's
+   body font and the logo beside it the page's display font (Press Start 2P
+   makes the logo ~100px wider than Manrope), and a browser translator can make
+   one label six times longer. No pixel breakpoint can promise a single row, so
+   when the row doesn't fit it wraps as a whole — a link's words never get
+   squeezed apart (white-space: nowrap below). */
 .header nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 30px;
+  justify-content: flex-end;
+  gap: 10px 30px;
   font-size: 14px;
+}
+.header nav > * {
+  white-space: nowrap;
 }
 .header nav a:not(.nav-contact):not(.nav-resume):not(.nav-shop) {
   position: relative;
@@ -3521,14 +3532,12 @@ body > main {
     translate: 0 -14px;
   }
 }
-/* Own, earlier breakpoint: the nav (now seven items, two of them pills)
-   needs to wrap before the rest of the layout's 900px tier kicks in. */
+/* Own, earlier breakpoint: the nav (now seven items, two of them pills) packs
+   its links closer before the rest of the layout's 900px tier kicks in.
+   Wrapping itself is the base rule at the top of the header styles. */
 @media (max-width: 1120px) {
   .header nav {
-    gap: 17px;
-    flex-wrap: wrap;
-    row-gap: 10px;
-    justify-content: flex-end;
+    gap: 10px 17px;
   }
 }
 @media (max-width: 900px) {
@@ -4437,6 +4446,24 @@ body:has(> main[data-page="not-found"]) {
   --page-art: url("/backgrounds/not-found.webp");
   --page-art-tall: url("/backgrounds/not-found-tall.webp");
 }
+body:has(> main[data-page="shop"]) {
+  --page-art: url("/backgrounds/shop.webp");
+  --page-art-tall: url("/backgrounds/shop-tall.webp");
+  /* A lighter scrim than the other pages: the picture is part of the store's
+     look, and the cards carry their own surfaces for the text. */
+  --page-scrim: linear-gradient(
+    90deg,
+    rgba(10, 6, 12, 0.16),
+    rgba(10, 6, 12, 0.4) 22%,
+    rgba(10, 6, 12, 0.4) 78%,
+    rgba(10, 6, 12, 0.16)
+  );
+}
+@media (max-aspect-ratio: 4/5) {
+  body:has(> main[data-page="shop"]) {
+    --page-scrim: linear-gradient(rgba(10, 6, 12, 0.32), rgba(10, 6, 12, 0.32));
+  }
+}
 
 .skills-more {
   margin-top: 24px;
@@ -4612,16 +4639,78 @@ body:has(> main[data-page="not-found"]) {
 /* ==========================================================================
    SHOP (ДЕМО) — /shop и вложенные страницы
    Демонстрационный интернет-магазин косметики "Lumora" (src/content/shop.ts).
-   Своя акцентная пара --shop-c1/--shop-c2 отдельно от синего/фиолетового
-   акцента остального сайта; --c1/--c2 на .shop-visual переопределяются
-   инлайн-стилем на каждой карточке товара (getProductPalette). --shop-c1/2
-   заданы глобально в :root выше (рядом с --blue/--violet/--cyan), потому что
-   .shop-badge и .shop-teaser используются и на главной странице, где <main>
-   не помечен data-page="shop".
+   Картинки — 3D-рендеры из scripts/shop-art (public/shop-art), фон страницы —
+   public/backgrounds/shop*.webp. Акцентная пара --shop-c1/--shop-c2 отдельно
+   от синего/фиолетового акцента остального сайта; она задана глобально в :root
+   выше, потому что .shop-badge и .shop-teaser используются и на главной
+   странице, где <main> не помечен data-page="shop".
+
+   У каждого товара/категории свой оттенок: компонент задаёт инлайном --hue
+   (из shop.ts), а свечение карточки, подложка под картинку и акценты
+   выводятся из него (--tint*). Он совпадает с оттенком самой картинки.
    ========================================================================== */
-.shop-intro {
-  max-width: 640px;
+
+/* Внутри страниц магазина холодные серые поверхности сайта заменены
+   «сливовым стеклом»: карточки сидят на тёплом фоне страницы, а не выглядят
+   серыми коробками, вырезанными из него. Блюр на самих карточках не
+   используется (30 размытых слоёв поверх fixed-фона — дорого для GPU). */
+main[data-page="shop"] {
+  --shop-glass: rgba(30, 14, 31, 0.66);
+  --shop-glass-strong: rgba(24, 11, 26, 0.86);
+  --shop-line: rgba(242, 166, 198, 0.2);
+  --text-secondary: #d6c8d3;
+  --text-muted: #a897a5;
+  --line: var(--shop-line);
+  overflow-x: clip;
 }
+main[data-page="shop"] :is(a, button, input, select, summary):focus-visible {
+  outline-color: var(--shop-c1);
+}
+main[data-page="shop"] .eyebrow::before {
+  color: var(--shop-c1);
+}
+main[data-page="shop"] h1 {
+  font-size: clamp(38px, 4.8vw, 64px);
+  line-height: 1.04;
+}
+main[data-page="shop"] code {
+  font-family: var(--font-code);
+  font-size: 0.86em;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--shop-c2);
+}
+/* Кнопка: белый текст на светлом розово-золотом градиенте не читался. */
+.shop-teaser .button,
+main[data-page="shop"] .button {
+  background: linear-gradient(120deg, var(--shop-c1), var(--shop-c2) 60%, var(--shop-c1));
+  background-size: 200% 100%;
+  color: #2a1020;
+  box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--shop-c1) 55%, transparent);
+}
+.shop-teaser .button:hover,
+main[data-page="shop"] .button:hover {
+  box-shadow: 0 16px 34px -10px color-mix(in srgb, var(--shop-c1) 65%, transparent);
+}
+main[data-page="shop"] .plain-link:hover {
+  color: var(--shop-c1);
+}
+
+/* Оттенок товара/категории → цвета карточки. */
+.shop-card,
+.shop-category-tile,
+.shop-gallery,
+.shop-product-layout,
+.shop-category-hero,
+.shop-more a {
+  --tint: hsl(var(--hue, 335) 78% 74%);
+  --tint-deep: hsl(var(--hue, 335) 40% 13%);
+  --tint-mid: hsl(var(--hue, 335) 38% 24%);
+  --tint-glow: hsl(var(--hue, 335) 80% 60% / 0.5);
+}
+
+/* ---- бейдж и плашка «это демо» (используются и на главной) ---------------- */
 .shop-badge {
   display: inline-flex;
   align-items: center;
@@ -4641,12 +4730,70 @@ body:has(> main[data-page="not-found"]) {
   margin-top: 18px;
   padding: 14px 18px;
   border-radius: var(--r-md);
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 1px solid var(--shop-line, var(--line));
+  background: var(--shop-glass, var(--surface));
   color: var(--text-secondary);
   font-size: 14px;
   max-width: 640px;
 }
+
+/* ---- навигация магазина ---------------------------------------------------- */
+.shop-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-bottom: 40px;
+  padding: 10px 14px 10px 28px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--shop-line);
+  background: var(--shop-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+.shop-nav-logo {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  background: linear-gradient(110deg, var(--shop-c1), var(--shop-c2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: opacity 0.2s ease;
+}
+.shop-nav-logo:hover {
+  opacity: 0.8;
+}
+.shop-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shop-nav li a {
+  display: block;
+  padding: 8px 15px;
+  border-radius: var(--r-full);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  transition: color 0.2s ease, background 0.2s ease;
+}
+.shop-nav li a:hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--shop-c1) 13%, transparent);
+}
+.shop-nav li a[aria-current="page"] {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--shop-c1) 22%, transparent);
+}
+
 .shop-breadcrumb {
   display: flex;
   flex-wrap: wrap;
@@ -4663,45 +4810,165 @@ body:has(> main[data-page="not-found"]) {
 .shop-breadcrumb a:hover {
   color: var(--shop-c1);
 }
+.shop-page-lead {
+  max-width: 720px;
+}
 
-.shop-category-grid {
+/* ---- витрина: hero --------------------------------------------------------- */
+.shop-hero {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 20px;
-  margin-top: 32px;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: 56px;
+  align-items: center;
 }
-.shop-category-tile {
-  display: block;
-  padding: 24px;
-  border-radius: var(--r-lg);
-  border: 1px solid var(--line);
-  background: linear-gradient(165deg, color-mix(in srgb, var(--shop-c1) 7%, var(--surface-2)), var(--surface));
-  transition: border-color 0.25s ease, transform 0.25s ease;
+.shop-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
-.shop-category-tile:hover {
-  border-color: color-mix(in srgb, var(--shop-c1) 55%, transparent);
-  transform: translateY(-4px);
+.shop-hero-copy .shop-badge {
+  margin-bottom: 22px;
 }
-.shop-category-tile h3 {
-  margin-bottom: 8px;
-  font-size: 19px;
+/* the extra attribute selector is needed: "main[data-page=shop] h1" above would win */
+main[data-page="shop"] .shop-hero h1 {
+  font-size: clamp(64px, 9vw, 128px);
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  background: linear-gradient(110deg, #fff 0%, var(--shop-c1) 55%, var(--shop-c2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.06em;
 }
-.shop-category-tile p {
+.shop-hero .lead {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 20px 0 14px;
+  color: var(--foreground);
+}
+.shop-hero-copy > p:not(.lead) {
+  max-width: 540px;
+  font-size: 16.5px;
+  margin-bottom: 28px;
+}
+.shop-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.shop-facts li {
+  padding: 8px 15px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--shop-line);
+  background: var(--shop-glass);
+  font-size: 13.5px;
   color: var(--text-secondary);
-  font-size: 14px;
-  margin-bottom: 16px;
 }
-.shop-category-count {
-  font-size: 13px;
-  font-weight: 600;
+.shop-facts strong {
+  margin-right: 4px;
+  font-family: var(--font-code);
+  font-size: 15px;
   color: var(--shop-c1);
 }
+.shop-hero-art {
+  position: relative;
+  isolation: isolate;
+}
+.shop-hero-art::before,
+.shop-teaser-art::before {
+  content: "";
+  position: absolute;
+  inset: -7% -5%;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--shop-c1) 42%, transparent), transparent);
+  filter: blur(28px);
+}
+.shop-hero-art img,
+.shop-teaser-art img,
+.shop-category-hero-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* shown until the picture arrives, so there is never an empty frame */
+  background: linear-gradient(165deg, #3a1d3c, #1b0c1d);
+  border-radius: 28px;
+  border: 1px solid var(--shop-line, rgba(242, 166, 198, 0.22));
+  box-shadow: 0 40px 80px -34px rgba(0, 0, 0, 0.75);
+}
 
+/* ---- секции витрины -------------------------------------------------------- */
+.shop-section {
+  margin-top: 96px;
+}
+.shop-section .section-heading {
+  margin-bottom: 32px;
+}
+.shop-section .section-heading h2 {
+  font-size: clamp(32px, 3.6vw, 50px);
+}
+
+/* ---- плитки категорий ------------------------------------------------------ */
+.shop-category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.shop-category-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--shop-line);
+  background: var(--shop-glass);
+  overflow: hidden;
+  transition: border-color 0.25s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+.shop-category-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: linear-gradient(165deg, var(--tint-mid), var(--tint-deep));
+}
+.shop-category-img {
+  object-fit: cover;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.shop-category-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px 22px 22px;
+}
+.shop-category-info h3 {
+  font-size: 27px;
+  margin-bottom: 8px;
+}
+.shop-category-info p {
+  flex: 1;
+  margin-bottom: 14px;
+  font-size: 14.5px;
+}
+.shop-category-count {
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  color: var(--tint);
+}
+
+/* ---- сетка и карточка товара ----------------------------------------------- */
 .shop-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 22px;
-  margin-top: 32px;
+  grid-template-columns: repeat(auto-fill, minmax(208px, 1fr));
+  gap: 24px;
+}
+.shop-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .shop-card {
   position: relative;
@@ -4709,63 +4976,89 @@ body:has(> main[data-page="not-found"]) {
   flex-direction: column;
   min-width: 0;
   border-radius: var(--r-lg);
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 1px solid var(--shop-line);
+  background: var(--shop-glass-strong);
   overflow: hidden;
-  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 0.25s ease, transform 0.3s ease, box-shadow 0.3s ease;
 }
-.shop-card:hover {
-  border-color: color-mix(in srgb, var(--shop-c1) 50%, transparent);
-  transform: translateY(-4px);
-  box-shadow: 0 24px 48px -26px color-mix(in srgb, var(--shop-c1) 45%, transparent);
+.shop-card-media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  /* виден, пока грузится картинка: те же цвета, что у неё самой */
+  background: linear-gradient(165deg, var(--tint-mid), var(--tint-deep));
 }
-@media (prefers-reduced-motion: reduce) {
-  .shop-category-tile,
-  .shop-card {
-    transition: none;
+.shop-card-img {
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.45s ease;
+}
+.shop-card-img-alt {
+  opacity: 0;
+}
+.shop-card:focus-visible .shop-card-img-alt.is-ready {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .shop-card:hover .shop-card-img-alt.is-ready {
+    opacity: 1;
   }
-  .shop-category-tile:hover,
-  .shop-card:hover {
-    transform: none;
+  .shop-card:hover .shop-card-img,
+  .shop-category-tile:hover .shop-category-img {
+    transform: scale(1.045);
+  }
+  .shop-card:hover,
+  .shop-category-tile:hover {
+    border-color: color-mix(in srgb, var(--tint) 60%, transparent);
+    transform: translateY(-5px);
+    box-shadow: 0 30px 50px -28px var(--tint-glow);
   }
 }
 .shop-card-badge {
   position: absolute;
-  top: 14px;
-  left: 14px;
+  top: 12px;
+  left: 12px;
   z-index: 1;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: var(--r-full);
-  background: var(--shop-c1);
-  color: #241019;
+  background: linear-gradient(120deg, var(--shop-c1), var(--shop-c2));
+  color: #2a1020;
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.shop-card-badge.is-inline {
+  position: static;
+  align-self: center;
+  font-size: 12px;
 }
 .shop-card-body {
   display: flex;
-  flex-direction: column;
   flex: 1;
-  padding: 16px 18px 20px;
-  border-top: 1px solid var(--line);
+  flex-direction: column;
+  padding: 16px 18px 18px;
 }
 .shop-card-category {
+  margin-bottom: 7px;
   font-family: var(--font-code);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 6px;
+  color: var(--tint);
 }
 .shop-card-body h3 {
-  font-size: 17px;
   margin-bottom: 8px;
+  font-size: 22px;
+  line-height: 1.1;
 }
 .shop-card-desc {
-  color: var(--text-secondary);
-  font-size: 13.5px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   flex: 1;
   margin-bottom: 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
 }
 .shop-card-footer {
   display: flex;
@@ -4775,6 +5068,7 @@ body:has(> main[data-page="not-found"]) {
   font-family: var(--font-code);
 }
 .shop-card-price {
+  font-size: 16px;
   font-weight: 700;
   color: var(--foreground);
 }
@@ -4783,115 +5077,310 @@ body:has(> main[data-page="not-found"]) {
   color: var(--text-muted);
 }
 
-/* Иллюстрация упаковки — src/components/shop-product-visual.tsx.
-   --c1/--c2 приходят инлайн-стилем с конкретного товара. */
-.shop-visual {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px 0 8px;
-  background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--c1) 18%, transparent), transparent 70%);
+/* ---- каталог: поиск, фильтры, сортировка ----------------------------------- */
+.shop-toolbar {
+  display: grid;
+  gap: 16px;
+  margin: 34px 0 36px;
 }
-.shop-visual-art {
-  overflow: visible;
-}
-.shop-visual-stop1 {
-  stop-color: var(--c1);
-}
-.shop-visual-stop2 {
-  stop-color: var(--c2);
-}
-.shop-visual-cap {
-  fill: var(--c2);
-}
-.shop-visual-line {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.5);
-  stroke-width: 2;
-}
-.shop-visual-highlight {
-  fill: rgba(255, 255, 255, 0.32);
-}
-.shop-product-visual-lg .shop-visual {
-  padding: 36px 0 16px;
-}
-.shop-product-visual-lg .shop-visual-art {
-  width: 220px;
-  height: 220px;
-}
-
-/* /shop/catalog — фильтр по категории и сортировка (клиентский компонент). */
-.shop-filter-bar {
+.shop-toolbar-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 28px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--line);
+  gap: 14px;
+}
+/* Глобальные label/input/select сайта светлые и с отступами — здесь свои. */
+.shop-search,
+.shop-sort {
+  display: block;
+  margin: 0;
+  font-weight: 400;
+}
+.shop-search {
+  position: relative;
+  flex: 1 1 320px;
+}
+.shop-search svg {
+  position: absolute;
+  top: 50%;
+  left: 18px;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.shop-search input,
+.shop-sort-select {
+  width: 100%;
+  border: 1px solid var(--shop-line);
+  background: var(--shop-glass-strong);
+  color: var(--foreground);
+  color-scheme: dark;
+  font-size: 15px;
+}
+.shop-search input {
+  padding: 14px 20px 14px 48px;
+  border-radius: var(--r-full);
+}
+.shop-search input::placeholder {
+  color: var(--text-muted);
+}
+.shop-search input:focus,
+.shop-sort-select:focus {
+  border-color: var(--shop-c1);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--shop-c1) 18%, transparent);
+}
+.shop-sort-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 14px 44px 14px 22px;
+  border-radius: var(--r-full);
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23f2a6c6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 18px center;
+}
+.shop-sort-select option {
+  background: #1a0c1c;
+  color: #f2f3f6;
 }
 .shop-filter-chips {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 .shop-filter-chip {
-  padding: 8px 16px;
+  padding: 9px 18px;
   border-radius: var(--r-full);
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 1px solid var(--shop-line);
+  background: var(--shop-glass);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 13.5px;
+  font-weight: 600;
   transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 .shop-filter-chip:hover {
   color: var(--foreground);
+  border-color: color-mix(in srgb, var(--shop-c1) 50%, transparent);
 }
 .shop-filter-chip.is-active {
   border-color: var(--shop-c1);
-  background: color-mix(in srgb, var(--shop-c1) 16%, transparent);
+  background: color-mix(in srgb, var(--shop-c1) 20%, transparent);
   color: var(--foreground);
 }
-.shop-sort-select {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  color: var(--foreground);
-  padding: 8px 12px;
-  font-size: 13px;
+.shop-filter-chip.is-badge.is-active {
+  border-color: var(--shop-c2);
+  background: color-mix(in srgb, var(--shop-c2) 20%, transparent);
 }
-/* /shop/product/[slug] */
+.shop-filter-divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: var(--shop-line);
+}
+.shop-results {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 24px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+.shop-reset {
+  padding: 0 0 2px;
+  background: none;
+  border-bottom: 1px solid currentColor;
+  color: var(--shop-c1);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.shop-reset:hover {
+  color: var(--shop-c2);
+}
+.shop-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 64px 24px;
+  text-align: center;
+  border-radius: var(--r-lg);
+  border: 1px dashed var(--shop-line);
+  background: var(--shop-glass);
+}
+.shop-empty-title {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.shop-ghost-button {
+  padding: 13px 24px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--shop-line);
+  background: transparent;
+  color: var(--foreground);
+  font-size: 14.5px;
+  font-weight: 600;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.shop-ghost-button:hover {
+  border-color: var(--shop-c1);
+  background: color-mix(in srgb, var(--shop-c1) 12%, transparent);
+}
+
+/* ---- страница категории ---------------------------------------------------- */
+.shop-category-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  gap: 48px;
+  align-items: center;
+  margin-bottom: 56px;
+}
+.shop-category-hero .lead {
+  max-width: 560px;
+}
+.shop-category-hero-count {
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tint);
+}
+.shop-category-hero-art img {
+  border-radius: 26px;
+  box-shadow: 0 36px 80px -36px var(--tint-glow);
+}
+.shop-more {
+  margin-top: 88px;
+}
+.shop-more ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shop-more a {
+  display: block;
+  padding: 10px 20px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--shop-line);
+  background: var(--shop-glass);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+.shop-more a:hover {
+  color: var(--foreground);
+  border-color: var(--tint);
+}
+.shop-more a.is-all {
+  --tint: var(--shop-c2);
+}
+
+/* ---- страница товара ------------------------------------------------------- */
 .shop-product-layout {
   display: grid;
-  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
-  gap: 48px;
+  /* The picture is 4:5, so a wide gallery column is taller than the screen.
+     Narrower gallery, wider text: the whole product fits above the fold. */
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 56px;
   align-items: start;
 }
-.shop-product-visual-lg {
+.shop-gallery {
   position: sticky;
-  top: 100px;
-  border-radius: var(--r-lg);
-  border: 1px solid var(--line);
-  background: var(--surface);
+  top: 110px;
+}
+.shop-gallery-main {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid var(--shop-line);
+  background: linear-gradient(165deg, var(--tint-mid), var(--tint-deep));
+  box-shadow: 0 40px 90px -42px var(--tint-glow);
+}
+.shop-gallery-img {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.shop-gallery-img.is-active {
+  opacity: 1;
+}
+.shop-gallery-thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.shop-gallery-thumb {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  text-align: left;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.shop-gallery-thumb-frame {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  background: linear-gradient(165deg, var(--tint-mid), var(--tint-deep));
+  opacity: 0.72;
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+.shop-gallery-thumb-frame img {
+  object-fit: cover;
+}
+.shop-gallery-thumb:hover .shop-gallery-thumb-frame {
+  opacity: 1;
+}
+.shop-gallery-thumb.is-active .shop-gallery-thumb-frame {
+  opacity: 1;
+  border-color: var(--tint);
+}
+.shop-gallery-thumb.is-active {
+  color: var(--foreground);
 }
 .shop-product-info .eyebrow {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 .shop-product-price-row {
   display: flex;
-  align-items: baseline;
-  gap: 14px;
-  margin: 18px 0;
-  font-family: var(--font-code);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 20px 0 6px;
 }
 .shop-product-price {
-  font-size: 28px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1;
 }
 .shop-product-volume {
-  color: var(--text-muted);
-  font-size: 14px;
+  padding: 5px 13px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--shop-line);
+  font-family: var(--font-code);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.shop-product-lead {
+  font-family: var(--font-display);
+  font-size: clamp(21px, 2vw, 25px);
+  font-weight: 500;
+  line-height: 1.25;
+  margin: 18px 0 14px;
+  color: var(--foreground);
+}
+.shop-product-info > p:not(.lead):not(.eyebrow) {
+  font-size: 16px;
 }
 .shop-product-highlights {
   display: flex;
@@ -4903,68 +5392,239 @@ body:has(> main[data-page="not-found"]) {
 }
 .shop-product-highlights li {
   display: flex;
-  gap: 10px;
-  font-size: 14.5px;
+  gap: 12px;
+  font-size: 15px;
   color: var(--text-secondary);
 }
 .shop-product-highlights li::before {
   content: "✦";
-  color: var(--shop-c1);
   flex-shrink: 0;
+  color: var(--tint);
 }
-.shop-related-heading {
-  margin-top: 64px;
-  margin-bottom: 8px;
+.shop-product-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 16px;
+  margin: 28px 0 30px;
 }
-@media (max-width: 900px) {
-  .shop-product-layout {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-  .shop-product-visual-lg {
-    position: static;
-    max-width: 320px;
-  }
+.shop-copy-status {
+  font-size: 13px;
+  color: var(--shop-c2);
+}
+.shop-accordion {
+  border-top: 1px solid var(--shop-line);
+}
+.shop-accordion details {
+  border-bottom: 1px solid var(--shop-line);
+}
+.shop-accordion summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 17px 2px;
+  list-style: none;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+.shop-accordion summary::-webkit-details-marker {
+  display: none;
+}
+.shop-accordion summary::after {
+  content: "+";
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--tint);
+}
+.shop-accordion details[open] summary::after {
+  content: "–";
+}
+.shop-accordion details > p {
+  padding: 0 2px 20px;
+  font-size: 14.5px;
+}
+.shop-related {
+  margin-top: 104px;
 }
 
-/* /shop/about */
+/* ---- «Что внутри демо» и «О магазине» --------------------------------------- */
+.shop-inside {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.shop-inside article {
+  padding: 28px 28px 30px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--shop-line);
+  background: var(--shop-glass);
+}
+.shop-inside h3 {
+  margin-bottom: 12px;
+  font-size: 26px;
+}
+.shop-inside p {
+  font-size: 14.5px;
+}
+.shop-inside-note {
+  margin-top: 28px;
+}
 .shop-about-story {
-  max-width: 640px;
+  max-width: 680px;
   font-size: 16px;
 }
 .shop-about-story p + p {
   margin-top: 16px;
 }
-
-/* Тизер на главной странице (см. .ai-teaser рядом) — своя акцентная пара,
-   чтобы кнопка "Магазин" визуально отличалась от AI-тизера. */
-.shop-teaser-inner {
-  max-width: 640px;
+.shop-about-story h2 {
+  margin-bottom: 16px;
+  font-size: clamp(30px, 3.2vw, 42px);
 }
-.shop-teaser-inner p:not(.eyebrow) {
+
+/* ---- тизер на главной странице (см. .ai-teaser рядом) ------------------------ */
+.shop-teaser-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 56px;
+  align-items: center;
+}
+.shop-teaser-copy {
+  max-width: 580px;
+}
+.shop-teaser-copy p:not(.eyebrow) {
   margin: 24px 0 32px;
   font-size: 16px;
-}
-.shop-teaser .button,
-main[data-page="shop"] .button {
-  background: linear-gradient(120deg, var(--shop-c1), var(--shop-c2) 60%, var(--shop-c1));
-  background-size: 200% 100%;
-  box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--shop-c1) 55%, transparent);
-}
-.shop-teaser .button:hover,
-main[data-page="shop"] .button:hover {
-  box-shadow: 0 16px 34px -10px color-mix(in srgb, var(--shop-c1) 65%, transparent);
 }
 .shop-teaser .eyebrow::before {
   color: var(--shop-c1);
 }
+.shop-teaser-art {
+  position: relative;
+  display: block;
+  isolation: isolate;
+}
+.shop-teaser-art img {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (hover: hover) {
+  .shop-teaser-art:hover img {
+    transform: translateY(-4px) scale(1.01);
+  }
+}
 
+/* ---- адаптив ---------------------------------------------------------------- */
+@media (max-width: 1100px) {
+  .shop-hero,
+  .shop-product-layout,
+  .shop-teaser-inner {
+    gap: 40px;
+  }
+}
+@media (max-width: 960px) {
+  .shop-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .shop-hero,
+  .shop-category-hero,
+  .shop-product-layout,
+  .shop-teaser-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shop-gallery {
+    position: static;
+    max-width: 560px;
+  }
+  .shop-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shop-inside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shop-teaser-art {
+    max-width: 520px;
+  }
+}
+@media (max-width: 720px) {
+  /* Навигация магазина: логотип отдельной строкой, пункты — лентой с прокруткой. */
+  .shop-nav {
+    padding: 14px 16px 10px;
+    border-radius: var(--r-lg);
+  }
+  .shop-nav ul {
+    flex-wrap: nowrap;
+    width: 100%;
+    margin: 0 -4px;
+    padding: 0 4px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .shop-nav ul::-webkit-scrollbar {
+    display: none;
+  }
+}
 @media (max-width: 640px) {
   .shop-grid,
-  .shop-category-grid {
+  .shop-category-grid,
+  .shop-grid-4 {
     gap: 14px;
   }
+  .shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shop-section {
+    margin-top: 72px;
+  }
+  .shop-card-body {
+    padding: 13px 14px 15px;
+  }
   .shop-card-body h3 {
-    font-size: 16px;
+    font-size: 19px;
+  }
+  .shop-card-desc {
+    display: none;
+  }
+  .shop-card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .shop-product-price {
+    font-size: 38px;
+  }
+  .shop-toolbar-row {
+    flex-direction: column;
+  }
+  .shop-search {
+    flex-basis: auto;
+  }
+}
+@media (max-width: 520px) {
+  .shop-category-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- «уменьшить движение»: никаких подъёмов, зумов и перекрёстных переходов -- */
+@media (prefers-reduced-motion: reduce) {
+  .shop-card,
+  .shop-category-tile,
+  .shop-card-img,
+  .shop-category-img,
+  .shop-gallery-img,
+  .shop-gallery-thumb-frame,
+  .shop-teaser-art img {
+    transition: none;
+  }
+  .shop-card:hover,
+  .shop-category-tile:hover,
+  .shop-card:hover .shop-card-img,
+  .shop-category-tile:hover .shop-category-img,
+  .shop-teaser-art:hover img {
+    transform: none;
   }
 }

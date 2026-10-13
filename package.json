@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "backgrounds": "node scripts/backgrounds/generate.mjs",
+    "shop-art": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/shop-art/generate.mjs",
     "test": "npm run build && playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
@@ -35,6 +36,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.3.6",
     "tailwindcss": "^4",
+    "three": "^0.186.1",
     "typescript": "^5"
   }
 }

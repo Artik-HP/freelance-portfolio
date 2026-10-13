@@ -43,6 +43,8 @@ const RIPPLE = ".button, .nav-resume, .nav-contact, .section-tab, .hero-badge, .
 const CLICKABLE = "a, button, summary, select, label, [role='button'], [role='option']";
 const TEXT_INPUT = "input:not([type='range']):not([type='color']), textarea";
 const GLYPHS = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ0123456789/<>_#*+";
+// Characters the decode effect leaves alone (spaces and punctuation).
+const KEEP = /[\s.,:;!?·—\-/()«»]/;
 
 type Spring = { x: number; y: number; vx: number; vy: number; tx: number; ty: number };
 
@@ -52,9 +54,24 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-// Replaces the element's text with random glyphs and resolves it back to
-// the original left to right. Only text nodes are touched and the exact
-// original strings are restored at the end.
+// Plays a "decode" animation — random glyphs that resolve back to the real
+// text left to right — on throw-away ghost elements, never on the page's own
+// text nodes.
+//
+// Why: anything that reads the page while it animates (a browser translator,
+// an extension, a crawler) takes the random glyphs for content. A translator
+// answers asynchronously and writes its snapshot back *after* the animation
+// has ended, so the label would stay scrambled for good ("ОТ ИДЕИ ДЗ ОС<ИУЦЩ").
+// So each real text node is emptied for the duration and a ghost sits in front
+// of it: translate="no" keeps translators away from the ghost, aria-hidden keeps
+// the noise away from screen readers. The ghost is deliberately not a <span> —
+// `.brand span` in globals.css would paint it with the logo gradient.
+//
+// A ghost that has letters in it is also held to the width of the text it
+// stands in for (clipped, not stretched). Random glyphs are wider or narrower
+// than the real ones, and without this the logo grew by ~45px while it played:
+// the text after it slid sideways and the header, which has no spare room,
+// dropped its last link onto a second row.
 const scrambling = new WeakSet<Element>();
 function scramble(el: HTMLElement, duration = 750) {
   if (scrambling.has(el)) return;
@@ -65,34 +82,69 @@ function scramble(el: HTMLElement, duration = 750) {
   const total = originals.reduce((sum, s) => sum + s.length, 0);
   if (!total) return;
   scrambling.add(el);
+
+  // The ghost starts out showing the real text, so nothing flickers if the
+  // first frame is late.
+  const ghosts = nodes.map((node, k) => {
+    const ghost = document.createElement("x-glyphs");
+    ghost.translate = false;
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.textContent = originals[k];
+    if ([...originals[k]].some((ch) => !KEEP.test(ch))) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const { style } = ghost;
+      style.display = "inline-block";
+      style.width = `${range.getBoundingClientRect().width}px`;
+      style.overflow = "clip";
+      style.whiteSpace = "nowrap";
+      style.flexShrink = "0";
+    }
+    node.before(ghost);
+    node.data = "";
+    return ghost;
+  });
+
+  let raf = 0;
+  let safety = 0;
+  function finish() {
+    cancelAnimationFrame(raf);
+    clearTimeout(safety);
+    ghosts.forEach((ghost) => ghost.remove());
+    // Non-empty means something else wrote into the node while it was blank
+    // (a translator swapping in its own text): theirs wins. Otherwise the
+    // original string goes back exactly as it was.
+    nodes.forEach((node, k) => {
+      if (node.data === "") node.data = originals[k];
+    });
+    scrambling.delete(el);
+  }
+  // requestAnimationFrame is paused in background tabs; this timer guarantees
+  // the real text always comes back.
+  safety = window.setTimeout(finish, duration + 400);
+
   const start = performance.now();
   let lastPaint = 0;
-
   function tick(now: number) {
     const t = Math.min(1, (now - start) / duration);
-    if (now - lastPaint > 45 || t === 1) {
+    if (t === 1) return finish();
+    if (now - lastPaint > 45) {
       lastPaint = now;
       const revealed = Math.floor(t * total);
       let index = 0;
-      nodes.forEach((node, k) => {
-        const src = originals[k];
-        if (t === 1) {
-          node.data = src;
-          return;
-        }
+      ghosts.forEach((ghost, k) => {
         let out = "";
-        for (const ch of src) {
-          const keep = index < revealed || /[\s.,:;!?·—\-/()«»]/.test(ch);
+        for (const ch of originals[k]) {
+          const keep = index < revealed || KEEP.test(ch);
           out += keep ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
           index++;
         }
-        node.data = out;
+        ghost.textContent = out;
       });
     }
-    if (t < 1) requestAnimationFrame(tick);
-    else scrambling.delete(el);
+    raf = requestAnimationFrame(tick);
   }
-  requestAnimationFrame(tick);
+  raf = requestAnimationFrame(tick);
 }
 
 export default function MotionFX() {

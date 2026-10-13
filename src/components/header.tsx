@@ -10,15 +10,22 @@ function NavLink({
   href,
   children,
   className = "",
+  translate,
 }: {
   href: string;
   children: React.ReactNode;
   className?: string;
+  translate?: "yes" | "no";
 }) {
   const pathname = usePathname();
   const active = pathname === href || pathname.startsWith(href + "/");
   return (
-    <Link href={href} className={className} aria-current={active ? "page" : undefined}>
+    <Link
+      href={href}
+      className={className}
+      translate={translate}
+      aria-current={active ? "page" : undefined}
+    >
       {children}
     </Link>
   );
@@ -38,9 +45,14 @@ export function Header() {
 
   return (
     <header className={"header" + (scrolled ? " is-scrolled" : "")}>
+      {/* translate="no" on the wordmark and on the "AI Lab" name: a browser
+          translator turns "Artem" into "Артем" and "AI Lab" into "Лаборатория
+          искусственного интеллекта" — a 37-character label in a nav that has
+          no room for it. */}
       <Link
         href="/"
         className="brand"
+        translate="no"
         aria-label="Главная"
         aria-current={pathname === "/" ? "page" : undefined}
       >
@@ -51,7 +63,9 @@ export function Header() {
         <Link href="/#projects">Работы</Link>
         <NavLink href="/about">О себе</NavLink>
         <NavLink href="/skills">Навыки</NavLink>
-        <NavLink href="/ai-lab">AI Lab</NavLink>
+        <NavLink href="/ai-lab" translate="no">
+          AI Lab
+        </NavLink>
         <NavLink href="/resume" className="nav-resume">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
             <path
@@ -104,7 +118,7 @@ export function Footer() {
     <footer className="footer">
       <div className="footer-grid">
         <div className="footer-brand">
-          <span className="brand">
+          <span className="brand" translate="no">
             {profile.name}
             <span> / </span>ПОРТФОЛИО
           </span>
@@ -149,7 +163,9 @@ export function Footer() {
               <Link href="/experience">Опыт</Link>
             </li>
             <li>
-              <Link href="/ai-lab">AI Lab</Link>
+              <Link href="/ai-lab" translate="no">
+                AI Lab
+              </Link>
             </li>
             <li>
               <Link href="/playground">Песочница</Link>

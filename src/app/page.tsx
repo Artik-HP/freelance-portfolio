@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Header, Footer } from "@/components/header";
 import Contact from "@/components/contact";
@@ -5,7 +6,7 @@ import Reveal from "@/components/reveal";
 import CountUp from "@/components/count-up";
 import ProjectCover from "@/components/project-cover";
 import { profile, services, process, externalProjects } from "@/content/profile";
-import { shopProducts } from "@/content/shop";
+import { shopHeroImage, shopProducts } from "@/content/shop";
 const techItems = [
   "TypeScript",
   "React",
@@ -232,7 +233,7 @@ export default function Home() {
         </section>
         <section className="section shop-teaser dot-grid" id="shop">
           <Reveal className="shop-teaser-inner">
-            <div>
+            <div className="shop-teaser-copy">
               <span className="shop-badge">Демонстрационный проект</span>
               <h2>
                 Демо-магазин косметики.
@@ -249,6 +250,16 @@ export default function Home() {
                 Открыть магазин ↗
               </Link>
             </div>
+            {/* Decorative: the button beside it already leads to the shop. */}
+            <Link href="/shop" className="shop-teaser-art" tabIndex={-1} aria-hidden="true">
+              <Image
+                src={shopHeroImage.src}
+                alt=""
+                width={shopHeroImage.width}
+                height={shopHeroImage.height}
+                sizes="(max-width: 900px) 92vw, 520px"
+              />
+            </Link>
           </Reveal>
         </section>
         <Contact />

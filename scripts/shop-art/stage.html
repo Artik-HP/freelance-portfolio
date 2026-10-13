@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Lumora — studio</title>
+<!-- Страница-студия для scripts/shop-art/generate.mjs: three.js берётся из
+     node_modules (generate.mjs отдаёт его по /vendor/three/). -->
+<script type="importmap">
+  {
+    "imports": {
+      "three": "/vendor/three/build/three.module.js",
+      "three/addons/": "/vendor/three/examples/jsm/"
+    }
+  }
+</script>
+<script type="module" src="/main.js"></script>

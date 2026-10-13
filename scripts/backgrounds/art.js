@@ -1600,6 +1600,200 @@
     k.vignette(0.55);
   }
 
+  // Shop: soft studio light for the Lumora demo store — satin ribbons, glossy
+  // pearls and out-of-focus lights in the brand's blush and champagne.
+  function shop(ctx, w, h, k) {
+    const { rand, S } = k;
+    const blush = hex("#f2a6c6");
+    const champagne = hex("#e8c07d");
+    const lilac = hex("#c4aaf0");
+    const cream = hex("#ffece0");
+    const plum = [26, 10, 28];
+    k.fill("#190b16", "#2b101f");
+    k.blob(w * 0.1, h * 0.16, w * 0.66, blush, 0.34);
+    k.blob(w * 0.92, h * 0.82, w * 0.62, champagne, 0.26);
+    k.blob(w * 0.8, h * 0.08, w * 0.46, lilac, 0.14);
+    k.blob(w * 0.26, h * 1.0, w * 0.46, blush, 0.2);
+    k.blob(w * 0.5, h * 0.5, w * 0.5, [140, 50, 80], 0.1);
+
+    // Dappled light, as in the product pictures: soft leaf-shaped patches.
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.filter = `blur(${34 * S}px)`;
+    for (let i = 0; i < 9; i++) {
+      const x = w * (0.02 + rand() * 0.7);
+      const y = h * (0.02 + rand() * 0.5);
+      const len = w * (0.08 + rand() * 0.14);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-0.9 + rand() * 1.1);
+      ctx.globalAlpha = 0.07 + rand() * 0.07;
+      ctx.fillStyle = rgba(cream, 1);
+      ctx.beginPath();
+      ctx.moveTo(-len, 0);
+      ctx.quadraticCurveTo(0, -len * 0.4, len, 0);
+      ctx.quadraticCurveTo(0, len * 0.4, -len, 0);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Satin ribbon: dozens of hair-thin threads across a band whose width
+    // twists as it flows. A highlight slides across the threads, which is what
+    // makes silk look like silk; the band pinches to nothing where it turns
+    // edge-on. No fills, so there are no hard edges.
+    const silk = (pts, wid, c1, c2, alpha, phase, threads = 100) => {
+      const c = k.spline(pts, 36);
+      const n = c.length;
+      const fr = c.map((q, i) => {
+        const q0 = c[Math.max(0, i - 1)];
+        const q1 = c[Math.min(n - 1, i + 1)];
+        const dx = q1[0] - q0[0];
+        const dy = q1[1] - q0[1];
+        const len = Math.hypot(dx, dy) || 1;
+        return { x: q[0], y: q[1], nx: -dy / len, ny: dx / len };
+      });
+      // The band narrows where it turns, but never to a needle (a needle reads
+      // as a lightning bolt, not as cloth).
+      const half = (t) => wid * 0.5 * (0.34 + 0.66 * Math.abs(Math.sin(t * Math.PI * 2.4 + phase))) * Math.sin(Math.PI * t) ** 0.5;
+      // "screen" instead of additive blending: layers brighten each other but
+      // approach white gradually and can never clip into a flat white band.
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      k.glow(() => k.line(c), rgba(mix(c1, c2, 0.5), 1), [{ blur: 34 * S, width: wid * 0.45, alpha: alpha * 0.4 }]);
+      ctx.restore();
+      // threads go on their own layer, which is then softened a touch so the
+      // individual strokes melt into one surface (no moire)
+      const layer = document.createElement("canvas");
+      layer.width = w;
+      layer.height = h;
+      const lc = layer.getContext("2d");
+      lc.globalCompositeOperation = "screen";
+      // butt caps: round ones overlap at every joint and show as a string of beads
+      lc.lineCap = "butt";
+      for (let j = 0; j < threads; j++) {
+        const u = (j / (threads - 1)) * 2 - 1;
+        for (let i = 0; i < n - 1; i++) {
+          const t0 = i / (n - 1);
+          const t1 = (i + 1) / (n - 1);
+          const hl = Math.sin(t0 * 5 + phase) * 0.75;
+          const sheen = 0.2 + 0.8 * Math.exp(-(((u - hl) / 0.4) ** 2));
+          const edge = 1 - 0.55 * Math.abs(u) ** 3;
+          const col = mix(c1, c2, t0);
+          // ~3 threads overlap at every pixel, so each one is faint
+          const a = alpha * 0.16 * sheen * edge * Math.sin(Math.PI * t0) ** 0.6;
+          if (a < 0.002) continue;
+          const f0 = fr[i];
+          const f1 = fr[i + 1];
+          const h0 = half(t0) * u;
+          const h1 = half(t1) * u;
+          lc.strokeStyle = rgba(mix(col, WHITE, 0.3 * sheen), a);
+          lc.lineWidth = (1.8 + 1.6 * sheen) * S;
+          lc.beginPath();
+          lc.moveTo(f0.x + f0.nx * h0, f0.y + f0.ny * h0);
+          lc.lineTo(f1.x + f1.nx * h1, f1.y + f1.ny * h1);
+          lc.stroke();
+        }
+      }
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.filter = `blur(${1.4 * S}px)`;
+      ctx.drawImage(layer, 0, 0);
+      ctx.restore();
+    };
+    const at = (arr) => arr.map(([x, y]) => [x * w, y * h]);
+    if (k.portrait) {
+      silk(at([[-0.08, 0.1], [0.28, 0.17], [0.62, 0.1], [0.9, 0.17], [1.08, 0.13]]), 170 * S, blush, champagne, 0.5, 0.4);
+      silk(at([[1.08, 0.9], [0.74, 0.84], [0.42, 0.9], [0.14, 0.84], [-0.08, 0.88]]), 190 * S, champagne, blush, 0.46, 2.1);
+    } else {
+      silk(at([[-0.06, -0.02], [0.07, 0.24], [0.03, 0.5], [0.1, 0.76], [0.06, 1.04]]), 210 * S, blush, lilac, 0.5, 0.4);
+      silk(at([[1.06, 0.14], [0.95, 0.4], [0.98, 0.64], [0.9, 0.88], [0.95, 1.06]]), 230 * S, champagne, blush, 0.46, 2.1);
+      silk(at([[0.2, 1.06], [0.36, 0.96], [0.55, 1.0], [0.72, 0.93], [0.88, 1.03]]), 150 * S, lilac, champagne, 0.36, 3.7);
+      silk(at([[0.7, -0.06], [0.8, 0.07], [0.76, 0.19], [0.88, 0.3]]), 120 * S, champagne, lilac, 0.34, 5.2);
+    }
+
+    // Bokeh: soft out-of-focus lights, brighter at the rim like a real lens.
+    ctx.globalCompositeOperation = "lighter";
+    const nb = Math.round(50 * Math.sqrt(k.area));
+    for (let i = 0; i < nb; i++) {
+      const x = rand() * w;
+      const y = rand() * h;
+      const r = (8 + rand() ** 2.2 * 76) * S;
+      const c = k.pick([blush, champagne, cream, lilac, blush]);
+      // squared: the text column in the middle stays almost clear of bokeh
+      const a = (0.07 + rand() * 0.15) * k.calm(x) ** 2;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, rgba(c, a * 0.4));
+      g.addColorStop(0.78, rgba(c, a * 0.85));
+      g.addColorStop(0.93, rgba(c, a * 1.2));
+      g.addColorStop(1, rgba(c, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      ctx.fill();
+    }
+
+    // Pearls: glossy spheres, gathered towards the edges; some blurred for depth.
+    ctx.globalCompositeOperation = "source-over";
+    const pearl = (x, y, r, tint, a, blur) => {
+      ctx.save();
+      if (blur) ctx.filter = `blur(${blur}px)`;
+      ctx.globalAlpha = a;
+      const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.04, x, y, r);
+      g.addColorStop(0, rgba(mix(tint, WHITE, 0.9), 1));
+      g.addColorStop(0.3, rgba(mix(tint, WHITE, 0.3), 1));
+      g.addColorStop(0.75, rgba(mix(tint, plum, 0.45), 1));
+      g.addColorStop(1, rgba(mix(tint, plum, 0.8), 1));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      ctx.fill();
+      // thin rim light on the shadow side + the specular dot
+      ctx.strokeStyle = rgba(WHITE, 0.24);
+      ctx.lineWidth = Math.max(1, r * 0.05);
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.93, Math.PI * 0.05, Math.PI * 0.55);
+      ctx.stroke();
+      k.dot(x - r * 0.38, y - r * 0.42, r * 0.13, WHITE, 0.95);
+      ctx.restore();
+    };
+    const np = Math.round(28 * Math.sqrt(k.area));
+    for (let i = 0; i < np; i++) {
+      const edge = rand() < 0.5 ? rand() ** 1.7 * 0.22 : 1 - rand() ** 1.7 * 0.22;
+      const x = (k.portrait ? rand() : edge) * w;
+      const y = rand() * h;
+      const r = (10 + rand() ** 2 * 56) * S;
+      const blur = rand() < 0.4 ? (1 + rand() * 4) * S : 0;
+      pearl(x, y, r, k.pick([blush, champagne, cream, lilac]), (0.4 + rand() * 0.5) * k.calm(x) ** 1.5, blur);
+    }
+
+    // Sparkles: four-point glints with a soft halo.
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 18; i++) {
+      const x = rand() * w;
+      const y = rand() * h;
+      const L = (7 + rand() * 20) * S;
+      const a = (0.3 + rand() * 0.5) * k.calm(x);
+      k.blob(x, y, L * 1.6, cream, a * 0.35);
+      k.glow(
+        () => {
+          ctx.moveTo(x - L, y);
+          ctx.lineTo(x + L, y);
+          ctx.moveTo(x, y - L);
+          ctx.lineTo(x, y + L);
+        },
+        rgba(cream, 1),
+        [
+          { blur: 3 * S, width: 3 * S, alpha: a * 0.5 },
+          { blur: 0, width: 1 * S, alpha: a },
+        ],
+      );
+      k.dot(x, y, 1.8 * S, WHITE, a);
+    }
+    k.bloom(10 * S, 0.55);
+    k.vignette(0.5);
+  }
+
   const ARTS = {
     home,
     about,
@@ -1617,6 +1811,7 @@
     now,
     resume,
     privacy,
+    shop,
     "not-found": notFound,
   };
 

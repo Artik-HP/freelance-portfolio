@@ -4,7 +4,9 @@ import { useEffect, useRef } from "react";
 // Counts a stat like "03" or "100%" up from zero the first time it scrolls
 // into view. The real value is always what the server renders (and what a
 // screen reader gets via the sr-only copy); the animated digits are purely
-// visual and are left untouched for prefers-reduced-motion.
+// visual and are left untouched for prefers-reduced-motion. They are also
+// translate="no": digits need no translating, and a translator must not
+// snapshot a half-counted number and write it back as the final value.
 export default function CountUp({ value, duration = 1600 }: { value: string; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -45,7 +47,7 @@ export default function CountUp({ value, duration = 1600 }: { value: string; dur
 
   return (
     <>
-      <span ref={ref} aria-hidden="true">
+      <span ref={ref} aria-hidden="true" translate="no">
         {value}
       </span>
       <span className="sr-only">{value}</span>
