@@ -637,14 +637,13 @@ const COMPLEMENTS: Record<ShopCategorySlug, ShopCategorySlug[]> = {
  * category (the closest alternatives); the rest go to complementary categories
  * (see COMPLEMENTS) — things people buy *together* with it.
  *
- * TODO(human): decide the rule. Returning `limit`, as now, means a face cream's
- * page only ever shows four other face products — never the body butter or the
- * gift set that goes with it. Think about what a shopper looking at THIS product
- * wants next: a cheaper alternative, or something to add to the basket? You have
- * `product.price`, `product.category` and `product.badge` to go on.
+ * Half and half by default: the closest alternatives (what to compare with) and
+ * things to add to the basket (what to buy alongside). A gift set is the one
+ * exception — nobody puts a second set next to the first — so it keeps a single
+ * alternative and gives the rest of the row to the products it is built from.
  */
 function sameCategorySlots(product: ShopProduct, limit: number): number {
-  return limit;
+  return product.category === "gifts" ? 1 : Math.ceil(limit / 2);
 }
 
 /**

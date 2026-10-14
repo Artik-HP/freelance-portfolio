@@ -64,6 +64,17 @@ function DeployIcon() {
   );
 }
 
+// A globe: domains, DNS and tunnels all end up at an address on the network.
+function NetworkIcon() {
+  return (
+    <svg {...shared}>
+      <circle cx="12" cy="12" r="8" {...stroke} />
+      <path d="M4 12h16" {...stroke} />
+      <path d="M12 4c2.3 2.2 3.5 4.9 3.5 8s-1.2 5.8-3.5 8c-2.3-2.2-3.5-4.9-3.5-8S9.7 6.2 12 4Z" {...stroke} />
+    </svg>
+  );
+}
+
 function SparkleIcon() {
   return (
     <svg {...shared}>
@@ -79,6 +90,7 @@ export const resumeIcons = {
   bot: BotIcon,
   database: DatabaseIcon,
   deploy: DeployIcon,
+  network: NetworkIcon,
   sparkle: SparkleIcon,
 };
 

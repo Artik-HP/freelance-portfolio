@@ -20,6 +20,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/shop",
     "/resume",
     "/contact",
+    "/order",
+    "/estimate",
+    "/demo",
     "/privacy",
   ].map((path) => ({ url: origin + path }));
 }

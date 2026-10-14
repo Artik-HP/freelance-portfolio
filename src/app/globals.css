@@ -1523,6 +1523,12 @@ select:focus {
   color: var(--text-secondary);
   background: var(--surface-2);
 }
+/* With seven cards the last one would sit alone in the left column of its row:
+   let it take the whole row instead. 7 = 3 + 3 + 1 and 2 + 2 + 2 + 1, so the one
+   rule is right for the 3-column layout, the 2-column one (≤900px) and print. */
+.resume-skill-card:last-child:nth-child(3n + 1) {
+  grid-column: 1 / -1;
+}
 .resume-projects-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -3895,6 +3901,20 @@ body > main {
 .skill-source-botapi {
   --proj: #f5a524;
 }
+/* "Практика без кода": skills the owner states with no public repository to
+   link to — a plain label and a card that is not a link. */
+.skill-dot-practice,
+.skill-project-practice,
+.skill-source-practice {
+  --proj: #5ee6a8;
+}
+span.skill-project,
+div.skill-source {
+  cursor: default;
+}
+span.skill-project:hover {
+  background: color-mix(in srgb, var(--proj) 12%, transparent);
+}
 .skills-intro {
   margin: 12px 0 26px;
   max-width: 640px;
@@ -3903,7 +3923,9 @@ body > main {
 /* Source projects strip */
 .skill-sources {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* five sources: one row inside the 1000px column of the page, fewer per row
+     (and a short last row) as it narrows, one column on a phone */
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 16px;
 }
 .skill-source {
@@ -4149,17 +4171,11 @@ body > main {
 }
 
 @media (max-width: 900px) {
-  .skill-sources {
-    grid-template-columns: repeat(2, 1fr);
-  }
   .skills-grid {
     grid-template-columns: 1fr;
   }
 }
 @media (max-width: 640px) {
-  .skill-sources {
-    grid-template-columns: 1fr;
-  }
   .skills-filter-label {
     width: 100%;
   }
@@ -5626,5 +5642,958 @@ main[data-page="shop"] .shop-hero h1 {
   .shop-category-tile:hover .shop-category-img,
   .shop-teaser-art:hover img {
     transform: none;
+  }
+}
+
+/* ==========================================================================
+   ЗАЯВКА — форма, окно «Заказать разработку», страница /order
+   Компоненты: lead-form.tsx, order-button.tsx. Общие правила `label`,
+   `input, select` выше светлые и рассчитаны на другие страницы, поэтому поля
+   формы здесь заданы отдельно (.lead-field), а не переопределением глобальных.
+   ========================================================================== */
+.lead-form {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.lead-intro {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.lead-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.lead-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.lead-field > label {
+  /* the global label rule makes labels a flex column: keep text and the * on one line */
+  display: block;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.lead-field > label span[aria-hidden="true"] {
+  color: var(--blue);
+}
+.lead-field :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--foreground);
+  color-scheme: dark;
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.5;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.lead-field textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+.lead-field :is(input, select, textarea)::placeholder {
+  color: #8b91a3; /* ≥ 4.5:1 on the field (--surface-2) */
+}
+.lead-field :is(input, select, textarea):focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 18%, transparent);
+}
+.lead-field :is(input, select, textarea):focus-visible {
+  outline-offset: 2px;
+}
+.lead-field [aria-invalid="true"] {
+  border-color: #ff8a8a;
+}
+.lead-error {
+  color: #ff8a8a;
+  font-size: 13px;
+}
+.lead-hint {
+  align-self: flex-end;
+  margin-top: -4px;
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+.lead-summary,
+.lead-failure {
+  padding: 12px 16px;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.lead-summary {
+  color: #ffb0b0;
+  border: 1px solid color-mix(in srgb, #ff8a8a 45%, transparent);
+  background: color-mix(in srgb, #ff8a8a 9%, transparent);
+}
+.lead-failure {
+  border: 1px solid color-mix(in srgb, #f5a524 55%, transparent);
+  background: color-mix(in srgb, #f5a524 9%, transparent);
+}
+.lead-failure p {
+  color: var(--foreground);
+}
+.lead-failure ul {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.lead-failure .lead-copied {
+  margin-top: 8px;
+  min-height: 1.4em;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.lead-consent label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.lead-consent input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  padding: 0;
+  accent-color: var(--blue);
+  color-scheme: dark;
+}
+.lead-consent .lead-error {
+  margin-top: 6px;
+}
+.lead-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+.lead-actions .button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+  transform: none;
+}
+.lead-fineprint {
+  max-width: 330px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+/* The honeypot field: out of sight and out of the tab order, but present in the
+   document — a script that fills every input will fill it. */
+.lead-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.lead-link-button {
+  padding: 4px 0;
+  background: none;
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color 0.2s ease;
+}
+.lead-link-button:hover {
+  color: var(--blue);
+}
+.lead-sent {
+  display: grid;
+  gap: 14px;
+  padding: 6px 0 4px;
+}
+.lead-sent h3 {
+  font-size: 28px;
+}
+.lead-sent h3:focus {
+  outline: none;
+}
+.lead-sent-note {
+  font-size: 14px;
+}
+
+.order-dialog {
+  width: min(720px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  overflow: visible;
+}
+.order-dialog::backdrop {
+  background: rgba(5, 6, 9, 0.74);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.order-dialog-card {
+  max-height: calc(100dvh - 32px);
+  padding: 30px 32px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.85);
+}
+.order-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.order-dialog-head h2 {
+  font-size: clamp(26px, 3vw, 34px);
+}
+.order-dialog-close {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 24px;
+  line-height: 1;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.order-dialog-close:hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--blue) 18%, var(--surface-2));
+}
+/* Nothing behind an open window should scroll. */
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .order-dialog[open] .order-dialog-card {
+    animation: order-dialog-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .order-dialog[open]::backdrop {
+    animation: order-backdrop-in 0.24s ease;
+  }
+}
+@keyframes order-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+}
+@keyframes order-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+/* A full-screen sheet slides up; scaling it would shrink its edges away from the
+   screen edges, which looks like a glitch rather than an entrance. */
+@keyframes order-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+.order-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: 36px;
+  align-items: start;
+  margin-top: 34px;
+}
+.order-card {
+  min-width: 0;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.6);
+}
+.order-aside {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+.order-aside h2 {
+  margin-top: 16px;
+  font-size: 22px;
+}
+.order-aside h2:first-child {
+  margin-top: 0;
+}
+.order-steps {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.order-steps li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 12px;
+}
+.order-steps li > span {
+  padding-top: 4px;
+  font-family: var(--font-code);
+  font-size: 13px;
+  color: var(--blue);
+}
+.order-steps h3 {
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+.order-steps p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.order-direct {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 960px) {
+  .order-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .lead-row {
+    grid-template-columns: 1fr;
+  }
+  .order-card {
+    padding: 22px 18px;
+  }
+  /* On a phone the window is the whole screen: more room for the keyboard. */
+  .order-dialog {
+    width: 100vw;
+    max-height: 100dvh;
+    height: 100dvh;
+    margin: 0;
+  }
+  .order-dialog-card {
+    min-height: 100dvh;
+    max-height: 100dvh;
+    padding: 22px 18px 28px;
+    border-radius: 0;
+    border-width: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .order-dialog[open] .order-dialog-card {
+      animation-name: order-sheet-in;
+    }
+  }
+}
+
+/* ==========================================================================
+   НОВЫЕ СТРАНИЦЫ — /order, /estimate, /demo: шрифты, фон, заголовки
+   Шрифтовые пары не заводят новых файлов: у каждой страницы пара уже
+   существующей (см. таблицу в src/app/fonts.ts), в той же логике, что у
+   страниц входа. Фон пока взят у родственной страницы.
+   ========================================================================== */
+/* /order — деловая форма: пара страниц входа и «Конфиденциальности» */
+:is(body:has(> main[data-page="order"]), main[data-page="order"]) {
+  --font-display: var(--ff-comfortaa), sans-serif;
+  --font-body: var(--ff-rubik), system-ui, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.02em;
+}
+/* /estimate — разговор с ИИ: пара AI Lab */
+:is(body:has(> main[data-page="estimate"]), main[data-page="estimate"]) {
+  --font-display: var(--ff-jura), sans-serif;
+  --font-body: var(--ff-sofia-sans), system-ui, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.02em;
+}
+/* /demo — ролики про автоматизацию: пара «Автоматизации» */
+:is(body:has(> main[data-page="demo"]), main[data-page="demo"]) {
+  --font-display: var(--ff-russo), sans-serif;
+  --font-body: var(--ff-exo), system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.01em;
+}
+body:has(> main[data-page="order"]) {
+  --page-art: url("/backgrounds/contact.webp");
+  --page-art-tall: url("/backgrounds/contact-tall.webp");
+}
+body:has(> main[data-page="estimate"]) {
+  --page-art: url("/backgrounds/ai-lab.webp");
+  --page-art-tall: url("/backgrounds/ai-lab-tall.webp");
+}
+body:has(> main[data-page="demo"]) {
+  --page-art: url("/backgrounds/automation.webp");
+  --page-art-tall: url("/backgrounds/automation-tall.webp");
+}
+/* /automation has five skill groups now: the fifth (servers, network, DNS) takes the
+   whole row instead of sitting alone at the left of the grid */
+main[data-page="automation"] .tool-group:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+/* Russo One is much wider than a normal grotesque (same trick as /automation) */
+main[data-page="demo"] h1 {
+  font-size: 50px;
+}
+main[data-page="order"] h1,
+main[data-page="estimate"] h1 {
+  font-size: clamp(34px, 4.6vw, 60px);
+}
+@media (max-width: 640px) {
+  main[data-page="demo"] h1 {
+    font-size: 30px;
+  }
+  main[data-page="demo"] h2 {
+    font-size: 22px;
+  }
+}
+
+/* ==========================================================================
+   РАСЧЁТ СТОИМОСТИ — /estimate (estimate-assistant.tsx)
+   Разговор с ИИ слева, описание проекта и отправка — справа. Ответы ассистента —
+   обычный текст (white-space: pre-wrap), без разметки.
+   ========================================================================== */
+.estimate-honesty {
+  display: grid;
+  gap: 8px;
+  max-width: 840px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.estimate-honesty li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.estimate-honesty li::before {
+  content: "✓";
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-weight: 700;
+  color: var(--cyan);
+}
+.estimate {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 32px;
+  align-items: start;
+  margin-top: 34px;
+}
+.estimate-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.6);
+}
+.estimate-log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: clamp(300px, 52vh, 460px);
+  padding-right: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.estimate-msg {
+  max-width: 90%;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  font-size: 15px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.estimate-msg-assistant {
+  align-self: flex-start;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--foreground);
+}
+.estimate-msg-user {
+  align-self: flex-end;
+  border: 1px solid color-mix(in srgb, var(--blue) 40%, transparent);
+  background: color-mix(in srgb, var(--blue) 24%, var(--surface-2));
+  color: var(--foreground);
+}
+.estimate-msg-pending {
+  font-style: italic;
+  color: var(--text-secondary);
+}
+.estimate-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.estimate-chip {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 14px;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+.estimate-chip:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 14%, var(--surface-2));
+  color: var(--foreground);
+}
+.estimate-chip:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+.estimate-error {
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, #f87171 40%, transparent);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, #f87171 14%, var(--surface-2));
+  font-size: 14px;
+  color: #ffb0b0;
+}
+.estimate-error-more {
+  margin-top: 6px;
+  color: var(--foreground);
+}
+.estimate-note {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+.estimate-input {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.estimate-input textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 140px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--foreground);
+  color-scheme: dark;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  resize: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.estimate-input textarea::placeholder {
+  color: #8b91a3;
+}
+.estimate-input textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 18%, transparent);
+}
+.estimate-input textarea:focus-visible {
+  outline-offset: 2px;
+}
+.estimate-input .button {
+  flex-shrink: 0;
+  padding: 12px 22px;
+}
+.estimate-input .button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+.estimate-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.estimate-brief-button {
+  padding: 10px 18px;
+  border: 1px solid color-mix(in srgb, var(--cyan) 50%, var(--line));
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--cyan) 10%, transparent);
+  color: var(--cyan);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.estimate-brief-button:hover:not(:disabled) {
+  border-color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 18%, transparent);
+}
+.estimate-brief-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.estimate-hint {
+  flex-basis: 100%;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.estimate-aside {
+  min-width: 0;
+}
+.estimate-steps,
+.estimate-brief {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.estimate-steps h2,
+.estimate-brief h2 {
+  margin-bottom: 14px;
+  font-size: 22px;
+}
+.estimate-brief h2:focus {
+  outline: none;
+}
+.estimate-steps ol {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.estimate-steps li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 12px;
+}
+.estimate-steps li > span {
+  padding-top: 4px;
+  font-family: var(--font-code);
+  font-size: 13px;
+  color: var(--cyan);
+}
+.estimate-steps h3 {
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+.estimate-steps p,
+.estimate-steps-note {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.estimate-steps-note {
+  margin-top: 18px;
+  color: var(--text-secondary);
+}
+.estimate-brief-note {
+  margin-bottom: 18px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+@media (max-width: 960px) {
+  .estimate {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .estimate-chat {
+    padding: 14px;
+  }
+  .estimate-steps,
+  .estimate-brief {
+    padding: 18px 16px;
+  }
+  .estimate-input {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .estimate-msg {
+    max-width: 96%;
+  }
+}
+
+/* ==========================================================================
+   ТРИ СПОСОБА НАЧАТЬ — кнопки первого экрана, блок контактов на главной,
+   карточки на /contact: «Заказать разработку» (окно с формой),
+   «Посмотреть демонстрацию» (/demo), «Рассчитать стоимость» (/estimate).
+   ========================================================================== */
+/* Контурная кнопка: второй план рядом с основной градиентной .button */
+.button-ghost {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  color: var(--foreground);
+  border: 1px solid color-mix(in srgb, var(--blue) 38%, var(--line));
+  box-shadow: none;
+  padding: 14px 22px;
+}
+.button-ghost:hover {
+  filter: none;
+  background: color-mix(in srgb, var(--blue) 16%, var(--surface));
+  border-color: var(--blue);
+  box-shadow: 0 14px 30px -16px color-mix(in srgb, var(--blue) 65%, transparent);
+}
+.button-ghost svg {
+  flex-shrink: 0;
+  color: var(--cyan);
+}
+
+/* Первый экран: основная кнопка в своём ряду, контурные — под ней. Flex с переносом,
+   а не сетка из колонок по max-content: сетка не давала левой колонке hero сжаться, и
+   на 768 px карточка проекта справа уезжала за край экрана. */
+.hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.hero-cta-break {
+  flex-basis: 100%;
+  height: 0;
+}
+.hero-cta .hero-cta-main {
+  padding: 15px 32px;
+  font-size: 16px;
+}
+/* Порядок появления сверху вниз: текст → три кнопки → плашка «Также делаю» → ссылки.
+   Задержки остальных блоков заданы выше в «MOTION SYSTEM» (0.55 / 0.7 / 0.85 с). */
+.hero > div:first-child > .hero-cta {
+  animation-delay: 0.7s;
+}
+.hero > div:first-child > .hero-badge {
+  animation-delay: 0.85s;
+}
+/* the main button gets the same idle shine as the old "Смотреть работы" had; the outlined ones stay calm */
+.hero .hero-cta .hero-cta-main::after {
+  animation: idle-shine 4.5s ease-in-out 2.5s infinite;
+}
+.hero-more {
+  gap: 10px 26px;
+}
+/* On a wide screen the headline takes three lines, and with the buttons added the
+   first screen of a laptop window (~740px high) ended in the middle of them. A bit
+   less air above the text and under the lead brings all three onto it. */
+@media (min-width: 1101px) {
+  .hero {
+    padding-top: 40px;
+  }
+  .hero-copy {
+    margin: 18px 0 22px;
+  }
+}
+
+/* Нижний блок главной (синий градиент): кнопка на светлом фоне и две ссылки */
+.contact-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 26px;
+  margin-bottom: 24px;
+}
+.contact-start .plain-link {
+  color: #fff;
+}
+
+/* /contact: три карточки «с чего начать» */
+.start-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 34px 0 44px;
+}
+.start-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  transition: border-color 0.25s ease, transform 0.3s ease-out;
+}
+.start-card:hover {
+  border-color: color-mix(in srgb, var(--blue) 45%, var(--line));
+}
+.start-card h2 {
+  font-size: 30px;
+}
+.start-card p {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.start-card .button {
+  align-self: flex-start;
+  margin-top: 6px;
+}
+
+@media (max-width: 960px) {
+  .start-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .hero-cta .button {
+    flex: 1 1 100%;
+  }
+  .hero-cta-break {
+    display: none;
+  }
+  .hero-cta .hero-cta-main {
+    padding-inline: 22px;
+  }
+  .contact-start .button {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   ДЕМОНСТРАЦИЯ — /demo (три ролика из scripts/demo-video → public/demo)
+   ========================================================================== */
+.demo-note {
+  max-width: 880px;
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--amber);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: color-mix(in srgb, var(--amber) 9%, transparent);
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.demo-note strong {
+  color: #ffd48a;
+}
+.demo-list {
+  display: grid;
+  gap: 52px;
+  margin-top: 40px;
+}
+.demo-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 34px;
+  align-items: start;
+}
+.demo-card:nth-child(even) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+}
+.demo-list > :nth-child(even) .demo-media {
+  order: 2;
+}
+.demo-media {
+  margin: 0;
+  min-width: 0;
+}
+.demo-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: #000;
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.85);
+}
+.demo-meta {
+  margin-top: 10px;
+  font-family: var(--font-code);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.demo-body {
+  min-width: 0;
+}
+.demo-body h2 {
+  margin-bottom: 12px;
+  font-size: clamp(24px, 2.6vw, 34px);
+}
+.demo-summary {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.demo-shows {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.demo-shows li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.demo-shows li::before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  color: var(--cyan);
+}
+.demo-disclosure {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.demo-transcript {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.demo-transcript summary {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.demo-transcript summary:hover {
+  color: var(--foreground);
+}
+.demo-transcript ol {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding-left: 22px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.demo-live {
+  margin-top: 18px;
+}
+@media (max-width: 960px) {
+  .demo-card,
+  .demo-card:nth-child(even) {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .demo-list > :nth-child(even) .demo-media {
+    order: 0;
   }
 }

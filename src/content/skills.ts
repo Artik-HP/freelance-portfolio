@@ -7,8 +7,15 @@
 // repository on github.com/Artik-HP, plus this repository itself. Nothing
 // below goes beyond what those files state — no levels, no percentages.
 // When a project changes, update its evidence here.
+//
+// 2026-10-14: a fifth source, "practice", was added for skills the owner states
+// but no public repository proves — server administration, tunnels, OVHcloud.
+// They are shown with an explicit "заявлено владельцем" line instead of a link
+// to code, next to any repository-backed lines found for the same skill
+// (deploy/ of AI_Agent_Artik, the Bot_API README and docs/progress.md of this
+// site, all re-read that day).
 
-export type ProjectId = "site" | "agent" | "aibot" | "botapi";
+export type ProjectId = "site" | "agent" | "aibot" | "botapi" | "practice";
 
 export const skillProjects: Record<
   ProjectId,
@@ -58,9 +65,17 @@ export const skillProjects: Record<
     stack: "Node.js · Express · Telegram Bot API",
     packages: ["express 5", "node-telegram-bot-api", "dotenv"],
   },
+  // Not a repository: no link, no package list. See the note at the top.
+  practice: {
+    title: "Практика без кода",
+    short: "Практика",
+    url: "",
+    stack: "VPS · туннели · DNS · Cloudflare · OVHcloud",
+    packages: [],
+  },
 };
 
-export const projectOrder: ProjectId[] = ["site", "agent", "aibot", "botapi"];
+export const projectOrder: ProjectId[] = ["site", "agent", "aibot", "botapi", "practice"];
 
 export type SkillArea = "frontend" | "backend" | "telegram" | "ai" | "data" | "deploy" | "quality";
 
@@ -70,7 +85,7 @@ export const skillAreas: { id: SkillArea; title: string }[] = [
   { id: "telegram", title: "Telegram" },
   { id: "ai", title: "AI и LLM" },
   { id: "data", title: "Данные" },
-  { id: "deploy", title: "Деплой" },
+  { id: "deploy", title: "Деплой и серверы" },
   { id: "quality", title: "Качество" },
 ];
 
@@ -324,6 +339,76 @@ export const skillItems: SkillItem[] = [
       {
         project: "agent",
         text: "Готовый PM2-конфиг для запуска бота на VPS: автозапуск при перезагрузке сервера и автоматический перезапуск при сбое.",
+      },
+    ],
+  },
+  {
+    title: "Администрирование VPS-серверов",
+    area: "deploy",
+    evidence: [
+      {
+        project: "agent",
+        text: "Для переноса на отдельный Linux VPS подготовлены служба systemd, отдельный пользователь службы, права 600 на .env, перенос данных по SSH, конфиг nginx с HTTPS-сертификатом через certbot и порядок проверки после переноса (папка deploy/; в README оговорено, что это подготовка, а не отчёт о действующем развёртывании).",
+      },
+      {
+        project: "practice",
+        text: "Заявлено владельцем сайта: администрирование VPS-серверов. Кроме набора выше, публичного кода, который это показывает, нет.",
+      },
+    ],
+  },
+  {
+    title: "Туннелирование",
+    area: "deploy",
+    evidence: [
+      {
+        project: "botapi",
+        text: "В README среди способов открыть webhook по HTTPS назван Cloudflare Tunnel — рядом с nginx, Caddy и Render.",
+      },
+      {
+        project: "practice",
+        text: "Заявлено владельцем сайта: настройка туннелирования. Публичных конфигов, которые это подтверждают, нет.",
+      },
+    ],
+  },
+  {
+    title: "Поддомены и DNS-записи",
+    area: "deploy",
+    evidence: [
+      {
+        project: "site",
+        text: "У домена сайта записи CNAME для корня и поддомена www направлены на Vercel (docs/progress.md).",
+      },
+      {
+        project: "agent",
+        text: "Инструкция по DNS-записи A для домена на VPS и по открытию портов 80 и 443 (deploy/README.md).",
+      },
+      {
+        project: "practice",
+        text: "Заявлено владельцем сайта: создание поддоменов.",
+      },
+    ],
+  },
+  {
+    title: "Cloudflare",
+    area: "deploy",
+    evidence: [
+      {
+        project: "site",
+        text: "Домен сайта делегирован на нейм-серверы Cloudflare, DNS-записи для Vercel настроены в его панели (docs/progress.md).",
+      },
+      {
+        project: "practice",
+        text: "Заявлено владельцем сайта: работа с Cloudflare.",
+      },
+    ],
+  },
+  {
+    title: "OVHcloud",
+    area: "deploy",
+    evidence: [
+      {
+        project: "practice",
+        text: "Заявлено владельцем сайта: работа с OVHcloud. Публичных репозиториев, где это видно, нет.",
       },
     ],
   },

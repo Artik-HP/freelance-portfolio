@@ -140,6 +140,9 @@ export function Footer() {
               <Link href="/process">Процесс работы</Link>
             </li>
             <li>
+              <Link href="/demo">Демонстрация</Link>
+            </li>
+            <li>
               <Link href="/resume">Резюме</Link>
             </li>
           </ul>
@@ -198,6 +201,12 @@ export function Footer() {
           <ul>
             <li>
               <Link href="/contact">Как связаться</Link>
+            </li>
+            <li>
+              <Link href="/order">Заказать разработку</Link>
+            </li>
+            <li>
+              <Link href="/estimate">Рассчитать стоимость</Link>
             </li>
             {profile.email && (
               <li>

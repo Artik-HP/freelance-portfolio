@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { profile } from "@/content/profile";
 import Reveal from "@/components/reveal";
 import CopyEmailButton from "@/components/copy-email-button";
+import OrderButton from "@/components/order-button";
 export default function Contact() {
   return (
     <section className="contact section" id="contact">
@@ -12,11 +14,23 @@ export default function Contact() {
           Давайте обсудим.
         </h2>
         <p>
-          Расскажите, кому нужен сайт, что он должен делать и когда вы хотите
-          его запустить.
+          Расскажите, кому нужен сайт или бот, что он должен делать и когда вы
+          хотите его запустить. Проще всего — заявкой: она придёт мне в
+          Telegram.
         </p>
       </Reveal>
       <Reveal className="contact-links">
+        <div className="contact-start">
+          <OrderButton source="home-contact" className="button light">
+            Заказать разработку
+          </OrderButton>
+          <Link className="plain-link" href="/estimate">
+            Рассчитать стоимость ↗
+          </Link>
+          <Link className="plain-link" href="/demo">
+            Посмотреть демонстрацию ↗
+          </Link>
+        </div>
         {profile.email ? (
           <>
             <a className="button light" href={"mailto:" + profile.email}>

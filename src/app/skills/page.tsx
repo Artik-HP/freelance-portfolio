@@ -27,8 +27,10 @@ export default function Skills() {
           <p className="lead">
             Список технологий уже есть в резюме. Здесь другое: где каждый навык
             реально применён — что именно сделано и в каком открытом проекте
-            это можно проверить. Без процентов и «уровней», только ссылки на
-            код.
+            это можно проверить. Без процентов и «уровней»: ссылки на код там,
+            где он есть, и честная пометка «Практика без кода» там, где
+            публичного подтверждения нет (настройка серверов, туннелей и DNS
+            кода почти не оставляет).
           </p>
         </Reveal>
 
@@ -36,7 +38,20 @@ export default function Skills() {
           <Reveal className="skill-sources">
             {projectOrder.map((id) => {
               const p = skillProjects[id];
-              return (
+              const inner = (
+                <>
+                  <span className="skill-source-top">
+                    <i className={"skill-dot skill-dot-" + id} aria-hidden="true" />
+                    {p.url ? "GitHub ↗" : "без репозитория"}
+                  </span>
+                  <strong>{p.title}</strong>
+                  <span className="skill-source-stack">{p.stack}</span>
+                  <span className="skill-source-count">
+                    {p.url ? "Навыков подтверждено" : "Навыков заявлено"}: <b>{usedIn(id)}</b>
+                  </span>
+                </>
+              );
+              return p.url ? (
                 <a
                   key={id}
                   className={"skill-source skill-source-" + id}
@@ -44,16 +59,12 @@ export default function Skills() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span className="skill-source-top">
-                    <i className={"skill-dot skill-dot-" + id} aria-hidden="true" />
-                    GitHub ↗
-                  </span>
-                  <strong>{p.title}</strong>
-                  <span className="skill-source-stack">{p.stack}</span>
-                  <span className="skill-source-count">
-                    Навыков подтверждено: <b>{usedIn(id)}</b>
-                  </span>
+                  {inner}
                 </a>
+              ) : (
+                <div key={id} className={"skill-source skill-source-" + id}>
+                  {inner}
+                </div>
               );
             })}
           </Reveal>
@@ -110,7 +121,11 @@ export default function Skills() {
                                   <span
                                     className={"skill-dot skill-dot-" + id}
                                     role="img"
-                                    aria-label={"применён в " + skillProjects[id].title}
+                                    aria-label={
+                                      skillProjects[id].url
+                                        ? "применён в " + skillProjects[id].title
+                                        : "заявлено владельцем, без публичного кода"
+                                    }
                                   />
                                 ) : (
                                   <span className="sr-only">нет</span>
@@ -133,7 +148,8 @@ export default function Skills() {
               не список «для резюме».
             </p>
             <div className="tools-grid">
-              {projectOrder.map((id) => (
+              {/* the "practice" source has no repository, so no dependency list */}
+              {projectOrder.filter((id) => skillProjects[id].packages.length > 0).map((id) => (
                 <div className="tool-group" key={id}>
                   <h3>
                     <i className={"skill-dot skill-dot-" + id} aria-hidden="true" />{" "}

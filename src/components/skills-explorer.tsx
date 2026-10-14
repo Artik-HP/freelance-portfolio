@@ -93,14 +93,22 @@ export default function SkillsExplorer() {
             <ul>
               {s.evidence.map((e) => (
                 <li key={e.project + e.text}>
-                  <a
-                    className={"skill-project skill-project-" + e.project}
-                    href={skillProjects[e.project].url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {skillProjects[e.project].title}
-                  </a>
+                  {/* A source without a repository (the "practice" one) is a plain
+                      label: there is nothing to link to, and a dead link would be a lie. */}
+                  {skillProjects[e.project].url ? (
+                    <a
+                      className={"skill-project skill-project-" + e.project}
+                      href={skillProjects[e.project].url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {skillProjects[e.project].title}
+                    </a>
+                  ) : (
+                    <span className={"skill-project skill-project-" + e.project}>
+                      {skillProjects[e.project].title}
+                    </span>
+                  )}
                   <span>{e.text}</span>
                   {e.page && (
                     <Link className="skill-page-link" href={e.page}>

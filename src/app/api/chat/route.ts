@@ -1,41 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  CHAT_MAX_HISTORY_MESSAGES,
-  CHAT_MAX_MESSAGE_LENGTH,
-  type ChatMessage,
-} from "@/lib/chat";
+import { isValidHistory } from "@/lib/chat";
+import { OPENROUTER_MODEL } from "@/lib/openrouter";
 import { SYSTEM_PROMPT, pageContext } from "@/lib/site-knowledge";
 
 // Stateless proxy to a single OpenRouter model — see AGENTS.md's "Exception"
 // note for why this is allowed to exist on a stage that otherwise has no
 // backend. No history is stored here: the client resends its own transcript
 // on every turn, and this route never writes it anywhere.
-const MODEL = "deepseek/deepseek-v4-flash";
+const MODEL = OPENROUTER_MODEL;
 const MAX_TOKENS = 500;
 const REQUEST_TIMEOUT_MS = 20_000;
 
 // The system prompt is built from the site's own content (src/content) in
 // src/lib/site-knowledge.ts, so the bot knows services, projects, skills and
 // the page map — and says so honestly when something isn't on the site.
-
-function isValidHistory(value: unknown): value is ChatMessage[] {
-  return (
-    Array.isArray(value) &&
-    value.length > 0 &&
-    value.length <= CHAT_MAX_HISTORY_MESSAGES &&
-    value.every(
-      (m): m is ChatMessage =>
-        typeof m === "object" &&
-        m !== null &&
-        (m as { role?: unknown }).role !== undefined &&
-        ((m as { role?: unknown }).role === "user" ||
-          (m as { role?: unknown }).role === "assistant") &&
-        typeof (m as { content?: unknown }).content === "string" &&
-        (m as { content: string }).content.length > 0 &&
-        (m as { content: string }).content.length <= CHAT_MAX_MESSAGE_LENGTH,
-    )
-  );
-}
 
 export async function POST(req: NextRequest) {
   const apiKey = process.env.OPENROUTER_API_KEY;

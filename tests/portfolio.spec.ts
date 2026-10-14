@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 const paths = [
   "/", "/about", "/services", "/process", "/skills", "/automation", "/stack",
   "/tools", "/experience", "/ai-lab", "/playground", "/code", "/now",
-  "/resume", "/contact", "/privacy",
+  "/resume", "/contact", "/privacy", "/order", "/estimate", "/demo",
   "/login", "/register", "/forgot-password", "/profile",
   "/shop", "/shop/catalog", "/shop/about",
   "/shop/category/face-care", "/shop/product/face-cream-oblako",

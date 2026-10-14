@@ -4,6 +4,7 @@ import { Header, Footer } from "@/components/header";
 import Contact from "@/components/contact";
 import Reveal from "@/components/reveal";
 import CountUp from "@/components/count-up";
+import OrderButton from "@/components/order-button";
 import ProjectCover from "@/components/project-cover";
 import { profile, services, process, externalProjects } from "@/content/profile";
 import { shopHeroImage, shopProducts } from "@/content/shop";
@@ -13,6 +14,9 @@ const techItems = [
   "Next.js",
   "Адаптивный дизайн",
   "OpenRouter",
+  "VPS",
+  "Cloudflare",
+  "OVHcloud",
   "Playwright",
   "Codex",
   "Claude Code",
@@ -21,6 +25,25 @@ const stats = [
   { value: "03", label: "реальных проекта" },
   { value: "100%", label: "честного контента — без выдуманных кейсов" },
 ];
+
+// Small line icons for the hero's secondary buttons (decorative: the label
+// next to each one says what it does).
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M10 8.7v6.6l5.4-3.3L10 8.7Z" fill="currentColor" />
+    </svg>
+  );
+}
+function CalcIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <rect x="5" y="3.5" width="14" height="17" rx="2.4" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    </svg>
+  );
+}
 export default function Home() {
   return (
     <>
@@ -43,12 +66,31 @@ export default function Home() {
               Создаю понятные сайты и удобные интерфейсы для малого бизнеса. С
               вниманием к деталям — на каждом экране.
             </p>
+            {/* The three ways to start. Order is a dialog (the form), the other two are
+                pages: /demo (videos) and /estimate (AI assistant). They come before the
+                "also" pill below: on a laptop (≈740px of window height at 125% scaling)
+                the buttons have to be on the first screen, the pill need not be. */}
+            <div className="hero-cta">
+              <OrderButton source="hero" className="button hero-cta-main">
+                Заказать разработку
+              </OrderButton>
+              {/* the line break after the main button (the others follow on the next row) */}
+              <span className="hero-cta-break" aria-hidden="true" />
+              <Link href="/demo" className="button button-ghost">
+                <PlayIcon />
+                Посмотреть демонстрацию
+              </Link>
+              <Link href="/estimate" className="button button-ghost">
+                <CalcIcon />
+                Рассчитать стоимость
+              </Link>
+            </div>
             <Link href="/automation" className="hero-badge">
               <span aria-hidden="true">⚡</span> Также делаю: автоматизация и
               AI-агенты
             </Link>
-            <div className="actions">
-              <a className="button" href="#projects">
+            <div className="actions hero-more">
+              <a className="plain-link" href="#projects">
                 Смотреть работы ↗
               </a>
               <a className="plain-link" href="#services">

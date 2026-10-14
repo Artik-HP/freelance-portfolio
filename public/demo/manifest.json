@@ -1,0 +1,35 @@
+{
+  "excel-agent": {
+    "seconds": 16.5,
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "bytes": {
+      "mp4": 1556397,
+      "webm": 1403982
+    },
+    "rendered": "2026-10-14"
+  },
+  "telegram-bot": {
+    "seconds": 17.5,
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "bytes": {
+      "mp4": 1232116,
+      "webm": 1245643
+    },
+    "rendered": "2026-10-14"
+  },
+  "ai-assistant": {
+    "seconds": 25.3,
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "bytes": {
+      "mp4": 3520096,
+      "webm": 3662618
+    },
+    "rendered": "2026-10-14"
+  }
+}

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CHAT_MAX_MESSAGE_LENGTH, type ChatMessage } from "@/lib/chat";
+import { CHAT_MAX_MESSAGE_LENGTH, OPEN_CHAT_EVENT, type ChatMessage } from "@/lib/chat";
 import { sitePages } from "@/content/site-map";
 import { profile, externalProjects } from "@/content/profile";
 
@@ -90,8 +90,15 @@ export default function ChatWidget() {
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape" && openRef.current) setOpen(false);
     }
+    // Other parts of the site (the "try it live" button on /demo) can open the
+    // chat by dispatching this event instead of reaching into its state.
+    const onOpenRequest = () => setOpen(true);
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener(OPEN_CHAT_EVENT, onOpenRequest);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener(OPEN_CHAT_EVENT, onOpenRequest);
+    };
   }, []);
 
   useEffect(() => {
@@ -190,9 +197,9 @@ export default function ChatWidget() {
             Это языковая модель, а не Артём и не запись его ответов. С ней
             можно поговорить о чём угодно — а ещё она знает содержимое этого
             сайта: услуги, проекты, навыки, резюме — и подскажет, где что
-            найти. Договориться о проекте можно только с Артёмом напрямую.
-            История разговора не сохраняется на сервере — она живёт только в
-            этой открытой вкладке.
+            найти. Заказ принимает только Артём: через форму «Заказать
+            разработку» или напрямую. История разговора не сохраняется на
+            сервере — она живёт только в этой открытой вкладке.
           </p>
         )}
         {messages.map((m, i) => (

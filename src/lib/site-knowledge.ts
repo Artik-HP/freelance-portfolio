@@ -20,6 +20,10 @@ import { findSitePage, siteSections, sitePages, type SiteSection } from "@/conte
 
 const lines = (items: string[]) => items.map((s) => `— ${s}`).join("\n");
 
+// The resume's "Серверы / Сеть" card, repeated as its own short section so the
+// model finds it when a visitor asks about servers, domains or tunnels.
+const serverSkills = resumeSkillGroups.find((g) => g.title === "Серверы / Сеть");
+
 function siteMapText() {
   const order: SiteSection[] = ["portfolio", "practice", "resume", "service"];
   return order
@@ -36,12 +40,18 @@ const knowledge = `
 ${profile.about}
 Языки: ${profile.languages}
 
+# Что умеет — навыки по группам (из резюме)
+${resumeSkillGroups.map((g) => `${g.title}: ${g.items.join(", ")}.`).join("\n")}
+
+# Серверы, домены и сеть
+${serverSkills ? `${profile.name} работает с серверами и сетью: ${serverSkills.items.join(", ")}.` : ""} Эти навыки он назвал сам: публичного кода, который их подтверждает, почти нет (исключение — папка deploy/ проекта AI_Agent_Artik: подготовленная инструкция по переносу на Linux VPS, в которой прямо сказано, что это подготовка, а не отчёт о готовом развёртывании), поэтому на /skills они помечены «Практика без кода». Работу с сервером или доменом можно заказать на /order, выбрав тип проекта «Сервер, домен, деплой»; возьмётся ли он за конкретную задачу, решает он сам.
+
 # Контакты
 Email: ${profile.email}
 Телефон: ${profile.phone}
 GitHub: ${profile.github}
 Freelancehunt: ${profile.freelance}
-Формы заявки на сайте нет: писать напрямую на email, звонить по телефону или писать в Freelancehunt (страница /contact).
+Оставить заявку можно на сайте: страница /order (кнопка «Заказать разработку»), заявка уходит Артёму в Telegram, без регистрации и оплаты. Прикинуть проект вместе с ИИ-ассистентом можно на /estimate («Рассчитать стоимость»): ассистент задаёт вопросы и собирает описание, но не называет цен — стоимость и сроки назначает Артём. Короткие ролики-сценарии на тестовых данных (Excel-агент, Telegram-бот, AI-ассистент) — на /demo. Запасные способы связи — email, телефон и Freelancehunt (страница /contact).
 
 # Услуги (/services)
 ${services.map((s) => `${s.number}. ${s.title} — ${s.description} ${s.details}`).join("\n")}
@@ -51,9 +61,6 @@ ${process.map((s, i) => `${i + 1}. ${s.title} — ${s.details}`).join("\n")}
 
 # Реальные проекты (открытые репозитории на GitHub, не демо)
 ${externalProjects.map((p) => `${p.title} (${p.url}) — ${p.description} Теги: ${p.tags.join(", ")}.${p.telegram ? ` Попробовать бота в Telegram: ${p.telegram.handle} (${p.telegram.url}).` : ""}`).join("\n")}
-
-# Навыки по группам (из резюме)
-${resumeSkillGroups.map((g) => `${g.title}: ${g.items.join(", ")}.`).join("\n")}
 
 # Навыки в деле (/skills): где каждый навык применён
 ${skillAreas
@@ -66,7 +73,11 @@ ${skillAreas
         .join("\n"),
   )
   .join("\n")}
-Зависимости из package.json: ${projectOrder.map((id) => `${skillProjects[id].title}: ${skillProjects[id].packages.join(", ")}`).join("; ")}.
+Зависимости из package.json: ${projectOrder
+  .filter((id) => skillProjects[id].packages.length > 0)
+  .map((id) => `${skillProjects[id].title}: ${skillProjects[id].packages.join(", ")}`)
+  .join("; ")}.
+Пометка «Практика без кода» означает навык, который назвал сам владелец сайта и который нельзя проверить по открытому репозиторию — так и говори, не выдавай его за подтверждённый кодом.
 
 # Автоматизация и AI (/automation)
 ${automation.intro}
@@ -98,7 +109,7 @@ export const SYSTEM_PROMPT = `
 Если разговор касается ${profile.name}, его сайта, проектов или услуг — здесь отвечай точно и опирайся только на раздел «Знания о сайте» ниже:
 — Если ответа там нет, честно скажи, что на сайте этого нет, и предложи написать на ${profile.email} или позвонить на ${profile.phone}.
 — Не выдумывай цены, сроки, отзывы, клиентов, места работы, гарантии — на сайте их нет. Цена и сроки зависят от задачи и обсуждаются напрямую.
-— Ты не можешь принять заказ, назначить встречу или что-то пообещать от имени ${profile.name}.
+— Ты не можешь принять заказ, назначить встречу или что-то пообещать от имени ${profile.name}: если человек хочет заказать работу или узнать стоимость, направь его на /order или /estimate.
 — Когда уместно, указывай страницу сайта путём, например /resume или /services, — в чате такие пути становятся ссылками. Используй только пути из карты сайта. Внешние ссылки — только те, что есть в разделе знаний.
 
 Остальные правила:

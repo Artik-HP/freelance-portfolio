@@ -1,0 +1,246 @@
+/* Scene "Telegram-бот" — a generic dark messenger look, not a copy of any app's logo or chrome */
+.tg-phone {
+  position: absolute;
+  left: 414px;
+  top: 0;
+  width: 372px;
+  height: 534px;
+  padding: 8px;
+  border-radius: 36px;
+  background: #07080b;
+  border: 1px solid #2c313c;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+}
+.tg-screen {
+  width: 100%;
+  height: 100%;
+  border-radius: 28px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #0e1621;
+}
+.tg-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 58px;
+  padding: 0 14px 0 10px;
+  background: #17212b;
+  border-bottom: 1px solid #0a1017;
+}
+.tg-back {
+  font-size: 30px;
+  line-height: 1;
+  color: #8ab4f8;
+  padding-bottom: 4px;
+}
+.tg-ava {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #4fb4f0, #5b6df0);
+  font-weight: 700;
+}
+.tg-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+.tg-sub {
+  font-size: 12px;
+  color: #6d7f8f;
+}
+.tg-chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 7px;
+  padding: 12px 11px 10px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(79, 180, 240, 0.06), transparent 40%),
+    #0e1621;
+}
+.tg-msg {
+  position: relative;
+  max-width: 88%;
+  padding: 8px 12px 19px;
+  border-radius: 15px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.tg-in {
+  align-self: flex-start;
+  background: #182533;
+  border-bottom-left-radius: 4px;
+}
+.tg-out {
+  align-self: flex-end;
+  background: #2b5278;
+  border-bottom-right-radius: 4px;
+}
+.tg-time {
+  position: absolute;
+  right: 10px;
+  bottom: 4px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+}
+.tg-file {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 190px;
+}
+.tg-file-ico {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #3d78b5;
+}
+.tg-in .tg-file-ico {
+  background: #2f9d6e;
+}
+.tg-file-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+.tg-file-meta {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+.tg-after {
+  margin-top: 9px;
+}
+.tg-kb {
+  display: grid;
+  gap: 4px;
+  margin: 9px -4px 2px;
+}
+.tg-btn {
+  padding: 9px 8px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #8ab4f8;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+}
+.tg-btn.hot {
+  background: rgba(138, 180, 248, 0.2);
+}
+.tg-btn.pressed {
+  background: rgba(138, 180, 248, 0.42);
+  color: #fff;
+}
+.tg-dots {
+  display: inline-flex;
+  gap: 5px;
+  padding: 4px 2px 0;
+}
+.tg-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8aa0b3;
+}
+.tg-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 18px;
+  background: #17212b;
+  color: #6d7f8f;
+  font-size: 14px;
+}
+.tg-clip {
+  font-size: 22px;
+}
+
+/* the two file cards beside the phone */
+.tg-side {
+  position: absolute;
+  top: 118px;
+  width: 340px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.85);
+}
+.tg-side-in {
+  left: 16px;
+}
+.tg-side-out {
+  right: 16px;
+  border-color: rgba(53, 224, 196, 0.4);
+}
+.tg-side-title {
+  display: grid;
+  gap: 3px;
+  margin-bottom: 14px;
+}
+.tg-side-title span {
+  font: 600 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tg-side-title b {
+  font-size: 16px;
+}
+.tg-mini {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.tg-mini-row {
+  display: grid;
+  grid-template-columns: 64px 1fr 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-2);
+}
+.tg-mini-row:last-child {
+  border-bottom: 0;
+}
+.tg-mini-row i {
+  font: normal 12px var(--mono);
+  color: #c7d2ee;
+}
+.tg-mini-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tg-mini-row em {
+  font-style: normal;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.tg-side-out .tg-mini-row.mv em {
+  color: #ffd48a;
+  font-weight: 700;
+}
+.tg-side-foot {
+  margin-top: 12px;
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.tg-side-out .tg-side-foot {
+  color: var(--cyan);
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>demo-video stage</title>
+    <link rel="stylesheet" href="./scenes/common.css" />
+    <script type="importmap">
+      { "imports": { "mediabunny": "/vendor/mediabunny/mediabunny.min.mjs" } }
+    </script>
+  </head>
+  <body>
+    <div id="frame"></div>
+    <script type="module">
+      // Loads scenes/<id>.js (+ its .css) and exposes window.scene = { duration,
+      // posterTime, render(t) } and window.encoder to the driver (generate.mjs).
+      import { encoder } from "./encode.js";
+      const id = new URLSearchParams(location.search).get("scene");
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = `./scenes/${id}.css`;
+      document.head.append(css);
+      await new Promise((resolve) => {
+        css.onload = resolve;
+        css.onerror = resolve;
+      });
+      const scene = await import(`./scenes/${id}.js`);
+      await document.fonts.ready;
+      // mount() may be async and may know the real duration (the AI scene derives it
+      // from the recorded answers); the exported constants are the fallback.
+      const api = await scene.mount(document.getElementById("frame"));
+      window.scene = {
+        id,
+        duration: api.duration ?? scene.duration,
+        posterTime: api.posterTime ?? scene.posterTime,
+        render: api.render,
+      };
+      window.encoder = encoder;
+      window.sceneReady = true;
+    </script>
+  </body>
+</html>

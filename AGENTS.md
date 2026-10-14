@@ -35,6 +35,24 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   never sent to the client). The marketing pages stay statically generated — no
   server-side `auth()` call in the root layout; the header reads session state
   client-side.
+  Exception, explicitly approved 2026-10-14: a real order form, an AI cost-estimate
+  assistant and demo videos (`src/app/order`, `src/app/estimate`, `src/app/demo`,
+  `src/app/api/estimate/route.ts`, `src/lib/actions/lead.ts`, `src/lib/leads/`,
+  `src/components/lead-form.tsx`, `order-button.tsx`, `estimate-assistant.tsx`).
+  A visitor describes a task — by hand, or with the assistant, which asks
+  clarifying questions and drafts a brief — ticks a consent box and presses send;
+  the request is delivered to the owner through the Telegram Bot API
+  (`TELEGRAM_LEADS_BOT_TOKEN`, `TELEGRAM_LEADS_CHAT_ID`: server-only, never
+  committed, never sent to the client). The app itself stores nothing: no database
+  table, no log of the text, no copy. The UI may say "sent" only after Telegram has
+  confirmed the message; when the channel is not configured or fails, the form says
+  so and offers the direct contacts — a faked or silent success is still the banned
+  "simulated contact submission". The estimate assistant is a second stateless
+  OpenRouter proxy under the chat widget's rules and never names a price or a
+  deadline (the prompt forbids both; `src/lib/estimate-guard.ts` also enforces it
+  for prices in code): the owner prices the brief. The `/demo` videos are scripted scenarios
+  on test data (`scripts/demo-video`) and must stay labelled as such until they are
+  replaced by real recordings. No payments are handled by this app.
 - Preserve keyboard focus, responsive layouts, reduced motion and A4 resume printing.
 - SITE_URL is the public HTTPS origin. Until configured, do not advertise localhost to search engines.
 - Run npm run lint, npm run typecheck and npm run build after meaningful changes. Update docs/progress.md honestly.
