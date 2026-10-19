@@ -218,6 +218,10 @@ h3 {
 /* Full-bleed bar (its content still lines up with the 1280px column), so
    the page artwork doesn't show a hard-edged dark box behind the header. */
 .header {
+  /* Shared navigation keeps its geometry when a page changes its typefaces. */
+  --font-body: var(--ff-onest), system-ui, sans-serif;
+  --font-display: var(--ff-manrope), var(--ff-onest), system-ui, sans-serif;
+  font-family: var(--font-body);
   max-width: none;
   padding-left: max(48px, calc((100% - 1280px) / 2 + 48px));
   padding-right: max(48px, calc((100% - 1280px) / 2 + 48px));
@@ -264,13 +268,12 @@ h3 {
   color: transparent;
   margin: 0 10px;
 }
-/* How wide the nav needs to be depends on the page: its labels use the page's
-   body font and the logo beside it the page's display font (Press Start 2P
-   makes the logo ~100px wider than Manrope), and a browser translator can make
-   one label six times longer. No pixel breakpoint can promise a single row, so
-   when the row doesn't fit it wraps as a whole — a link's words never get
-   squeezed apart (white-space: nowrap below). */
+.header > .brand {
+  flex-shrink: 0;
+}
+/* Translated labels can still be wider: wrap whole links, never their words. */
 .header nav {
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -3538,11 +3541,17 @@ body > main {
     translate: 0 -14px;
   }
 }
-/* Own, earlier breakpoint: the nav (now seven items, two of them pills) packs
-   its links closer before the rest of the layout's 900px tier kicks in.
-   Wrapping itself is the base rule at the top of the header styles. */
-@media (max-width: 1120px) {
+/* Give the menu its own full-width row before it is squeezed beside the logo.
+   Every wrapped row starts at the same edge instead of drifting to the right. */
+@media (max-width: 1279px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
   .header nav {
+    width: 100%;
+    justify-content: flex-start;
     gap: 10px 17px;
   }
 }
@@ -3614,7 +3623,7 @@ body > main {
   }
   .header nav {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 10px;
     font-size: 12px;
   }

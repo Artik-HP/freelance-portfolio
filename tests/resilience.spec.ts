@@ -1,8 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
 
 // Guards against two ways a page could look "broken" without any error:
-//   1. the header nav squeezing its links until words break apart — because the
-//      logo next to it is set in a wide per-page face, or because a browser
+//   1. the header nav moving or squeezing its links until words break apart —
+//      because page-specific fonts leaked into it, or because a browser
 //      translator made a label longer;
 //   2. the decode effect leaving scrambled glyphs where a reader (or a
 //      translator) can see them.
@@ -20,9 +20,7 @@ const TRANSLATED_LABELS = [
   "Вход",
 ];
 
-// The nav's width depends on the page — its labels use the page's body font and
-// the logo beside it the page's display font — so besides the home page, cover
-// the pages whose display faces are the widest.
+// The header must keep its own fonts on pages with wide display faces too.
 const NAV_PATHS = ["/", "/skills", "/tools", "/playground", "/stack"];
 
 async function openAndSettle(page: Page, path: string) {
@@ -109,6 +107,39 @@ for (const width of [1440, 1536]) {
     await openAndSettle(page, "/");
     const nav = await inspectNav(page, null);
     expect(nav.rows).toBe(1);
+  });
+}
+
+for (const width of [375, 768, 1024, 1440]) {
+  test(`header positions stay consistent between pages @ ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    let original: { x: number; y: number; width: number; height: number }[] | undefined;
+
+    for (const path of NAV_PATHS) {
+      await openAndSettle(page, path);
+      const positions = await page.locator(".header > .brand, .header nav > *").evaluateAll((items) =>
+        items.map((item) => {
+          const { x, y, width, height } = item.getBoundingClientRect();
+          return { x, y, width, height };
+        }),
+      );
+      original ??= positions;
+      expect(positions, `header items moved on ${path}`).toEqual(original);
+      expect((await inspectNav(page, null)).overflow, `${path} scrolls sideways`).toBe(false);
+
+      if (width === 1440) {
+        expect((await inspectNav(page, null)).rows, `${path} pushed a link onto another row`).toBe(1);
+      } else {
+        const layout = await page.locator(".header").evaluate((header) => {
+          const brand = header.querySelector(".brand")!.getBoundingClientRect();
+          const nav = header.querySelector("nav")!.getBoundingClientRect();
+          return { brandLeft: brand.left, brandBottom: brand.bottom, navLeft: nav.left, navTop: nav.top };
+        });
+        expect(layout.navLeft).toBeCloseTo(layout.brandLeft, 0);
+        expect(layout.navTop).toBeGreaterThan(layout.brandBottom);
+      }
+    }
   });
 }
 
