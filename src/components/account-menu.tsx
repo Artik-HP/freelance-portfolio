@@ -48,8 +48,9 @@ export function AccountMenu({ user }: { user: NonNullable<Session["user"]> }) {
       {open && (
         <div className="account-menu-panel" role="menu">
           <Link href="/profile" role="menuitem" onClick={() => setOpen(false)}>
-            Профиль
+            Личный кабинет
           </Link>
+          {user.role === "admin" && <Link href="/admin" role="menuitem" onClick={() => setOpen(false)}>Кабинет администратора</Link>}
           <form action={logoutAction}>
             <button type="submit" role="menuitem" className="account-menu-item-button">
               Выйти

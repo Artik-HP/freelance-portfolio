@@ -25,6 +25,9 @@ export default defineConfig({
     // tests that pass it only exercise request validation, and the assistant's
     // answers are mocked in the browser.
     env: {
+      AUTH_SECRET: "portfolio-test-only-session-secret-never-production",
+      ADMIN_USER_ID: "portfolio-test-owner-id",
+      DATABASE_URL: "postgresql://test:test@localhost/portfolio_test_placeholder",
       TELEGRAM_LEADS_BOT_TOKEN: "test-token",
       TELEGRAM_LEADS_CHAT_ID: "424242",
       TELEGRAM_API_BASE: "http://127.0.0.1:3199",
