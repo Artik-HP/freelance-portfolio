@@ -12,7 +12,7 @@
 // but no public repository proves — server administration, tunnels, OVHcloud.
 // They are shown with an explicit "заявлено владельцем" line instead of a link
 // to code, next to any repository-backed lines found for the same skill
-// (deploy/ of AI_Agent_Artik, the Bot_API README and docs/progress.md of this
+// (deploy/ of AI_Agent_Artik, the PulseDesk README and docs/progress.md of this
 // site, all re-read that day).
 
 export type ProjectId = "site" | "agent" | "aibot" | "botapi" | "practice";
@@ -59,11 +59,11 @@ export const skillProjects: Record<
     ],
   },
   botapi: {
-    title: "Bot_API",
-    short: "Bot_API",
+    title: "PulseDesk",
+    short: "PulseDesk",
     url: "https://github.com/Artik-HP/Bot_API",
-    stack: "Node.js · Express · Telegram Bot API",
-    packages: ["express 5", "node-telegram-bot-api", "dotenv"],
+    stack: "Node.js · SQLite · Telegram Bot API",
+    packages: [],
   },
   // Not a repository: no link, no package list. See the note at the top.
   practice: {
@@ -165,26 +165,25 @@ export const skillItems: SkillItem[] = [
     evidence: [
       { project: "agent", text: "Express-сервер веб-интерфейса и health-check для хостинга." },
       { project: "aibot", text: "Express 5 как веб-сервер для проверки состояния бота." },
-      { project: "botapi", text: "Express 5 — основа всего HTTP API." },
     ],
   },
   {
-    title: "Проектирование REST API",
+    title: "HTTP API и локальная панель",
     area: "backend",
     evidence: [
       {
         project: "botapi",
-        text: "Универсальный маршрут /bot/:method для любого метода Telegram Bot API, алиас /api/:method, готовые /sendMessage, /sendPhoto, /banUser и другие, плюс /health.",
+        text: "Локальная панель показывает состояние проверок, инциденты и очередь доставки; /health сообщает готовность фонового процесса.",
       },
     ],
   },
   {
-    title: "Авторизация по API-ключу",
+    title: "Защита панели и API-ключом",
     area: "backend",
     evidence: [
       {
         project: "botapi",
-        text: "Ключ принимается в заголовке x-api-key, в Authorization: Bearer или параметром api_key; при POST ключ из адреса не пересылается в Telegram.",
+        text: "Рабочие API и данные панели доступны только с PULSE_ADMIN_API_KEY; ключ не записывается в URL или localStorage.",
       },
     ],
   },
@@ -199,17 +198,6 @@ export const skillItems: SkillItem[] = [
       },
     ],
   },
-  {
-    title: "Обмен сообщениями между сервисами",
-    area: "backend",
-    evidence: [
-      {
-        project: "botapi",
-        text: "Защищённый HTTP-протокол для общения совместимых ботов между собой (/bots/messages), список соседей — в .env.",
-      },
-    ],
-  },
-
   // Telegram
   {
     title: "Telegram Bot API",
@@ -217,7 +205,7 @@ export const skillItems: SkillItem[] = [
     evidence: [
       { project: "agent", text: "Бот на Telegraf: текст, голосовые и аудиосообщения." },
       { project: "aibot", text: "Бот на node-telegram-bot-api с командами и обработкой голоса." },
-      { project: "botapi", text: "Любой метод Bot API доступен как REST-эндпоинт." },
+      { project: "botapi", text: "Команды, подписки, уведомления об инцидентах и inline-подтверждение «Беру в работу» для разрешённых личных чатов." },
     ],
   },
   {
@@ -226,7 +214,7 @@ export const skillItems: SkillItem[] = [
     evidence: [
       {
         project: "botapi",
-        text: "Режим выбирается переменной BOT_MODE: long polling, webhook на POST /telegram/webhook с секретом или только HTTP API.",
+        text: "Режим выбирается конфигурацией: polling или webhook на /telegram/webhook с отдельным секретом; update сохраняется до ответа HTTP 200.",
       },
     ],
   },
@@ -257,7 +245,7 @@ export const skillItems: SkillItem[] = [
     area: "ai",
     evidence: [
       { project: "aibot", text: "Ответы бота через OpenRouter, модель задаётся в .env." },
-      { project: "botapi", text: "Модель, провайдер и собственный промпт настраиваются через переменные окружения." },
+      { project: "botapi", text: "AI разбирает инциденты, проверяет смысл публичной страницы, отвечает по данным мониторинга и составляет отчёты; вызовы идут через OpenRouter." },
       { project: "site", text: "Чат в углу экрана — модель DeepSeek через OpenRouter.", page: "/ai-lab" },
     ],
   },
@@ -266,7 +254,6 @@ export const skillItems: SkillItem[] = [
     area: "ai",
     evidence: [
       { project: "aibot", text: "Голосовые сообщения распознаются моделью Whisper через OpenRouter, с ограничением размера аудио." },
-      { project: "botapi", text: "Бот скачивает голосовое из Telegram и распознаёт его через OpenRouter, с лимитом размера и таймаутом." },
     ],
   },
   {
@@ -321,6 +308,16 @@ export const skillItems: SkillItem[] = [
     ],
   },
   {
+    title: "SQLite и надёжная доставка",
+    area: "data",
+    evidence: [
+      {
+        project: "botapi",
+        text: "SQLite хранит проверки, измерения, инциденты, подписки и очередь уведомлений; outbox дедуплицирует события и повторяет неудачные отправки.",
+      },
+    ],
+  },
+  {
     title: "Бизнес-правила в конфигурации",
     area: "data",
     evidence: [
@@ -360,10 +357,6 @@ export const skillItems: SkillItem[] = [
     title: "Туннелирование",
     area: "deploy",
     evidence: [
-      {
-        project: "botapi",
-        text: "В README среди способов открыть webhook по HTTPS назван Cloudflare Tunnel — рядом с nginx, Caddy и Render.",
-      },
       {
         project: "practice",
         text: "Заявлено владельцем сайта: настройка туннелирования. Публичных конфигов, которые это подтверждают, нет.",
@@ -426,7 +419,7 @@ export const skillItems: SkillItem[] = [
     evidence: [
       { project: "site", text: "Ключ OpenRouter живёт только на сервере и никогда не попадает в браузер." },
       { project: "agent", text: "Настройки и ключи — через .env (dotenv)." },
-      { project: "botapi", text: "API-ключ, режим бота (BOT_MODE) и список соседних ботов — через .env." },
+      { project: "botapi", text: "Токен Telegram, ключ панели, секрет webhook и ключ OpenRouter вынесены в .env.pulsedesk; README отдельно запрещает публиковать этот файл и базы." },
     ],
   },
 
@@ -442,12 +435,16 @@ export const skillItems: SkillItem[] = [
     ],
   },
   {
-    title: "Модульные тесты на node:test",
+    title: "Модульные тесты на Node.js",
     area: "quality",
     evidence: [
       {
         project: "agent",
         text: "Тесты памяти, калькулятора, инструментов, режимов, Excel-сценариев, проектов и изоляции данных между чатами.",
+      },
+      {
+        project: "botapi",
+        text: "27 сценариев проверяют инциденты, SQLite-очередь, повторы доставки, доступ, webhook, сетевые ограничения и локальную демонстрацию.",
       },
     ],
   },

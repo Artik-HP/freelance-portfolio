@@ -487,7 +487,7 @@ test.describe("server skills: VPS, tunnels, subdomains, Cloudflare, OVHcloud", (
 
   test("/skills: the matrix has a column for it and one dot for OVHcloud", async ({ page }) => {
     await page.goto("/skills");
-    await expect(page.locator(".skill-matrix thead th")).toHaveText(["Навык", "Сайт", "AI_Agent", "AI_BOT", "Bot_API", "Практика"]);
+    await expect(page.locator(".skill-matrix thead th")).toHaveText(["Навык", "Сайт", "AI_Agent", "AI_BOT", "PulseDesk", "Практика"]);
     const row = page.locator(".skill-matrix tbody tr").filter({ has: page.getByRole("rowheader", { name: "OVHcloud" }) });
     await expect(row.locator(".skill-dot")).toHaveCount(1);
     await expect(row.locator(".skill-dot")).toHaveAttribute("aria-label", /заявлено владельцем/);
@@ -495,7 +495,7 @@ test.describe("server skills: VPS, tunnels, subdomains, Cloudflare, OVHcloud", (
 
   test("/skills no longer lists a package.json for the source that has no repository", async ({ page }) => {
     await page.goto("/skills");
-    await expect(page.locator(".tools-grid .tool-group")).toHaveCount(4);
+    await expect(page.locator(".tools-grid .tool-group")).toHaveCount(3);
   });
 
   test("/tools and the home page marquee mention them", async ({ page }) => {
