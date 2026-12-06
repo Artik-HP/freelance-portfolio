@@ -1,15 +1,15 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { externalProjects } from "@/content/profile";
+import { portfolioProjects } from "@/content/portfolio";
 import { sitePages } from "@/content/site-map";
 
 // Same page list the AI chat knows (src/content/site-map.ts), plus the real
-// GitHub projects, with service pages last.
+// project pages, with service pages last.
 const toItem = (p: (typeof sitePages)[number]) => ({ label: p.title, href: p.href });
 const pages = [
   ...sitePages.filter((p) => p.section !== "service").map(toItem),
-  ...externalProjects.map((p) => ({ label: "Проект: " + p.title, href: p.url })),
+  ...portfolioProjects.map(({ name, slug }) => ({ label: "Проект: " + name, href: "/projects#" + slug })),
   ...sitePages.filter((p) => p.section === "service").map(toItem),
 ];
 

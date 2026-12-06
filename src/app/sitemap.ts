@@ -5,6 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   if (!origin) return [];
   return [
     "/",
+    "/projects",
     "/about",
     "/services",
     "/process",

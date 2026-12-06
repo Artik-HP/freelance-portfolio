@@ -92,11 +92,11 @@ export default function Code() {
           </a>
           <a
             className="plain-link"
-            href="https://github.com/Artik-HP/freelance-portfolio"
+            href="https://github.com/Artik-HP?tab=repositories"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Смотреть репозиторий целиком ↗
+            Открытые репозитории ↗
           </a>
         </Reveal>
       </main>

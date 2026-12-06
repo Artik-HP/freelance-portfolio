@@ -382,7 +382,7 @@ test.describe("/demo", () => {
     await expect(page.getByLabel("Текст сообщения")).toBeFocused();
 
     const live = page.locator(".demo-live a");
-    await expect(live.nth(0)).toHaveAttribute("href", "https://github.com/Artik-HP/AI_Agent_Artik");
+    await expect(live.nth(0)).toHaveAttribute("href", "/projects#ai-agent-artik");
     await expect(live.nth(1)).toHaveAttribute("href", "https://t.me/ai_artik_bot");
     for (const i of [0, 1]) await expect(live.nth(i)).toHaveAttribute("rel", /noopener/);
   });
@@ -402,7 +402,7 @@ test.describe("server skills: VPS, tunnels, subdomains, Cloudflare, OVHcloud", (
   test("the resume has a «Серверы / Сеть» card, and nothing in it is listed twice on the page", async ({ page }) => {
     await page.goto("/resume");
     const cards = page.locator(".resume-skill-card");
-    await expect(cards).toHaveCount(7);
+    await expect(cards).toHaveCount(8);
     const network = cards.filter({ has: page.getByRole("heading", { name: "Серверы / Сеть" }) });
     await expect(network.locator("li")).toHaveText(NETWORK);
 
@@ -414,23 +414,14 @@ test.describe("server skills: VPS, tunnels, subdomains, Cloudflare, OVHcloud", (
     expect(all.filter((t) => /VPS/.test(t))).toHaveLength(1);
   });
 
-  test("the seventh card takes the whole row instead of sitting alone in the left column", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+  test("the resume includes Windows and Android tools", async ({ page }) => {
     await page.goto("/resume");
-    // layout sizes (offset*), not getBoundingClientRect: the cards rise into place with a
-    // transform, and a rect measured mid-animation is a few pixels smaller
-    const m = await page.evaluate(() => {
-      const cards = [...document.querySelectorAll<HTMLElement>(".resume-skill-card")];
-      const grid = document.querySelector<HTMLElement>(".resume-skill-grid")!;
-      return {
-        gridWidth: grid.clientWidth,
-        lastWidth: cards[6].offsetWidth,
-        lastTop: cards[6].offsetTop,
-        fourthBottom: cards[3].offsetTop + cards[3].offsetHeight,
-      };
+    const apps = page.locator(".resume-skill-card").filter({
+      has: page.getByRole("heading", { name: "Windows и Android" }),
     });
-    expect(Math.abs(m.lastWidth - m.gridWidth), "full-width last card").toBeLessThan(2);
-    expect(m.lastTop, "on its own row").toBeGreaterThanOrEqual(m.fourthBottom);
+    await expect(apps).toBeVisible();
+    await expect(apps).toContainText("Java / Android SDK");
+    await expect(apps).toContainText("Electron / NSIS");
   });
 
   test("/automation lists the same skills once, in their own group", async ({ page }) => {
@@ -449,17 +440,17 @@ test.describe("server skills: VPS, tunnels, subdomains, Cloudflare, OVHcloud", (
     await expect(page.locator("main")).toContainText("Cloudflare и OVHcloud");
   });
 
-  test("/skills: a fifth, link-less source for what has no public code, and the five skills under it", async ({ page }) => {
+  test("/skills: a link-less source for what has no public code, and the five skills under it", async ({ page }) => {
     await page.goto("/skills");
     const sources = page.locator(".skill-source");
-    await expect(sources).toHaveCount(5);
+    await expect(sources).toHaveCount(8);
     const practice = page.locator(".skill-source-practice");
     expect(await practice.evaluate((el) => el.tagName)).toBe("DIV"); // not a link: there is nowhere to link to
     await expect(practice).toContainText("Практика без кода");
-    await expect(practice).toContainText("без репозитория");
+    await expect(practice).toContainText("Практика");
     await expect(practice).toContainText("Навыков заявлено");
-    // the four repositories are still links
-    expect(await page.locator("a.skill-source").count()).toBe(4);
+    // Public code and project details both provide a link
+    expect(await page.locator("a.skill-source").count()).toBe(7);
 
     await page.getByRole("button", { name: /Показать все навыки/ }).click();
     for (const title of ["Администрирование VPS-серверов", "Туннелирование", "Поддомены и DNS-записи", "Cloudflare", "OVHcloud"]) {
@@ -472,7 +463,7 @@ test.describe("server skills: VPS, tunnels, subdomains, Cloudflare, OVHcloud", (
 
     // where there IS public evidence, it is shown next to the claim and linked
     const vps = page.locator("article.skill-card").filter({ has: page.getByRole("heading", { name: "Администрирование VPS-серверов" }) });
-    await expect(vps.locator("a.skill-project-agent")).toHaveAttribute("href", "https://github.com/Artik-HP/AI_Agent_Artik");
+    await expect(vps.locator("a.skill-project-agent")).toHaveAttribute("href", "/projects#ai-agent-artik");
     await expect(vps).toContainText("подготовка, а не отчёт о действующем развёртывании");
   });
 
@@ -487,7 +478,7 @@ test.describe("server skills: VPS, tunnels, subdomains, Cloudflare, OVHcloud", (
 
   test("/skills: the matrix has a column for it and one dot for OVHcloud", async ({ page }) => {
     await page.goto("/skills");
-    await expect(page.locator(".skill-matrix thead th")).toHaveText(["Навык", "Сайт", "AI_Agent", "AI_BOT", "PulseDesk", "Практика"]);
+    await expect(page.locator(".skill-matrix thead th")).toHaveText(["Навык", "Сайт", "StoreFlow", "RingShift", "Репетиция", "AI_Agent", "AI_BOT", "PulseDesk", "Практика"]);
     const row = page.locator(".skill-matrix tbody tr").filter({ has: page.getByRole("rowheader", { name: "OVHcloud" }) });
     await expect(row.locator(".skill-dot")).toHaveCount(1);
     await expect(row.locator(".skill-dot")).toHaveAttribute("aria-label", /заявлено владельцем/);
@@ -495,15 +486,16 @@ test.describe("server skills: VPS, tunnels, subdomains, Cloudflare, OVHcloud", (
 
   test("/skills no longer lists a package.json for the source that has no repository", async ({ page }) => {
     await page.goto("/skills");
-    await expect(page.locator(".tools-grid .tool-group")).toHaveCount(3);
+    await expect(page.locator(".tools-grid .tool-group")).toHaveCount(6);
+    await expect(page.locator(".tools-grid .tool-group").filter({ hasText: "Практика без кода" })).toHaveCount(0);
   });
 
-  test("/tools and the home page marquee mention them", async ({ page }) => {
+  test("/tools retains the server stack and the home page links to skills", async ({ page }) => {
     await page.goto("/tools");
     await expect(page.locator("main")).toContainText("Cloudflare");
     await expect(page.locator("main")).toContainText("OVHcloud");
     await page.goto("/");
-    await expect(page.locator(".marquee .sr-only")).toContainText("VPS, Cloudflare, OVHcloud");
+    await expect(page.getByRole("link", { name: /Навыки подробнее/ })).toHaveAttribute("href", "/skills");
   });
 
   test("the chat assistant is told about them, and about the new pages", async () => {
@@ -545,7 +537,7 @@ test.describe("pages that point to the new ones", () => {
     await page.goto("/");
     const labels = await page.locator(".header nav > *").allInnerTexts();
     expect(labels.map((l) => l.trim()).filter(Boolean).slice(0, 8)).toEqual(
-      expect.arrayContaining(["Работы", "О себе", "Навыки", "AI Lab", "Резюме", "Магазин (демо)", "Обсудить проект ↗"]),
+      expect.arrayContaining(["Проекты", "О себе", "Навыки", "AI Lab", "Резюме", "Магазин (демо)", "Обсудить проект ↗"]),
     );
   });
 

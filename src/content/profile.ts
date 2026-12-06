@@ -5,11 +5,11 @@ export const profile = {
   github: "https://github.com/Artik-HP",
   freelance: "https://freelancehunt.com/freelancer/ArtikXXX.html",
   about:
-    "Я Artem, начинающий веб-разработчик. Делаю лендинги и сайты услуг, которые понятно объясняют продукт и ведут к заявке; каталоги и интерфейсы с поиском, фильтрами и сохранением данных; дорабатываю и адаптирую существующие сайты под телефоны. В разработке использую Codex и Claude Code как часть рабочего процесса, а результат всегда проверяю и тестирую вручную на реальных сценариях.",
+    "Я Artem, на GitHub — Artik-HP. Разрабатываю приложения для Windows и Android, Telegram-ботов и веб-инструменты. В своих проектах работаю с локальными базами, Excel, внешними API и AI-моделями. Собираю приложения, проверяю ключевые сценарии и довожу их до запуска.",
   skills:
-    "HTML, CSS, TypeScript, React, Next.js, Node.js, адаптивная вёрстка, работа с состоянием интерфейса и локальным хранилищем.",
+    "TypeScript, JavaScript, Java, React, Next.js, Node.js, Electron, Android SDK, Capacitor, SQLite, PostgreSQL, ExcelJS, Telegram Bot API, OpenRouter и Playwright.",
   languages: "Русский и украинский — свободно, английский — базовый.",
-  title: "Сайты, которые помогают бизнесу.",
+  title: "Приложения, боты и веб-инструменты.",
 };
 export const services = [
   {
@@ -96,9 +96,9 @@ export const experience = [
       "Закреплял React, Next.js и TypeScript не на учебных упражнениях, а на работающих интерфейсах: с формами, валидацией, состоянием и сохранением данных.",
   },
   {
-    title: "Три завершённых демонстрационных проекта",
+    title: "Приложения для Windows и Android",
     details:
-      "Калькулятор услуг с валидацией ввода, каталог с совместными фильтрами и избранным, панель заявок с созданием, редактированием и сводными показателями. Каждый — с адаптивной вёрсткой и автотестами Playwright.",
+      "StoreFlow ведёт складской учёт и сверяет остатки через Excel. RingShift управляет ротацией рингтонов, а «Репетиция» даёт потренировать разговор в автономном сценарии.",
   },
   {
     title: "AI как часть рабочего процесса",
@@ -113,10 +113,10 @@ export const experience = [
 ];
 export const now = {
   focus:
-    "Сейчас сосредоточен на практике с Next.js App Router и TypeScript: довожу до чистого состояния реальные интерфейсы (формы, фильтры, локальное хранилище) и слежу за доступностью и адаптивностью каждого экрана.",
+    "Обновляю StoreFlow и Android-приложения, поддерживаю проекты с Telegram и AI. В текущем портфолио показываю, как запустить приложения и воспроизвести демонстрационные сценарии.",
   learning:
     "Изучаю, как встраивать AI-инструменты (Codex, Claude Code) в рабочий процесс так, чтобы они ускоряли рутину, но не подменяли ручную проверку результата.",
-  updated: "Обновлено вручную, а не автоматически — актуально на дату последнего изменения сайта.",
+  updated: "Обновлено 6 декабря 2026 года.",
 };
 export const automation = {
   intro:
@@ -184,6 +184,17 @@ export const resumeSkillGroups = [
     ],
   },
   {
+    icon: "code" as const,
+    title: "Windows и Android",
+    items: [
+      "Electron / NSIS",
+      "Java / Android SDK",
+      "AndroidX / SharedPreferences",
+      "Capacitor",
+      "Сборка EXE и APK",
+    ],
+  },
+  {
     icon: "server" as const,
     title: "Backend",
     items: [
@@ -191,6 +202,7 @@ export const resumeSkillGroups = [
       "REST API",
       "Серверная логика",
       "Работа с внешними API",
+      "SQLite / PostgreSQL",
       "Интеграции сервисов",
     ],
   },
@@ -212,6 +224,7 @@ export const resumeSkillGroups = [
     items: [
       "XLSX / Excel",
       "Чтение, изменение и создание XLSX-файлов",
+      "ExcelJS",
       "Базы данных",
       "Автоматизация обработки данных",
     ],
@@ -264,7 +277,7 @@ export const resumeSkillGroups = [
 export const externalProjects = [
   {
     title: "AI_Agent_Artik",
-    url: "https://github.com/Artik-HP/AI_Agent_Artik",
+    url: "/projects#ai-agent-artik",
     description:
       "Персональный AI-агент на Node.js, не демонстрация для портфолио. Работает как консольный ассистент, Telegram-бот и веб-интерфейс: роли для обычных, учебных и архитектурных задач, память по чатам в PostgreSQL, поиск и анализ веб-страниц, работа с Excel/CSV — от заказа поставщику до перемещений и отчётов. Для круглосуточного запуска подготовлен PM2-конфиг.",
     tags: ["Node.js", "Telegram-бот", "PostgreSQL"],
@@ -282,7 +295,7 @@ export const externalProjects = [
   },
   {
     title: "PulseDesk",
-    url: "https://github.com/Artik-HP/Bot_API",
+    url: "https://github.com/Artik-HP/PulseDesk_API_BOT",
     description:
       "Модульный Telegram-бот для контроля сайтов, API и инцидентов. Проверяет доступность, нужный текст и срок TLS-сертификата, открывает инцидент после подтверждённого сбоя, ведёт историю в SQLite, доставляет уведомления с повторными попытками и сообщает о восстановлении. AI-ассистент через OpenRouter разбирает инциденты, проверяет смысл страницы, готовит отчёты и предлагает новые проверки. Рабочий запуск Telegram ещё требует отдельной приёмки с новым токеном; локальная демонстрация использует тестовые данные.",
     tags: ["Node.js", "SQLite", "Telegram Bot API"],

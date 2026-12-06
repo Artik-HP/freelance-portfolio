@@ -1,13 +1,13 @@
+import Link from "next/link";
 import { Header, Footer } from "@/components/header";
 import Reveal from "@/components/reveal";
 import PrintButton from "@/components/print-button";
 import { resumeIcons } from "@/components/resume-icons";
-import ProjectCover from "@/components/project-cover";
+import { portfolioProjects } from "@/content/portfolio";
 import {
   profile,
   experience,
   resumeSkillGroups,
-  externalProjects,
 } from "@/content/profile";
 
 export const metadata = {
@@ -25,9 +25,7 @@ export default function Resume() {
           <p className="eyebrow">РЕЗЮМЕ</p>
           <h1>{profile.name}</h1>
           <p className="lead">
-            Полное резюме на сайте — от интерфейсов и вёрстки до
-            автоматизации, Telegram-ботов и AI-агентов. Ниже написано всё, без
-            файла как единственного источника.
+            Приложения для Windows и Android, Telegram-боты, автоматизация и веб-разработка.
           </p>
         </Reveal>
 
@@ -83,15 +81,10 @@ export default function Resume() {
           <section>
             <h2>Проекты</h2>
             <div className="resume-projects-grid">
-              {externalProjects.map((p, i) => (
-                <article className="resume-project-card" key={p.title}>
-                  <ProjectCover project={p} index={i} />
-                  <h3>
-                    <a href={p.url} target="_blank" rel="noopener noreferrer">
-                      {p.title} ↗
-                    </a>
-                  </h3>
-                  <p>{p.description}</p>
+              {portfolioProjects.map(({ slug, name, description }) => (
+                <article className="resume-project-card" key={slug}>
+                  <h3><Link href={"/projects#" + slug}>{name} ↗</Link></h3>
+                  <p>{description}</p>
                 </article>
               ))}
             </div>

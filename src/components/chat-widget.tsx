@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CHAT_MAX_MESSAGE_LENGTH, OPEN_CHAT_EVENT, type ChatMessage } from "@/lib/chat";
 import { sitePages } from "@/content/site-map";
-import { profile, externalProjects } from "@/content/profile";
+import { profile } from "@/content/profile";
+import { portfolioProjects } from "@/content/portfolio";
 
 // Links the bot is allowed to produce. Only exact site routes and the URLs /
 // email that are already on the site become clickable — anything else the
@@ -14,7 +15,8 @@ const INTERNAL_LINKS = sitePages.map((p) => p.href).filter((href) => href !== "/
 const EXTERNAL_LINKS = [
   profile.github,
   profile.freelance,
-  ...externalProjects.flatMap((p) => (p.telegram ? [p.url, p.telegram.url] : [p.url])),
+  ...portfolioProjects.flatMap((p) => p.actions.map(({ href }) => href).filter((href) => href.startsWith("https://"))),
+  ...portfolioProjects.map(({ slug }) => "/projects#" + slug),
 ].filter(Boolean);
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const LINK_RE = new RegExp(

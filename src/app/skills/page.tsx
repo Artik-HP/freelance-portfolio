@@ -9,7 +9,7 @@ import { projectOrder, skillAreas, skillItems, skillProjects } from "@/content/s
 export const metadata = {
   title: "Навыки",
   description:
-    "Навыки в деле: где каждый навык реально применён — конкретные задачи в открытых проектах на GitHub и в коде этого сайта.",
+    "Навыки на примерах приложений для Windows и Android, Telegram-ботов, веб-проектов и интеграций.",
 };
 
 export default function Skills() {
@@ -25,12 +25,8 @@ export default function Skills() {
           <p className="eyebrow">НАВЫКИ В ДЕЛЕ</p>
           <h1>Навыки</h1>
           <p className="lead">
-            Список технологий уже есть в резюме. Здесь другое: где каждый навык
-            реально применён — что именно сделано и в каком открытом проекте
-            это можно проверить. Без процентов и «уровней»: ссылки на код там,
-            где он есть, и честная пометка «Практика без кода» там, где
-            публичного подтверждения нет (настройка серверов, туннелей и DNS
-            кода почти не оставляет).
+            Где я применяю Java и Electron, как работаю с Excel и базами,
+            какие задачи решаю через Telegram и API. Выберите технологию или проект.
           </p>
         </Reveal>
 
@@ -42,7 +38,7 @@ export default function Skills() {
                 <>
                   <span className="skill-source-top">
                     <i className={"skill-dot skill-dot-" + id} aria-hidden="true" />
-                    {p.url ? "GitHub ↗" : "без репозитория"}
+                    {p.url.startsWith("/") ? "Кейс ↗" : p.url ? "GitHub ↗" : "Практика"}
                   </span>
                   <strong>{p.title}</strong>
                   <span className="skill-source-stack">{p.stack}</span>
@@ -56,7 +52,7 @@ export default function Skills() {
                   key={id}
                   className={"skill-source skill-source-" + id}
                   href={p.url}
-                  target="_blank"
+                  target={p.url.startsWith("/") ? undefined : "_blank"}
                   rel="noopener noreferrer"
                 >
                   {inner}
@@ -142,10 +138,10 @@ export default function Skills() {
           </Reveal>
 
           <Reveal>
-            <h2>Что стоит в package.json</h2>
+            <h2>Библиотеки и инструменты проектов</h2>
             <p className="skills-intro">
-              Зависимости каждого проекта — ровно то, что подключено в коде, а
-              не список «для резюме».
+              Зависимости, подключённые в приложениях, ботах и на этом сайте.
+
             </p>
             <div className="tools-grid">
               {/* the "practice" source has no repository, so no dependency list */}

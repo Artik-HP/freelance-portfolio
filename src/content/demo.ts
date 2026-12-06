@@ -69,7 +69,7 @@ export const demoVideos: DemoVideo[] = [
       "Агент: Готово: заказ на 5 позиций, всего 160 шт. Исходный файл не изменён — результат сохранён отдельно. (файл заказ_поставщику.xlsx, пользователь нажимает «Скачать»)",
     ],
     live: {
-      label: "Проект AI_Agent_Artik на GitHub ↗",
+      label: "Подробнее об AI Agent Artik ↗",
       href: agent?.url,
     },
   },
@@ -96,7 +96,7 @@ export const demoVideos: DemoVideo[] = [
       "Бот отправляет файл перемещение_тест.xlsx (7 строк, 12 КБ): «Готово: план перемещения. Исходный файл не изменён.» Справа показан его фрагмент: маршруты Т1 → Т3, Т1 → Т5, Т2 → Т3, Т4 → Т1 и итог — 46 шт.",
     ],
     live: {
-      label: agent?.telegram ? `Бот ${agent.telegram.handle} в Telegram ↗` : "Проект AI_Agent_Artik на GitHub ↗",
+      label: agent?.telegram ? `Бот ${agent.telegram.handle} в Telegram ↗` : "Подробнее об AI Agent Artik ↗",
       href: agent?.telegram?.url ?? agent?.url,
     },
   },

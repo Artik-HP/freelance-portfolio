@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SessionProvider } from "next-auth/react";
 import "./globals.css";
+import "./portfolio.css";
 import { fontVariables } from "./fonts";
 import { profile } from "@/content/profile";
 import { getSiteUrl } from "@/lib/site";
@@ -14,7 +15,7 @@ import MotionFX from "@/components/motion-fx";
 
 export const metadata: Metadata = {
   title: {
-    default: `${profile.name} — веб-разработчик`,
+    default: `${profile.name} (Artik-HP) — приложения, боты и сайты`,
     template: `%s | ${profile.name}`,
   },
   metadataBase: getSiteUrl() ? new URL(getSiteUrl()!) : undefined,
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
     ? { index: true, follow: true }
     : { index: false, follow: false },
   description:
-    "Веб-разработка, автоматизация и AI-инструменты. Реальные проекты на React, Next.js и Node.js — без демо-кейсов.",
+    "Портфолио Artem (Artik-HP): приложения для Windows и Android, Telegram-боты, AI-интеграции и веб. Проекты, загрузки, навыки и резюме.",
   icons: { icon: "/icon.svg" },
 };
 

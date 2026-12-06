@@ -15,7 +15,7 @@
 // (deploy/ of AI_Agent_Artik, the PulseDesk README and docs/progress.md of this
 // site, all re-read that day).
 
-export type ProjectId = "site" | "agent" | "aibot" | "botapi" | "practice";
+export type ProjectId = "site" | "agent" | "aibot" | "botapi" | "storeflow" | "ringshift" | "rehearsal" | "practice";
 
 export const skillProjects: Record<
   ProjectId,
@@ -24,7 +24,7 @@ export const skillProjects: Record<
   site: {
     title: "Этот сайт",
     short: "Сайт",
-    url: "https://github.com/Artik-HP/freelance-portfolio",
+    url: "/projects#orfexa",
     stack: "Next.js · React · TypeScript",
     packages: [
       "next 16",
@@ -39,7 +39,7 @@ export const skillProjects: Record<
   agent: {
     title: "AI_Agent_Artik",
     short: "AI_Agent",
-    url: "https://github.com/Artik-HP/AI_Agent_Artik",
+    url: "/projects#ai-agent-artik",
     stack: "Node.js · Telegraf · PostgreSQL",
     packages: ["telegraf", "express", "pg", "exceljs", "xlsx", "yaml", "cheerio", "dotenv", "eslint", "nodemon"],
   },
@@ -61,9 +61,30 @@ export const skillProjects: Record<
   botapi: {
     title: "PulseDesk",
     short: "PulseDesk",
-    url: "https://github.com/Artik-HP/Bot_API",
+    url: "https://github.com/Artik-HP/PulseDesk_API_BOT",
     stack: "Node.js · SQLite · Telegram Bot API",
     packages: [],
+  },
+  storeflow: {
+    title: "StoreFlow",
+    short: "StoreFlow",
+    url: "/projects#storeflow",
+    stack: "Electron · TypeScript · React · SQLite",
+    packages: ["electron", "exceljs", "xlsx", "electron-builder"],
+  },
+  ringshift: {
+    title: "RingShift",
+    short: "RingShift",
+    url: "/projects#ringshift",
+    stack: "Java · Android SDK · AndroidX",
+    packages: ["AndroidX AppCompat", "Material Components", "Robolectric"],
+  },
+  rehearsal: {
+    title: "Репетиция",
+    short: "Репетиция",
+    url: "/projects#rehearsal",
+    stack: "TypeScript · React · Capacitor",
+    packages: ["@capacitor/android", "react", "vite"],
   },
   // Not a repository: no link, no package list. See the note at the top.
   practice: {
@@ -75,11 +96,12 @@ export const skillProjects: Record<
   },
 };
 
-export const projectOrder: ProjectId[] = ["site", "agent", "aibot", "botapi", "practice"];
+export const projectOrder: ProjectId[] = ["site", "storeflow", "ringshift", "rehearsal", "agent", "aibot", "botapi", "practice"];
 
-export type SkillArea = "frontend" | "backend" | "telegram" | "ai" | "data" | "deploy" | "quality";
+export type SkillArea = "apps" | "frontend" | "backend" | "telegram" | "ai" | "data" | "deploy" | "quality";
 
 export const skillAreas: { id: SkillArea; title: string }[] = [
+  { id: "apps", title: "Windows и Android" },
   { id: "frontend", title: "Frontend" },
   { id: "backend", title: "Backend и API" },
   { id: "telegram", title: "Telegram" },
@@ -103,6 +125,34 @@ export interface SkillItem {
 }
 
 export const skillItems: SkillItem[] = [
+  {
+    title: "Electron и установщики Windows",
+    area: "apps",
+    evidence: [{ project: "storeflow", text: "Складской инструмент с локальной базой, установщиком NSIS и отдельной переносимой сборкой." }],
+  },
+  {
+    title: "Java, AndroidX и Android SDK",
+    area: "apps",
+    evidence: [{ project: "ringshift", text: "Мобильный интерфейс очереди, работа с файлами мелодий и системным API рингтонов." }],
+  },
+  {
+    title: "React и Capacitor для Android",
+    area: "apps",
+    evidence: [{ project: "rehearsal", text: "Автономный тренажёр диалогов с каталогом сценариев и облачным режимом по согласию." }],
+  },
+  {
+    title: "Инвентаризация через Excel",
+    area: "data",
+    evidence: [{ project: "storeflow", text: "Экспорт листа физического подсчёта в XLSX, импорт результатов и сверка перед проведением." }],
+  },
+  {
+    title: "Работа с локальными данными",
+    area: "data",
+    evidence: [
+      { project: "storeflow", text: "SQLite для учёта, демонстрационная база и резервное копирование." },
+      { project: "ringshift", text: "SharedPreferences для очереди мелодий, истории и состояния ротации." },
+    ],
+  },
   // Frontend
   {
     title: "Next.js App Router и React",
@@ -110,7 +160,7 @@ export const skillItems: SkillItem[] = [
     evidence: [
       {
         project: "site",
-        text: "16 страниц на серверных компонентах; интерактив (чат, поиск ⌘K, анимации) вынесен в отдельные клиентские компоненты.",
+        text: "Страницы проектов и резюме на серверных компонентах; поиск по сайту и чат работают в клиентских компонентах.",
       },
     ],
   },

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 const paths = [
-  "/", "/about", "/services", "/process", "/skills", "/automation", "/stack",
+  "/", "/projects", "/about", "/services", "/process", "/skills", "/automation", "/stack",
   "/tools", "/experience", "/ai-lab", "/playground", "/code", "/now",
   "/resume", "/contact", "/privacy", "/order", "/estimate", "/demo",
   "/login", "/register", "/forgot-password", "/profile",
@@ -31,3 +31,16 @@ for (const width of [375, 768, 1024, 1440]) {
     });
   }
 }
+
+test("the project catalog connects installable apps, Telegram and the skills profile", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Проекты и загрузки" }).first().click();
+  await expect(page.getByRole("heading", { name: "Проекты и загрузки" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Скачать Setup 5.5.3" })).toHaveAttribute("href", /orfexa-downloads\/releases\/download\/storeflow-v5\.5\.3/);
+  await expect(page.getByRole("link", { name: "Скачать APK 1.2.0" })).toHaveAttribute("href", /RingShift-1\.2\.0-debug\.apk$/);
+  await expect(page.getByRole("link", { name: "Открыть @chat_artik_bot" })).toHaveAttribute("href", "https://t.me/chat_artik_bot");
+  await page.getByRole("navigation", { name: "Основная навигация" }).getByRole("link", { name: "Навыки" }).click();
+  const filters = page.locator(".skills-page");
+  await filters.getByRole("button", { name: /^Windows и Android/ }).click();
+  await expect(filters.getByRole("heading", { name: "Java, AndroidX и Android SDK" })).toBeVisible();
+});

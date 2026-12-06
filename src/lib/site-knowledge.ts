@@ -1,7 +1,7 @@
+import { portfolioProjects } from "@/content/portfolio";
 import {
   automation,
   experience,
-  externalProjects,
   now,
   process,
   profile,
@@ -44,7 +44,7 @@ ${profile.about}
 ${resumeSkillGroups.map((g) => `${g.title}: ${g.items.join(", ")}.`).join("\n")}
 
 # Серверы, домены и сеть
-${serverSkills ? `${profile.name} работает с серверами и сетью: ${serverSkills.items.join(", ")}.` : ""} Эти навыки он назвал сам: публичного кода, который их подтверждает, почти нет (исключение — папка deploy/ проекта AI_Agent_Artik: подготовленная инструкция по переносу на Linux VPS, в которой прямо сказано, что это подготовка, а не отчёт о готовом развёртывании), поэтому на /skills они помечены «Практика без кода». Работу с сервером или доменом можно заказать на /order, выбрав тип проекта «Сервер, домен, деплой»; возьмётся ли он за конкретную задачу, решает он сам.
+${serverSkills ? `${profile.name} работает с серверами и сетью: ${serverSkills.items.join(", ")}.` : ""} На /skills серверная настройка описана в разделе «Практика без кода», рядом с подтверждёнными задачами по проектам. Работу с сервером или доменом можно заказать на /order, выбрав тип проекта «Сервер, домен, деплой»; возьмётся ли он за конкретную задачу, решает он сам.
 
 # Контакты
 Email: ${profile.email}
@@ -59,8 +59,9 @@ ${services.map((s) => `${s.number}. ${s.title} — ${s.description} ${s.details}
 # Процесс работы (/process)
 ${process.map((s, i) => `${i + 1}. ${s.title} — ${s.details}`).join("\n")}
 
-# Реальные проекты (открытые репозитории на GitHub, не демо)
-${externalProjects.map((p) => `${p.title} (${p.url}) — ${p.description} Теги: ${p.tags.join(", ")}.${p.telegram ? ` Попробовать бота в Telegram: ${p.telegram.handle} (${p.telegram.url}).` : ""}`).join("\n")}
+# Проекты, боты, демо и файлы (/projects)
+${portfolioProjects.map((p) => `${p.name} (/projects#${p.slug}) — ${p.description} Технологии: ${p.stack.join(", ")}. ${p.actions.map((action) => action.label + " " + action.href).join(". ")}. ${p.access ?? ""}`).join("\n")}
+Об условиях доступа говори по карточке. Для закрытых ботов не выдумывай пароли; предложи связь с автором через /contact.
 
 # Навыки в деле (/skills): где каждый навык применён
 ${skillAreas

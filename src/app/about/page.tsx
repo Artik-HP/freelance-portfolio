@@ -6,7 +6,7 @@ import { profile } from "@/content/profile";
 export const metadata = {
   title: "Обо мне",
   description:
-    "Artem — начинающий веб-разработчик. Чем занимаюсь, какие навыки использую и как устроен рабочий процесс.",
+    "Artem (Artik-HP) разрабатывает приложения для Windows и Android, Telegram-ботов и веб-инструменты.",
 };
 
 export default function About() {
@@ -27,6 +27,7 @@ export default function About() {
           <Reveal>
             <h2>Навыки</h2>
             <p>{profile.skills}</p>
+            <Link className="plain-link" href="/skills">Навыки на примерах проектов ↗</Link>
           </Reveal>
           <Reveal>
             <h2>Языки</h2>

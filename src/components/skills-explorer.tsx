@@ -99,7 +99,7 @@ export default function SkillsExplorer() {
                     <a
                       className={"skill-project skill-project-" + e.project}
                       href={skillProjects[e.project].url}
-                      target="_blank"
+                      target={skillProjects[e.project].url.startsWith("/") ? undefined : "_blank"}
                       rel="noopener noreferrer"
                     >
                       {skillProjects[e.project].title}

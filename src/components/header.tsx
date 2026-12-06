@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { profile, externalProjects } from "@/content/profile";
+import { profile } from "@/content/profile";
+import { portfolioProjects } from "@/content/portfolio";
 import { AccountMenu } from "@/components/account-menu";
 
 function NavLink({
@@ -60,7 +61,7 @@ export function Header() {
         <span> / </span>ПОРТФОЛИО
       </Link>
       <nav aria-label="Основная навигация">
-        <Link href="/#projects">Работы</Link>
+        <NavLink href="/projects">Проекты</NavLink>
         <NavLink href="/about">О себе</NavLink>
         <NavLink href="/skills">Навыки</NavLink>
         <NavLink href="/ai-lab" translate="no">
@@ -187,12 +188,9 @@ export function Footer() {
         <div>
           <h4>Проекты</h4>
           <ul>
-            {externalProjects.map((p) => (
-              <li key={p.title}>
-                <a href={p.url} target="_blank" rel="noopener noreferrer">
-                  {p.title}
-                </a>
-              </li>
+            <li><Link href="/projects">Все проекты и загрузки</Link></li>
+            {portfolioProjects.slice(0, 6).map(({ slug, name }) => (
+              <li key={slug}><Link href={"/projects#" + slug}>{name}</Link></li>
             ))}
           </ul>
         </div>
