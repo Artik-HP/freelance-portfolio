@@ -251,3 +251,23 @@ body:has(> main.portfolio-page[data-page="home"]) {
   .portfolio-capabilities { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .portfolio-preview-os { display: none; }
 }
+/* Latest GitHub release on a project card (data from src/lib/github/). */
+.portfolio-release {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--portfolio-muted);
+  font-size: 14px;
+}
+.portfolio-release strong { color: var(--foreground); font-family: var(--ff-jetbrains, ui-monospace, monospace); }
+.portfolio-size { color: var(--portfolio-muted); font-weight: 500; text-decoration: none; }
+.portfolio-whatsnew { border-top: 1px solid var(--portfolio-border); padding-top: 10px; }
+.portfolio-whatsnew summary {
+  width: fit-content;
+  padding-block: 4px;
+  color: var(--card-accent, var(--portfolio-accent));
+  font-weight: 650;
+  cursor: pointer;
+}
+.portfolio-whatsnew[open] summary { margin-bottom: 8px; }

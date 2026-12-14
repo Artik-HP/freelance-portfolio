@@ -1,10 +1,10 @@
 // Same profile URL as profile.github; kept literal so client components that
 // import this file do not pull the whole profile module into their bundle.
 const github = "https://github.com/Artik-HP";
-// Installers live in the public releases of each project's own repository.
-const release = (repo: string, tag: string, asset: string) =>
-  github + "/" + repo + "/releases/download/" + tag + "/" + asset;
-const code = (repo: string) => ({ label: "Код на GitHub", href: github + "/" + repo });
+// Versions, download buttons and changelogs are NOT written here: each project
+// names its GitHub repository in `repo`, and the cards take the latest
+// release from the GitHub catalog (src/lib/github/) — a new release shows up
+// without editing this file. Actions below are only links that are not releases.
 
 export const githubRepositoriesUrl = github + "?tab=repositories";
 
@@ -23,6 +23,8 @@ export type PortfolioProject = {
   description: string;
   highlights: string[];
   stack: string[];
+  /** Repository name under github.com/Artik-HP: source link and releases. */
+  repo?: string;
   actions: { label: string; href: string }[];
   access?: string;
   image?: { src: string; alt: string; width: number; height: number };
@@ -40,11 +42,8 @@ export const portfolioProjects: PortfolioProject[] = [
       "Офлайн-лицензирование, отдельная демонстрационная база и резервное копирование.",
     ],
     stack: ["Electron", "TypeScript", "React", "SQLite", "ExcelJS", "NSIS"],
-    actions: [
-      { label: "Скачать Setup 5.5.4", href: release("Excel-Business-Installer_Windows", "v5.5.4", "StoreFlow-Setup-5.5.4.exe") },
-      { label: "Скачать Portable 5.5.4", href: release("Excel-Business-Installer_Windows", "v5.5.4", "StoreFlow-Portable-5.5.4.exe") },
-      code("Excel-Business-Installer_Windows"),
-    ],
+    repo: "Excel-Business-Installer_Windows",
+    actions: [],
     access: "Windows 10/11 x64. Для знакомства откройте «Настройки → Демо-режим». Первый запуск даёт 72 часа пробного доступа. EXE без подписи Authenticode.",
     image: { src: "/portfolio/storeflow.webp", alt: "Интерфейс StoreFlow с демонстрационными данными", width: 1440, height: 787 },
   },
@@ -59,10 +58,8 @@ export const portfolioProjects: PortfolioProject[] = [
       "Обработка второго слота на Samsung One UI, экран состояния SIM и eSIM.",
     ],
     stack: ["Java", "Android SDK", "AndroidX", "SharedPreferences", "GitHub Actions"],
-    actions: [
-      { label: "Скачать APK 1.2.0", href: github + "/RingShift_android/raw/main/dist/RingShift-debug.apk" },
-      code("RingShift_android"),
-    ],
+    repo: "RingShift_android",
+    actions: [],
     access: "Android 10+. Тестовая APK. После установки добавьте мелодии и разрешите приложению менять системный рингтон.",
   },
   {
@@ -76,10 +73,8 @@ export const portfolioProjects: PortfolioProject[] = [
       "Приватный режим, облачная тренировка с согласием и голосовые функции на поддерживаемых устройствах.",
     ],
     stack: ["TypeScript", "React", "Vite", "Capacitor", "Android SDK"],
-    actions: [
-      { label: "Скачать APK 11.0.1", href: release("Rehearsing-an-awkward-conversation-with-an-AI_android", "v11.0.1", "rehearsal-11.0.1-debug.apk") },
-      code("Rehearsing-an-awkward-conversation-with-an-AI_android"),
-    ],
+    repo: "Rehearsing-an-awkward-conversation-with-an-AI_android",
+    actions: [],
     access: "Android 7.0+. Тестовая APK. Для знакомства откройте «Готовые сценарии» и выберите автономный формат. Он работает без аккаунта и сети.",
   },
   {
@@ -93,10 +88,8 @@ export const portfolioProjects: PortfolioProject[] = [
       "AI-чат, память и интеграция моделей через OpenRouter.",
     ],
     stack: ["Node.js", "Telegram Bot API", "OpenRouter", "PostgreSQL"],
-    actions: [
-      { label: "Открыть @chat_artik_bot", href: "https://t.me/chat_artik_bot" },
-      code("AI_BOT"),
-    ],
+    repo: "AI_BOT",
+    actions: [{ label: "Открыть @chat_artik_bot", href: "https://t.me/chat_artik_bot" }],
     access: "Если бот запросит доступ после /start, запросите его у автора. Публичного демо-пароля нет.",
   },
   {
@@ -110,10 +103,10 @@ export const portfolioProjects: PortfolioProject[] = [
       "Поддерживает веб-интерфейс, Telegram и CLI. Для диалогов используется память по чатам.",
     ],
     stack: ["Node.js", "Express", "Telegraf", "PostgreSQL", "ExcelJS", "PM2"],
+    repo: "AI_Agent_Artik",
     actions: [
       { label: "Открыть @ai_artik_bot", href: "https://t.me/ai_artik_bot" },
       { label: "Посмотреть сценарии", href: "/demo" },
-      code("AI_Agent_Artik"),
     ],
     access: "Для знакомства есть ролики на тестовых данных. Если бот запросит доступ, напишите автору.",
   },
@@ -128,8 +121,9 @@ export const portfolioProjects: PortfolioProject[] = [
       "Локальное демо имитирует сбой и восстановление, показывает сообщения для Telegram и журнал действий.",
     ],
     stack: ["Electron", "Node.js", "SQLite", "Telegram Bot API", "OpenRouter"],
-    actions: [code("PulseDesk_API_BOT")],
-    access: "Готового архива в открытом доступе сейчас нет. Запуск демонстрации на тестовых данных описан в README репозитория. Для демо не нужен токен.",
+    repo: "PulseDesk_API_BOT",
+    actions: [],
+    access: "Windows x64, портативный ZIP-архив из релиза. Запуск демонстрации на тестовых данных описан в README репозитория. Для демо не нужен токен.",
   },
   {
     slug: "perestanovshchik",
@@ -142,8 +136,9 @@ export const portfolioProjects: PortfolioProject[] = [
       "Рецепты для повторяющихся операций и команды обычными словами. AI через OpenRouter подключается по желанию.",
     ],
     stack: ["Electron", "TypeScript", "React", "ExcelJS", "HyperFormula", "Vitest"],
-    actions: [code("perestanovshchik")],
-    access: "Windows 10/11. Готовой сборки в открытом доступе пока нет: установщик собирается из исходников по инструкции в README. Большинство операций работают локально.",
+    repo: "perestanovshchik",
+    actions: [],
+    access: "Windows 10/11. В релизе есть установщик и портативная версия, рядом — контрольные суммы SHA-256. Большинство операций работают локально.",
   },
   {
     slug: "promptforge",
@@ -156,11 +151,8 @@ export const portfolioProjects: PortfolioProject[] = [
       "История версий, шаблоны, проекты и резервные копии хранятся на устройстве. Модели подключаются через OpenRouter.",
     ],
     stack: ["Kotlin", "Jetpack Compose", "Compose Desktop", "Room", "OkHttp", "OpenRouter"],
-    actions: [
-      { label: "Скачать APK 1.6.0", href: release("PromptForge-AI", "v1.6.0", "PromptForge-AI-v1.6.0.apk") },
-      { label: "Скачать MSI 1.6.0", href: release("PromptForge-AI", "v1.6.0", "PromptForge-AI-Windows-v1.6.0.msi") },
-      code("PromptForge-AI"),
-    ],
+    repo: "PromptForge-AI",
+    actions: [],
     access: "Android 8.0+ (APK с отладочной подписью) и Windows 10/11 x64 (MSI без подписи издателя, SmartScreen может предупредить). Редактор, библиотека и история работают без сети. Для генерации нужен свой ключ OpenRouter.",
   },
   {
@@ -174,6 +166,7 @@ export const portfolioProjects: PortfolioProject[] = [
       "Форма заявки с доставкой в Telegram и отдельный контур входа для аккаунтов.",
     ],
     stack: ["Next.js", "React", "TypeScript", "Auth.js", "Playwright", "Vercel"],
+    repo: "freelance-portfolio",
     actions: [{ label: "Посмотреть форму брифа", href: "/estimate" }, { label: "Открыть резюме", href: "/resume" }],
   },
   {
@@ -187,6 +180,14 @@ export const portfolioProjects: PortfolioProject[] = [
     actions: [{ label: "Открыть демо-магазин", href: "/shop" }],
   },
 ];
+
+export const repositoryUrl = (repo: string) => github + "/" + repo;
+
+/** The curated project that describes a GitHub repository, if any. */
+export function projectForRepo(repo: string): PortfolioProject | undefined {
+  const name = repo.toLowerCase();
+  return portfolioProjects.find((p) => p.repo?.toLowerCase() === name);
+}
 
 export const featuredProjects = portfolioProjects.filter(({ slug }) =>
   ["storeflow", "ringshift", "ai-bot"].includes(slug),

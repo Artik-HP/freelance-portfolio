@@ -53,6 +53,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   for prices in code): the owner prices the brief. The `/demo` videos are scripted scenarios
   on test data (`scripts/demo-video`) and must stay labelled as such until they are
   replaced by real recordings. No payments are handled by this app.
+- The /programs catalog (src/lib/github/, src/app/programs, src/app/api/github/webhook) is
+  generated from the public GitHub API of the account in src/content/github-catalog.ts:
+  never hard-code repositories, versions or download links there. GITHUB_TOKEN and
+  GITHUB_WEBHOOK_SECRET are server-only. See docs/github-catalog.md.
 - Preserve keyboard focus, responsive layouts, reduced motion and A4 resume printing.
 - SITE_URL is the public HTTPS origin. Until configured, do not advertise localhost to search engines.
 - Run npm run lint, npm run typecheck and npm run build after meaningful changes. Update docs/progress.md honestly.

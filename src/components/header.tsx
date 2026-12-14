@@ -189,6 +189,7 @@ export function Footer() {
           <h4>Проекты</h4>
           <ul>
             <li><Link href="/projects">Все проекты и загрузки</Link></li>
+            <li><Link href="/programs">Программы и релизы</Link></li>
             {portfolioProjects.slice(0, 6).map(({ slug, name }) => (
               <li key={slug}><Link href={"/projects#" + slug}>{name}</Link></li>
             ))}

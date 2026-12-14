@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { CHAT_MAX_MESSAGE_LENGTH, OPEN_CHAT_EVENT, type ChatMessage } from "@/lib/chat";
 import { sitePages } from "@/content/site-map";
 import { profile } from "@/content/profile";
-import { portfolioProjects } from "@/content/portfolio";
+import { portfolioProjects, repositoryUrl } from "@/content/portfolio";
 
 // Links the bot is allowed to produce. Only exact site routes and the URLs /
 // email that are already on the site become clickable — anything else the
@@ -17,6 +17,8 @@ const EXTERNAL_LINKS = [
   profile.freelance,
   ...portfolioProjects.flatMap((p) => p.actions.map(({ href }) => href).filter((href) => href.startsWith("https://"))),
   ...portfolioProjects.map(({ slug }) => "/projects#" + slug),
+  // Each project's release page and source code (versions and downloads live there).
+  ...portfolioProjects.flatMap(({ repo }) => (repo ? ["/programs/" + repo, repositoryUrl(repo)] : [])),
 ].filter(Boolean);
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const LINK_RE = new RegExp(

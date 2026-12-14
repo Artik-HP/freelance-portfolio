@@ -1,4 +1,4 @@
-import { portfolioProjects } from "@/content/portfolio";
+import { portfolioProjects, repositoryUrl } from "@/content/portfolio";
 import {
   automation,
   experience,
@@ -60,8 +60,8 @@ ${services.map((s) => `${s.number}. ${s.title} — ${s.description} ${s.details}
 ${process.map((s, i) => `${i + 1}. ${s.title} — ${s.details}`).join("\n")}
 
 # Проекты, боты, демо и файлы (/projects)
-${portfolioProjects.map((p) => `${p.name} (/projects#${p.slug}) — ${p.description} Технологии: ${p.stack.join(", ")}. ${p.actions.map((action) => action.label + " " + action.href).join(". ")}. ${p.access ?? ""}`).join("\n")}
-Об условиях доступа говори по карточке. Для закрытых ботов не выдумывай пароли; предложи связь с автором через /contact.
+${portfolioProjects.map((p) => `${p.name} (/projects#${p.slug}) — ${p.description} Технологии: ${p.stack.join(", ")}. ${p.actions.map((action) => action.label + " " + action.href).join(". ")}. ${p.repo ? `Актуальная версия, файлы для скачивания и история изменений: /programs/${p.repo}. Код: ${repositoryUrl(p.repo)}. ` : ""}${p.access ?? ""}`).join("\n")}
+Номера версий и ссылки на файлы не называй по памяти — они меняются с каждым релизом; отправляй на страницу /programs/<репозиторий> проекта. Об условиях доступа говори по карточке. Для закрытых ботов не выдумывай пароли; предложи связь с автором через /contact.
 
 # Навыки в деле (/skills): где каждый навык применён
 ${skillAreas

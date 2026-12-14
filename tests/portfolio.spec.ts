@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 const paths = [
-  "/", "/projects", "/about", "/services", "/process", "/skills", "/automation", "/stack",
+  "/", "/projects", "/programs", "/about", "/services", "/process", "/skills", "/automation", "/stack",
   "/tools", "/experience", "/ai-lab", "/playground", "/code", "/now",
   "/resume", "/contact", "/privacy", "/order", "/estimate", "/demo",
   "/login", "/register", "/forgot-password", "/profile",
@@ -36,9 +36,15 @@ test("the project catalog connects installable apps, Telegram and the skills pro
   await page.goto("/");
   await page.getByRole("link", { name: "Проекты и загрузки" }).first().click();
   await expect(page.getByRole("heading", { name: "Проекты и загрузки" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Скачать Setup 5.5.4" })).toHaveAttribute("href", /Excel-Business-Installer_Windows\/releases\/download\/v5\.5\.4\/StoreFlow-Setup-5\.5\.4\.exe$/);
-  await expect(page.getByRole("link", { name: "Скачать APK 1.2.0" })).toHaveAttribute("href", /RingShift_android\/raw\/main\/dist\/RingShift-debug\.apk$/);
-  await expect(page.getByRole("link", { name: "Скачать APK 1.6.0" })).toHaveAttribute("href", /PromptForge-AI\/releases\/download\/v1\.6\.0\//);
+  // Versions come from the latest GitHub release, so only the shape is fixed here.
+  const storeflow = page.locator("#storeflow");
+  await expect(storeflow.getByRole("link", { name: /^Скачать Setup \d/ })).toHaveAttribute("href", /^https:\/\/github\.com\/Artik-HP\/Excel-Business-Installer_Windows\/releases\/download\/[^/]+\/StoreFlow-Setup-[\d.]+\.exe$/);
+  await expect(page.locator("#ringshift").getByRole("link", { name: /^Скачать APK \d/ })).toHaveAttribute("href", /RingShift_android\/releases\/download\/[^/]+\/[^/]+\.apk$/);
+  const promptforge = page.locator("#promptforge");
+  await expect(promptforge.getByRole("link", { name: /^Скачать APK \d/ })).toHaveAttribute("href", /PromptForge-AI\/releases\/download\//);
+  await expect(promptforge.getByRole("link", { name: /^Скачать MSI \d/ })).toHaveAttribute("href", /\.msi$/);
+  await expect(promptforge.getByRole("link", { name: /^Все версии/ })).toHaveAttribute("href", "/programs/PromptForge-AI#versions");
+  await expect(page.locator("#perestanovshchik").getByText(/^Что нового в \d/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Все проекты на GitHub" })).toHaveAttribute("href", "https://github.com/Artik-HP?tab=repositories");
   await expect(page.getByRole("link", { name: "Открыть @chat_artik_bot" })).toHaveAttribute("href", "https://t.me/chat_artik_bot");
   await page.getByRole("navigation", { name: "Основная навигация" }).getByRole("link", { name: "Навыки" }).click();

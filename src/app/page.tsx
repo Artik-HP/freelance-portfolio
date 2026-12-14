@@ -6,8 +6,16 @@ import OrderButton from "@/components/order-button";
 import { PortfolioProjectCard } from "@/components/portfolio-project";
 import { capabilities, featuredProjects, githubRepositoriesUrl } from "@/content/portfolio";
 import { profile } from "@/content/profile";
+import { loadCatalog } from "@/lib/github/catalog";
+import { projectReleases } from "@/lib/github/project-release";
+import "./programs.css";
 
-export default function Home() {
+// Featured cards show each project's latest GitHub release; same refresh
+// period as the catalog (src/content/github-catalog.ts).
+export const revalidate = 600;
+
+export default async function Home() {
+  const releases = projectReleases((await loadCatalog()).catalog);
   return (
     <>
       <Header />
@@ -62,7 +70,7 @@ export default function Home() {
             </div>
           </div>
           <div className="portfolio-featured-grid">
-            {featuredProjects.map((project) => <PortfolioProjectCard key={project.slug} project={project} compact />)}
+            {featuredProjects.map((project) => <PortfolioProjectCard key={project.slug} project={project} release={project.repo ? releases.get(project.repo.toLowerCase()) : null} compact />)}
           </div>
         </section>
         <section className="portfolio-section" id="skills" aria-labelledby="home-skills-heading">
