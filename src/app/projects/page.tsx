@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Header, Footer } from "@/components/header";
 import { PortfolioProjectCard } from "@/components/portfolio-project";
-import { portfolioProjects, projectGroups } from "@/content/portfolio";
+import { githubRepositoriesUrl, portfolioProjects, projectGroups } from "@/content/portfolio";
 
 export const metadata: Metadata = {
   title: "Проекты и загрузки",
@@ -35,6 +35,9 @@ export default function ProjectsPage() {
         <div className="portfolio-page-end">
           <Link className="button" href="/resume">Посмотреть резюме</Link>
           <Link className="button button-ghost" href="/contact">Связаться</Link>
+          <a className="button button-ghost" href={githubRepositoriesUrl} target="_blank" rel="noopener noreferrer">
+            Все проекты на GitHub <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </main>
       <Footer />

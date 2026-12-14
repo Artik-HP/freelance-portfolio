@@ -1,6 +1,12 @@
+// Same profile URL as profile.github; kept literal so client components that
+// import this file do not pull the whole profile module into their bundle.
 const github = "https://github.com/Artik-HP";
-const downloads = github + "/orfexa-downloads/releases/download";
-const release = (tag: string, asset: string) => downloads + "/" + tag + "/" + asset;
+// Installers live in the public releases of each project's own repository.
+const release = (repo: string, tag: string, asset: string) =>
+  github + "/" + repo + "/releases/download/" + tag + "/" + asset;
+const code = (repo: string) => ({ label: "Код на GitHub", href: github + "/" + repo });
+
+export const githubRepositoriesUrl = github + "?tab=repositories";
 
 export const projectGroups = [
   { id: "desktop", label: "Windows" },
@@ -35,8 +41,9 @@ export const portfolioProjects: PortfolioProject[] = [
     ],
     stack: ["Electron", "TypeScript", "React", "SQLite", "ExcelJS", "NSIS"],
     actions: [
-      { label: "Скачать Setup 5.5.3", href: release("storeflow-v5.5.3", "StoreFlow-Setup-5.5.3.exe") },
-      { label: "Скачать Portable 5.5.3", href: release("storeflow-v5.5.3", "StoreFlow-Portable-5.5.3.exe") },
+      { label: "Скачать Setup 5.5.4", href: release("Excel-Business-Installer_Windows", "v5.5.4", "StoreFlow-Setup-5.5.4.exe") },
+      { label: "Скачать Portable 5.5.4", href: release("Excel-Business-Installer_Windows", "v5.5.4", "StoreFlow-Portable-5.5.4.exe") },
+      code("Excel-Business-Installer_Windows"),
     ],
     access: "Windows 10/11 x64. Для знакомства откройте «Настройки → Демо-режим». Первый запуск даёт 72 часа пробного доступа. EXE без подписи Authenticode.",
     image: { src: "/portfolio/storeflow.webp", alt: "Интерфейс StoreFlow с демонстрационными данными", width: 1440, height: 787 },
@@ -52,7 +59,10 @@ export const portfolioProjects: PortfolioProject[] = [
       "Обработка второго слота на Samsung One UI, экран состояния SIM и eSIM.",
     ],
     stack: ["Java", "Android SDK", "AndroidX", "SharedPreferences", "GitHub Actions"],
-    actions: [{ label: "Скачать APK 1.2.0", href: release("ringshift-v1.2.0", "RingShift-1.2.0-debug.apk") }],
+    actions: [
+      { label: "Скачать APK 1.2.0", href: github + "/RingShift_android/raw/main/dist/RingShift-debug.apk" },
+      code("RingShift_android"),
+    ],
     access: "Android 10+. Тестовая APK. После установки добавьте мелодии и разрешите приложению менять системный рингтон.",
   },
   {
@@ -66,7 +76,10 @@ export const portfolioProjects: PortfolioProject[] = [
       "Приватный режим, облачная тренировка с согласием и голосовые функции на поддерживаемых устройствах.",
     ],
     stack: ["TypeScript", "React", "Vite", "Capacitor", "Android SDK"],
-    actions: [{ label: "Скачать APK 11.0.1", href: release("rehearsal-v11.0.1", "Rehearsal-11.0.1-debug.apk") }],
+    actions: [
+      { label: "Скачать APK 11.0.1", href: release("Rehearsing-an-awkward-conversation-with-an-AI_android", "v11.0.1", "rehearsal-11.0.1-debug.apk") },
+      code("Rehearsing-an-awkward-conversation-with-an-AI_android"),
+    ],
     access: "Android 7.0+. Тестовая APK. Для знакомства откройте «Готовые сценарии» и выберите автономный формат. Он работает без аккаунта и сети.",
   },
   {
@@ -82,7 +95,7 @@ export const portfolioProjects: PortfolioProject[] = [
     stack: ["Node.js", "Telegram Bot API", "OpenRouter", "PostgreSQL"],
     actions: [
       { label: "Открыть @chat_artik_bot", href: "https://t.me/chat_artik_bot" },
-      { label: "Код на GitHub", href: github + "/AI_BOT" },
+      code("AI_BOT"),
     ],
     access: "Если бот запросит доступ после /start, запросите его у автора. Публичного демо-пароля нет.",
   },
@@ -100,6 +113,7 @@ export const portfolioProjects: PortfolioProject[] = [
     actions: [
       { label: "Открыть @ai_artik_bot", href: "https://t.me/ai_artik_bot" },
       { label: "Посмотреть сценарии", href: "/demo" },
+      code("AI_Agent_Artik"),
     ],
     access: "Для знакомства есть ролики на тестовых данных. Если бот запросит доступ, напишите автору.",
   },
@@ -114,11 +128,40 @@ export const portfolioProjects: PortfolioProject[] = [
       "Локальное демо имитирует сбой и восстановление, показывает сообщения для Telegram и журнал действий.",
     ],
     stack: ["Electron", "Node.js", "SQLite", "Telegram Bot API", "OpenRouter"],
-    actions: [
-      { label: "Скачать архив 0.2.0", href: release("pulsedesk-v0.2.0", "PulseDesk-0.2.0-win-x64.zip") },
-      { label: "Код на GitHub", href: github + "/PulseDesk_API_BOT" },
+    actions: [code("PulseDesk_API_BOT")],
+    access: "Готового архива в открытом доступе сейчас нет. Запуск демонстрации на тестовых данных описан в README репозитория. Для демо не нужен токен.",
+  },
+  {
+    slug: "perestanovshchik",
+    group: "desktop",
+    name: "Перестановщик таблиц",
+    type: "Работа с книгами Excel · Windows",
+    description: "Перемещает и копирует данные в книгах Excel без установленного Microsoft Excel: строки, столбцы, листы и остатки между книгами.",
+    highlights: [
+      "Перенос остатков между открытыми книгами по артикулу и размеру, отбор строк по условиям и сохранение формул получателя.",
+      "Рецепты для повторяющихся операций и команды обычными словами. AI через OpenRouter подключается по желанию.",
     ],
-    access: "Windows x64. Распакуйте весь архив, откройте PulseDesk.exe и выберите демонстрационный профиль. Для демо не нужен токен. EXE без подписи Authenticode.",
+    stack: ["Electron", "TypeScript", "React", "ExcelJS", "HyperFormula", "Vitest"],
+    actions: [code("perestanovshchik")],
+    access: "Windows 10/11. Готовой сборки в открытом доступе пока нет: установщик собирается из исходников по инструкции в README. Большинство операций работают локально.",
+  },
+  {
+    slug: "promptforge",
+    group: "mobile",
+    name: "PromptForge AI",
+    type: "Студия промптов · Android / Windows",
+    description: "Превращает черновую мысль в промпт, дорабатывает готовый текст, оценивает его и адаптирует под выбранную нейросеть.",
+    highlights: [
+      "Режимы от создания и аудита до цепочек и мета-промптов, 15 целевых пресетов и интервью для уточнения задачи.",
+      "История версий, шаблоны, проекты и резервные копии хранятся на устройстве. Модели подключаются через OpenRouter.",
+    ],
+    stack: ["Kotlin", "Jetpack Compose", "Compose Desktop", "Room", "OkHttp", "OpenRouter"],
+    actions: [
+      { label: "Скачать APK 1.6.0", href: release("PromptForge-AI", "v1.6.0", "PromptForge-AI-v1.6.0.apk") },
+      { label: "Скачать MSI 1.6.0", href: release("PromptForge-AI", "v1.6.0", "PromptForge-AI-Windows-v1.6.0.msi") },
+      code("PromptForge-AI"),
+    ],
+    access: "Android 8.0+ (APK с отладочной подписью) и Windows 10/11 x64 (MSI без подписи издателя, SmartScreen может предупредить). Редактор, библиотека и история работают без сети. Для генерации нужен свой ключ OpenRouter.",
   },
   {
     slug: "orfexa",

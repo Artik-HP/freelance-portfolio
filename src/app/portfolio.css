@@ -107,6 +107,11 @@ body:has(> main.portfolio-page[data-page="home"]) {
   flex-wrap: wrap;
   margin-bottom: 22px;
 }
+.portfolio-section-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
 .portfolio-section-head h2,
 .portfolio-project-group h2,
 .portfolio-handoff h2 {

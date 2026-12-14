@@ -1,6 +1,7 @@
 import { Header, Footer } from "@/components/header";
 import Reveal from "@/components/reveal";
 import SectionNav from "@/components/section-nav";
+import { githubRepositoriesUrl } from "@/content/portfolio";
 import { profile } from "@/content/profile";
 
 export const metadata = {
@@ -92,7 +93,7 @@ export default function Code() {
           </a>
           <a
             className="plain-link"
-            href="https://github.com/Artik-HP?tab=repositories"
+            href={githubRepositoriesUrl}
             target="_blank"
             rel="noopener noreferrer"
           >

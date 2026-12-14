@@ -4,7 +4,7 @@ import { Header, Footer } from "@/components/header";
 import Contact from "@/components/contact";
 import OrderButton from "@/components/order-button";
 import { PortfolioProjectCard } from "@/components/portfolio-project";
-import { capabilities, featuredProjects } from "@/content/portfolio";
+import { capabilities, featuredProjects, githubRepositoriesUrl } from "@/content/portfolio";
 import { profile } from "@/content/profile";
 
 export default function Home() {
@@ -54,7 +54,12 @@ export default function Home() {
         <section className="portfolio-section" id="projects" aria-labelledby="home-projects-heading">
           <div className="portfolio-section-head">
             <h2 id="home-projects-heading">Избранные проекты</h2>
-            <Link className="portfolio-text-link" href="/projects">Все проекты <span aria-hidden="true">↗</span></Link>
+            <div className="portfolio-section-links">
+              <Link className="portfolio-text-link" href="/projects">Все проекты <span aria-hidden="true">↗</span></Link>
+              <a className="portfolio-text-link" href={githubRepositoriesUrl} target="_blank" rel="noopener noreferrer">
+                Все проекты на GitHub <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
           <div className="portfolio-featured-grid">
             {featuredProjects.map((project) => <PortfolioProjectCard key={project.slug} project={project} compact />)}
