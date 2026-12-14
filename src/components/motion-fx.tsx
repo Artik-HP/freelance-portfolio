@@ -42,7 +42,14 @@ const TILT =
 const RIPPLE = ".button, .nav-resume, .nav-contact, .section-tab, .hero-badge, .skills-chip";
 const CLICKABLE = "a, button, summary, select, label, [role='button'], [role='option']";
 const TEXT_INPUT = "input:not([type='range']):not([type='color']), textarea";
-const GLYPHS = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ0123456789/<>_#*+";
+// The noise letters match the page's alphabet: Cyrillic headings flicker
+// through Cyrillic, English ones through Latin (read from <html lang>).
+const GLYPHS: Record<string, string> = {
+  ru: "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ0123456789/<>_#*+",
+  uk: "АБВГДЕЄЖЗИІЇКЛМНОПРСТУФХЦЧШЩЮЯ0123456789/<>_#*+",
+  en: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>_#*+",
+};
+const glyphsForPage = () => GLYPHS[document.documentElement.lang] ?? GLYPHS.ru;
 // Characters the decode effect leaves alone (spaces and punctuation).
 const KEEP = /[\s.,:;!?·—\-/()«»]/;
 
@@ -74,6 +81,7 @@ function prefersReducedMotion() {
 // dropped its last link onto a second row.
 const scrambling = new WeakSet<Element>();
 function scramble(el: HTMLElement, duration = 750) {
+  const glyphs = glyphsForPage();
   if (scrambling.has(el)) return;
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
@@ -136,7 +144,7 @@ function scramble(el: HTMLElement, duration = 750) {
         let out = "";
         for (const ch of originals[k]) {
           const keep = index < revealed || KEEP.test(ch);
-          out += keep ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+          out += keep ? ch : glyphs[(Math.random() * glyphs.length) | 0];
           index++;
         }
         ghost.textContent = out;

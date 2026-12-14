@@ -2,16 +2,21 @@
 
 import { useActionState } from "react";
 import { registerAction, type AuthActionState } from "@/lib/actions/auth";
+import { useLocale } from "@/components/locale-link";
+import { authCopy } from "@/content/i18n/auth";
 
 export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
   const [state, action, pending] = useActionState<AuthActionState, FormData>(registerAction, undefined);
+  const locale = useLocale();
+  const t = authCopy[locale].form;
 
   return (
     <form action={action} className="auth-form" noValidate>
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
+      <input type="hidden" name="locale" value={locale} />
 
       <label>
-        Никнейм
+        {t.username}
         <input type="text" name="username" autoComplete="username" minLength={3} maxLength={30} required />
       </label>
       {state?.errors?.username && <p className="field-error">{state.errors.username[0]}</p>}
@@ -23,7 +28,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
       {state?.errors?.email && <p className="field-error">{state.errors.email[0]}</p>}
 
       <label>
-        Пароль
+        {t.password}
         <input type="password" name="password" autoComplete="new-password" minLength={8} required />
       </label>
       {state?.errors?.password && (
@@ -35,7 +40,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
       )}
 
       <label>
-        Повторите пароль
+        {t.confirm}
         <input type="password" name="confirmPassword" autoComplete="new-password" required />
       </label>
       {state?.errors?.confirmPassword && (
@@ -45,7 +50,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl: string }) {
       {state?.message && <p className="field-error">{state.message}</p>}
 
       <button type="submit" className="button auth-submit" disabled={pending}>
-        {pending ? "Создаём аккаунт…" : "Создать аккаунт"}
+        {pending ? t.creating : t.create}
       </button>
     </form>
   );

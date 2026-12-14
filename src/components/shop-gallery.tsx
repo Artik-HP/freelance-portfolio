@@ -1,13 +1,16 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
+import { useLocale } from "@/components/locale-link";
 import type { ShopImage } from "@/content/shop";
+import { shopCopy } from "@/content/shop-i18n";
 
 // Product gallery: one large picture and a row of thumbnails. All the pictures
 // sit stacked in the large frame and only the chosen one is visible, so
 // switching is instant (they are already loaded) and crossfades.
 export default function ShopGallery({ images, hue }: { images: ShopImage[]; hue: number }) {
   const [index, setIndex] = useState(0);
+  const t = shopCopy[useLocale()].product;
   return (
     <div className="shop-gallery" style={{ "--hue": hue } as React.CSSProperties}>
       <div className="shop-gallery-main">
@@ -25,14 +28,14 @@ export default function ShopGallery({ images, hue }: { images: ShopImage[]; hue:
           />
         ))}
       </div>
-      <div className="shop-gallery-thumbs" role="group" aria-label="Другие ракурсы товара">
+      <div className="shop-gallery-thumbs" role="group" aria-label={t.galleryLabel}>
         {images.map((img, i) => (
           <button
             key={img.src}
             type="button"
             className={"shop-gallery-thumb" + (i === index ? " is-active" : "")}
             aria-pressed={i === index}
-            aria-label={`Показать: ${img.label}`}
+            aria-label={t.show(img.label)}
             onClick={() => setIndex(i)}
           >
             <span className="shop-gallery-thumb-frame">

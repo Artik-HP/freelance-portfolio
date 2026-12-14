@@ -1,12 +1,16 @@
 import { test, expect } from "@playwright/test";
 
+// Russian pages at the root, plus the Ukrainian and English versions of the
+// pages whose texts are longest (the longer words are what overflows first).
 const paths = [
-  "/", "/projects", "/programs", "/about", "/services", "/process", "/skills", "/automation", "/stack",
-  "/tools", "/experience", "/ai-lab", "/playground", "/code", "/now",
-  "/resume", "/contact", "/privacy", "/order", "/estimate", "/demo",
+  "/", "/projects", "/programs", "/about", "/services", "/process", "/skills", "/automation",
+  "/ai-lab", "/playground", "/code",
+  "/resume", "/privacy", "/order", "/demo",
   "/login", "/register", "/forgot-password", "/profile",
   "/shop", "/shop/catalog", "/shop/about",
   "/shop/category/face-care", "/shop/product/face-cream-oblako",
+  "/uk", "/uk/about", "/uk/skills", "/uk/order", "/uk/programs", "/uk/shop/catalog",
+  "/en", "/en/about", "/en/skills", "/en/order", "/en/programs", "/en/shop/product/face-cream-oblako",
   "/does-not-exist",
 ];
 

@@ -2,7 +2,8 @@
 import { useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import type { Platform, ProjectStatus } from "@/lib/github/types";
 import { platformName, PLATFORM_ORDER } from "@/lib/github/assets";
-import { plural } from "@/lib/github/format";
+import { useLocale } from "@/components/locale-link";
+import { programsCopy } from "@/content/pages/programs";
 
 // Search, filters and sorting over the catalog. The cards themselves are
 // rendered on the server (changelogs included) and handed in as `cards`; this
@@ -24,22 +25,9 @@ export interface CatalogItem {
 
 type SortKey = "updated" | "stars" | "downloads" | "release";
 
-const SORTS: { key: SortKey; label: string }[] = [
-  { key: "updated", label: "По дате обновления" },
-  { key: "release", label: "По дате последнего релиза" },
-  { key: "downloads", label: "По количеству скачиваний" },
-  { key: "stars", label: "По популярности (звёзды)" },
-];
-
-const STATUS_FILTER: { key: ProjectStatus; label: string }[] = [
-  { key: "stable", label: "Стабильная версия" },
-  { key: "rc", label: "Release Candidate" },
-  { key: "beta", label: "Бета" },
-  { key: "alpha", label: "Альфа" },
-  { key: "prerelease", label: "Предварительная" },
-  { key: "no-releases", label: "Без релизов" },
-  { key: "archived", label: "Архивные" },
-];
+// Labels: src/content/pages/programs.ts, in the page's language.
+const SORTS: SortKey[] = ["updated", "release", "downloads", "stars"];
+const STATUS_FILTER: ProjectStatus[] = ["stable", "rc", "beta", "alpha", "prerelease", "no-releases", "archived"];
 
 const compare: Record<SortKey, (a: CatalogItem, b: CatalogItem) => number> = {
   updated: (a, b) => b.updatedAt.localeCompare(a.updatedAt),
@@ -51,6 +39,9 @@ const compare: Record<SortKey, (a: CatalogItem, b: CatalogItem) => number> = {
 };
 
 export function CatalogBrowser({ items, cards }: { items: CatalogItem[]; cards: Record<string, ReactNode> }) {
+  const locale = useLocale();
+  const copy = programsCopy(locale);
+  const t = copy.browser;
   const [query, setQuery] = useState("");
   const [os, setOs] = useState<Platform | "">("");
   const [language, setLanguage] = useState("");
@@ -64,7 +55,7 @@ export function CatalogBrowser({ items, cards }: { items: CatalogItem[]; cards: 
     [items],
   );
   const platforms = useMemo(() => PLATFORM_ORDER.filter((p) => items.some((i) => i.platforms.includes(p))), [items]);
-  const statuses = useMemo(() => STATUS_FILTER.filter((s) => items.some((i) => i.status === s.key)), [items]);
+  const statuses = useMemo(() => STATUS_FILTER.filter((key) => items.some((i) => i.status === key)), [items]);
 
   const visible = useMemo(() => {
     const words = deferredQuery.toLowerCase().split(/\s+/).filter(Boolean);
@@ -91,21 +82,21 @@ export function CatalogBrowser({ items, cards }: { items: CatalogItem[]; cards: 
 
   return (
     <div className="catalog-browser">
-      <form className="catalog-filters" role="search" aria-label="Поиск и фильтры программ" onSubmit={(e) => e.preventDefault()}>
+      <form className="catalog-filters" role="search" aria-label={t.form} onSubmit={(e) => e.preventDefault()}>
         <label className="catalog-search">
-          <span>Поиск</span>
+          <span>{t.search}</span>
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Название или описание"
+            placeholder={t.searchPlaceholder}
             autoComplete="off"
           />
         </label>
         <label>
-          <span>Система</span>
+          <span>{t.system}</span>
           <select value={os} onChange={(e) => setOs(e.target.value as Platform | "")}>
-            <option value="">Любая</option>
+            <option value="">{t.anySystem}</option>
             {platforms.map((p) => (
               <option key={p} value={p}>
                 {platformName(p)}
@@ -114,9 +105,9 @@ export function CatalogBrowser({ items, cards }: { items: CatalogItem[]; cards: 
           </select>
         </label>
         <label>
-          <span>Язык</span>
+          <span>{t.language}</span>
           <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-            <option value="">Любой</option>
+            <option value="">{t.anyLanguage}</option>
             {languages.map((l) => (
               <option key={l} value={l}>
                 {l}
@@ -125,30 +116,30 @@ export function CatalogBrowser({ items, cards }: { items: CatalogItem[]; cards: 
           </select>
         </label>
         <label>
-          <span>Релизы</span>
+          <span>{t.releases}</span>
           <select value={releases} onChange={(e) => setReleases(e.target.value as "" | "with" | "without")}>
-            <option value="">Все проекты</option>
-            <option value="with">Есть релизы</option>
-            <option value="without">Без релизов</option>
+            <option value="">{t.allProjects}</option>
+            <option value="with">{t.withReleases}</option>
+            <option value="without">{t.withoutReleases}</option>
           </select>
         </label>
         <label>
-          <span>Статус</span>
+          <span>{t.status}</span>
           <select value={status} onChange={(e) => setStatus(e.target.value as ProjectStatus | "")}>
-            <option value="">Любой</option>
-            {statuses.map((s) => (
-              <option key={s.key} value={s.key}>
-                {s.label}
+            <option value="">{t.anyStatus}</option>
+            {statuses.map((key) => (
+              <option key={key} value={key}>
+                {t.statuses[key]}
               </option>
             ))}
           </select>
         </label>
         <label>
-          <span>Сортировка</span>
+          <span>{t.sort}</span>
           <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
-            {SORTS.map((s) => (
-              <option key={s.key} value={s.key}>
-                {s.label}
+            {SORTS.map((key) => (
+              <option key={key} value={key}>
+                {t.sorts[key]}
               </option>
             ))}
           </select>
@@ -157,11 +148,11 @@ export function CatalogBrowser({ items, cards }: { items: CatalogItem[]; cards: 
 
       <div className="catalog-summary">
         <p aria-live="polite">
-          Показано {visible.length} {plural(visible.length, ["проект", "проекта", "проектов"])} из {items.length}
+          {t.shown(visible.length, copy.count.projects(visible.length), items.length)}
         </p>
         {filtered && (
           <button type="button" className="catalog-reset" onClick={reset}>
-            Сбросить фильтры
+            {t.reset}
           </button>
         )}
       </div>
@@ -170,9 +161,9 @@ export function CatalogBrowser({ items, cards }: { items: CatalogItem[]; cards: 
         <div className="programs-grid">{visible.map((item) => <div key={item.name}>{cards[item.name]}</div>)}</div>
       ) : (
         <div className="catalog-empty">
-          <p>По этим условиям ничего не найдено.</p>
+          <p>{t.nothing}</p>
           <button type="button" className="button button-ghost" onClick={reset}>
-            Показать все проекты
+            {t.showAll}
           </button>
         </div>
       )}

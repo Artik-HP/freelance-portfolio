@@ -1,37 +1,38 @@
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { profile } from "@/content/profile";
 import Reveal from "@/components/reveal";
 import CopyEmailButton from "@/components/copy-email-button";
 import OrderButton from "@/components/order-button";
-export default function Contact() {
+import { homeCopy } from "@/content/pages/home";
+import type { Locale } from "@/i18n/config";
+
+export default function Contact({ locale }: { locale: Locale }) {
+  const t = homeCopy[locale].contact;
   return (
     <section className="contact section" id="contact">
       <Reveal>
-        <p className="eyebrow">НАЧНЁМ С ВАШЕЙ ЗАДАЧИ</p>
+        <p className="eyebrow">{t.eyebrow}</p>
         <h2>
-          Есть идея?
+          {t.title1}
           <br />
-          Давайте обсудим.
+          {t.title2}
         </h2>
-        <p>
-          Расскажите, кому нужен сайт или бот, что он должен делать и когда вы
-          хотите его запустить. Проще всего — заявкой: она придёт мне в
-          Telegram.
-        </p>
+        <p>{t.text}</p>
       </Reveal>
       <Reveal className="contact-links">
         <div className="contact-start">
           <OrderButton source="home-contact" className="button light">
-            Заказать разработку
+            {t.order}
           </OrderButton>
-          <Link className="plain-link" href="/estimate">
-            Рассчитать стоимость ↗
+          <Link className="plain-link" href="/order#estimate">
+            {t.estimate}
           </Link>
           <Link className="plain-link" href="/demo">
-            Посмотреть демонстрацию ↗
+            {t.demo}
           </Link>
         </div>
-        {profile.email ? (
+        {/* profile.email is always set (src/content/profile.ts). */}
+        {profile.email && (
           <>
             <a className="button light" href={"mailto:" + profile.email}>
               {profile.email} ↗
@@ -43,12 +44,6 @@ export default function Contact() {
               </a>
             )}
           </>
-        ) : (
-          <p className="contact-note">
-            Контакт для новых проектов скоро появится.
-            <br />
-            Пока можно познакомиться с работами и резюме.
-          </p>
         )}
         <div className="social-links">
           {profile.github && (

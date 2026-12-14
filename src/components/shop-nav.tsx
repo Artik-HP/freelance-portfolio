@@ -1,14 +1,18 @@
-import Link from "next/link";
-import { shopCategories, type ShopCategorySlug } from "@/content/shop";
+import Link from "@/components/locale-link";
+import type { ShopCategorySlug } from "@/content/shop";
+import { shopCopy } from "@/content/shop-i18n";
+import { getShopCategories } from "@/content/shop-locale";
+import type { Locale } from "@/i18n/config";
 
 // The shop's own navigation, under the site header: wordmark, catalogue,
 // categories. `active` says which entry the current page belongs to.
 export type ShopNavActive = "home" | "catalog" | "about" | ShopCategorySlug;
 
-export default function ShopNav({ active }: { active: ShopNavActive }) {
+export default function ShopNav({ active, locale }: { active: ShopNavActive; locale: Locale }) {
   const current = (key: ShopNavActive) => (active === key ? "page" : undefined);
+  const t = shopCopy[locale].nav;
   return (
-    <nav className="shop-nav" aria-label="Навигация магазина">
+    <nav className="shop-nav" aria-label={t.label}>
       {/* translate="no": a browser translator would turn the brand into a word. */}
       <Link href="/shop" className="shop-nav-logo" translate="no" aria-current={current("home")}>
         Lumora
@@ -16,10 +20,10 @@ export default function ShopNav({ active }: { active: ShopNavActive }) {
       <ul>
         <li>
           <Link href="/shop/catalog" aria-current={current("catalog")}>
-            Каталог
+            {t.catalog}
           </Link>
         </li>
-        {shopCategories.map((c) => (
+        {getShopCategories(locale).map((c) => (
           <li key={c.slug}>
             <Link href={`/shop/category/${c.slug}`} aria-current={current(c.slug)}>
               {c.shortTitle}
@@ -28,7 +32,7 @@ export default function ShopNav({ active }: { active: ShopNavActive }) {
         ))}
         <li>
           <Link href="/shop/about" aria-current={current("about")}>
-            О магазине
+            {t.about}
           </Link>
         </li>
       </ul>

@@ -253,7 +253,8 @@ test.describe("/order in the browser", () => {
     expect(message.text).toContain("Тип проекта: Telegram-бот");
     expect(message.text).toContain("Срок: Срочно, в ближайшие 2 недели");
     expect(message.text).toContain("Бюджет: до 40 000 ₽");
-    expect(message.text).toContain("Откуда: страница «Заказать разработку»");
+    expect(message.text).toContain("Откуда: страница «Заказать проект», вкладка «Заявка»");
+    expect(message.text).toContain("Язык сайта: русский");
   });
 
   test("when Telegram refuses, the visitor is told so, keeps every field and gets direct ways to write", async ({ page }) => {
@@ -350,7 +351,7 @@ test.describe("«Заказать разработку» on the home page", () =
     const hero = page.locator(".hero-cta");
     await expect(hero.getByRole("button", { name: "Заказать разработку" })).toBeVisible();
     await expect(hero.getByRole("link", { name: "Посмотреть демонстрацию" })).toHaveAttribute("href", "/demo");
-    await expect(hero.getByRole("link", { name: "Рассчитать стоимость" })).toHaveAttribute("href", "/estimate");
+    await expect(hero.getByRole("link", { name: "Рассчитать стоимость" })).toHaveAttribute("href", "/order#estimate");
     // all three inside the first screen of a real laptop window: 1920×1080 at 125% scaling is
     // 1536 CSS px wide and, minus the browser's own toolbars, about 740 px high
     await page.setViewportSize({ width: 1536, height: 740 });
@@ -455,14 +456,12 @@ test.describe("«Заказать разработку» on the home page", () =
   });
 });
 
-test.describe("/contact", () => {
+test.describe("/order#contacts (formerly /contact)", () => {
   test("offers the three ways to start next to the direct contacts", async ({ page }) => {
     await page.goto("/contact");
-    const cards = page.locator(".start-card");
-    await expect(cards).toHaveCount(3);
-    await expect(cards.nth(0).getByRole("button", { name: "Заказать разработку" })).toBeVisible();
-    await expect(cards.nth(1).getByRole("link")).toHaveAttribute("href", "/demo");
-    await expect(cards.nth(2).getByRole("link")).toHaveAttribute("href", "/estimate");
+    await expect(page).toHaveURL(/\/order#contacts$/);
+    await expect(page.getByRole("tab")).toHaveText([/Заявка/, /Оценка с ИИ/, /Контакты/]);
+    await expect(page.getByRole("tab", { name: /Контакты/ })).toHaveAttribute("aria-selected", "true");
     await expect(page.getByRole("link", { name: /artik95android@gmail.com/ }).first()).toBeVisible();
     // the old "the form does not send anything" disclaimer is gone
     await expect(page.locator("main")).not.toContainText("не отправляет данные");

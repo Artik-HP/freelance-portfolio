@@ -1,17 +1,29 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link, { useLocale } from "@/components/locale-link";
+import { assistantsCopy } from "@/content/i18n/assistants";
 import { usePathname } from "next/navigation";
 import { CHAT_MAX_MESSAGE_LENGTH, OPEN_CHAT_EVENT, type ChatMessage } from "@/lib/chat";
 import { sitePages } from "@/content/site-map";
 import { profile } from "@/content/profile";
-import { portfolioProjects, repositoryUrl } from "@/content/portfolio";
+import { getPortfolioProjects, repositoryUrl } from "@/content/portfolio";
 
 // Links the bot is allowed to produce. Only exact site routes and the URLs /
 // email that are already on the site become clickable — anything else the
 // model writes stays plain text, so a manipulated answer can't turn into a
-// phishing link.
-const INTERNAL_LINKS = sitePages.map((p) => p.href).filter((href) => href !== "/");
+// phishing link. Paths are written without a language prefix (the prompt asks
+// for that) and <Link> turns them into the open page's language.
+const portfolioProjects = getPortfolioProjects("ru");
+const INTERNAL_LINKS = [
+  ...sitePages.map((p) => p.href).filter((href) => href !== "/"),
+  // Sections of the merged pages (2.0): the order hub's tabs, skills, about.
+  "/order#estimate",
+  "/order#contacts",
+  "/skills#stack",
+  "/skills#tools",
+  "/about#path",
+  "/about#now",
+];
 const EXTERNAL_LINKS = [
   profile.github,
   profile.freelance,
@@ -77,6 +89,8 @@ function renderReply(raw: string) {
 // why that trade-off (no database, this stage) is the point, not a bug.
 export default function ChatWidget() {
   const pathname = usePathname();
+  const locale = useLocale();
+  const t = assistantsCopy[locale];
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -119,9 +133,7 @@ export default function ChatWidget() {
     const text = input.trim();
     if (!text || pending) return;
     if (text.length > CHAT_MAX_MESSAGE_LENGTH) {
-      setError(
-        `Сообщение слишком длинное (максимум ${CHAT_MAX_MESSAGE_LENGTH} символов).`,
-      );
+      setError(t.common.tooLong(CHAT_MAX_MESSAGE_LENGTH));
       return;
     }
     const next: ChatMessage[] = [...messages, { role: "user", content: text }];
@@ -135,17 +147,17 @@ export default function ChatWidget() {
         headers: { "Content-Type": "application/json" },
         // `page` lets the bot answer "what's on this page?"; the server only
         // accepts paths that exist in the site map.
-        body: JSON.stringify({ messages: next, page: pathname }),
+        body: JSON.stringify({ messages: next, page: pathname, locale }),
       });
       const data = (await res.json()) as { reply?: string; error?: string };
       const reply = data.reply;
       if (!res.ok || typeof reply !== "string" || !reply) {
-        setError(data.error || "Что-то пошло не так. Попробуйте ещё раз.");
+        setError(data.error || t.common.failed);
         return;
       }
       setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
     } catch {
-      setError("Нет связи с сервером. Проверьте подключение.");
+      setError(t.common.offline);
     } finally {
       setPending(false);
     }
@@ -164,7 +176,7 @@ export default function ChatWidget() {
         type="button"
         className="chat-widget-trigger no-print"
         onClick={() => setOpen(true)}
-        aria-label="Открыть чат с ИИ"
+        aria-label={t.chat.open}
       >
         <ChatIcon />
       </button>
@@ -176,20 +188,18 @@ export default function ChatWidget() {
       className="chat-widget-panel no-print"
       role="dialog"
       aria-modal="false"
-      aria-label="Чат с ИИ-моделью"
+      aria-label={t.chat.dialog}
     >
       <header className="chat-widget-header">
         <div>
-          <p className="chat-widget-title">Чат с ИИ</p>
-          <p className="chat-widget-subtitle">
-            DeepSeek через OpenRouter — не Артём
-          </p>
+          <p className="chat-widget-title">{t.chat.title}</p>
+          <p className="chat-widget-subtitle">{t.chat.subtitle}</p>
         </div>
         <button
           type="button"
           className="chat-widget-close"
           onClick={() => setOpen(false)}
-          aria-label="Закрыть чат"
+          aria-label={t.chat.close}
         >
           ×
         </button>
@@ -197,14 +207,7 @@ export default function ChatWidget() {
 
       <div className="chat-widget-messages" ref={listRef} aria-live="polite">
         {messages.length === 0 && (
-          <p className="chat-widget-empty">
-            Это языковая модель, а не Артём и не запись его ответов. С ней
-            можно поговорить о чём угодно — а ещё она знает содержимое этого
-            сайта: услуги, проекты, навыки, резюме — и подскажет, где что
-            найти. Заказ принимает только Артём: через форму «Заказать
-            разработку» или напрямую. История разговора не сохраняется на
-            сервере — она живёт только в этой открытой вкладке.
-          </p>
+          <p className="chat-widget-empty">{t.chat.empty}</p>
         )}
         {messages.map((m, i) => (
           <div key={i} className={"chat-message chat-message-" + m.role}>
@@ -213,7 +216,7 @@ export default function ChatWidget() {
         ))}
         {pending && (
           <div className="chat-message chat-message-assistant chat-message-pending">
-            Печатает
+            {t.common.typing}
             <span className="typing-dots" aria-hidden="true">
               <i />
               <i />
@@ -236,15 +239,15 @@ export default function ChatWidget() {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onInputKeyDown}
           maxLength={CHAT_MAX_MESSAGE_LENGTH}
-          placeholder="Сообщение… (Enter — отправить, Shift+Enter — новая строка)"
-          aria-label="Текст сообщения"
+          placeholder={t.chat.placeholder}
+          aria-label={t.chat.input}
           rows={1}
         />
         <button
           type="button"
           onClick={() => void send()}
           disabled={pending || !input.trim()}
-          aria-label="Отправить сообщение"
+          aria-label={t.chat.send}
         >
           <ArrowIcon />
         </button>

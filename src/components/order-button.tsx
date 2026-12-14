@@ -3,6 +3,8 @@
 import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import LeadForm from "@/components/lead-form";
+import { useLocale } from "@/components/locale-link";
+import { leadCopy } from "@/content/i18n/lead";
 import type { LeadSource } from "@/lib/leads/options";
 
 // "Заказать разработку": a button that opens the order form in a modal dialog.
@@ -17,12 +19,13 @@ import type { LeadSource } from "@/lib/leads/options";
 export default function OrderButton({
   source,
   className = "button",
-  children = "Заказать разработку",
+  children,
 }: {
   source: LeadSource;
   className?: string;
   children?: React.ReactNode;
 }) {
+  const t = leadCopy[useLocale()].dialog;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [mounted, setMounted] = useState(false);
@@ -46,7 +49,7 @@ export default function OrderButton({
   return (
     <>
       <button type="button" className={className} onClick={open} aria-haspopup="dialog">
-        {children}
+        {children ?? t.title}
       </button>
       <dialog
         ref={dialogRef}
@@ -61,8 +64,8 @@ export default function OrderButton({
       >
         <div className="order-dialog-card">
           <header className="order-dialog-head">
-            <h2 id={titleId}>Заказать разработку</h2>
-            <button type="button" className="order-dialog-close" onClick={close} aria-label="Закрыть окно">
+            <h2 id={titleId}>{t.title}</h2>
+            <button type="button" className="order-dialog-close" onClick={close} aria-label={t.close}>
               <span aria-hidden="true">×</span>
             </button>
           </header>
@@ -71,10 +74,7 @@ export default function OrderButton({
               source={source}
               onDone={close}
               intro={
-                <p className="lead-intro">
-                  Опишите задачу своими словами — заявка придёт Артёму в Telegram. Цену и сроки обсуждают после того,
-                  как он прочитает описание.
-                </p>
+                <p className="lead-intro">{t.intro}</p>
               }
             />
           )}

@@ -1,20 +1,32 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { portfolioProjects } from "@/content/portfolio";
-import { sitePages } from "@/content/site-map";
+import { useLocale } from "@/components/locale-link";
+import { getPortfolioProjects } from "@/content/portfolio";
+import { sitePagesByLocale, type SitePage } from "@/content/site-map";
+import { ui } from "@/content/i18n/ui";
+import { localizeHref, type Locale } from "@/i18n/config";
 
 // Same page list the AI chat knows (src/content/site-map.ts), plus the real
-// project pages, with service pages last.
-const toItem = (p: (typeof sitePages)[number]) => ({ label: p.title, href: p.href });
-const pages = [
-  ...sitePages.filter((p) => p.section !== "service").map(toItem),
-  ...portfolioProjects.map(({ name, slug }) => ({ label: "Проект: " + name, href: "/projects#" + slug })),
-  ...sitePages.filter((p) => p.section === "service").map(toItem),
-];
+// project pages, with service pages last — in the visitor's language.
+function pagesFor(locale: Locale) {
+  const sitePages = sitePagesByLocale[locale];
+  const toItem = (p: SitePage) => ({ label: p.title, href: p.href });
+  return [
+    ...sitePages.filter((p) => p.section !== "service").map(toItem),
+    ...getPortfolioProjects(locale).map(({ name, slug }) => ({
+      label: ui[locale].palette.project + name,
+      href: "/projects#" + slug,
+    })),
+    ...sitePages.filter((p) => p.section === "service").map(toItem),
+  ];
+}
 
 export default function CommandPalette() {
   const router = useRouter();
+  const locale = useLocale();
+  const t = ui[locale].palette;
+  const pages = useMemo(() => pagesFor(locale), [locale]);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -30,7 +42,7 @@ export default function CommandPalette() {
     return pages.filter(
       (p) => p.label.toLowerCase().includes(q) || p.href.includes(q),
     );
-  }, [query]);
+  }, [query, pages]);
 
   function openPalette() {
     setOpen(true);
@@ -67,7 +79,7 @@ export default function CommandPalette() {
     if (href.startsWith("http")) {
       window.open(href, "_blank", "noopener,noreferrer");
     } else {
-      router.push(href);
+      router.push(localizeHref(href, locale));
     }
   }
 
@@ -77,9 +89,9 @@ export default function CommandPalette() {
         type="button"
         className="palette-trigger no-print"
         onClick={openPalette}
-        aria-label="Открыть командную палитру"
+        aria-label={t.open}
       >
-        <span>Поиск по сайту</span>
+        <span>{t.trigger}</span>
         <span className="mono palette-shortcut">⌘K</span>
       </button>
     );
@@ -91,7 +103,7 @@ export default function CommandPalette() {
         className="palette"
         role="dialog"
         aria-modal="true"
-        aria-label="Быстрая навигация по сайту"
+        aria-label={t.dialog}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") {
@@ -115,14 +127,14 @@ export default function CommandPalette() {
               setQuery(e.target.value);
               setActive(0);
             }}
-            placeholder="Куда перейти?"
-            aria-label="Поиск по страницам сайта"
+            placeholder={t.placeholder}
+            aria-label={t.input}
           />
           <span className="mono palette-esc">Esc</span>
         </div>
         <ul className="palette-list" role="listbox">
           {results.length === 0 && (
-            <li className="palette-empty">Ничего не найдено</li>
+            <li className="palette-empty">{t.empty}</li>
           )}
           {results.map((p, i) => (
             <li key={p.href}>
@@ -141,9 +153,9 @@ export default function CommandPalette() {
           ))}
         </ul>
         <div className="palette-hint">
-          <span>↑↓ навигация</span>
-          <span>Enter открыть</span>
-          <span>Esc закрыть</span>
+          <span>{t.hintMove}</span>
+          <span>{t.hintOpen}</span>
+          <span>{t.hintClose}</span>
         </div>
       </div>
     </div>

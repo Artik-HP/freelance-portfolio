@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
+import Link, { useLocale } from "@/components/locale-link";
 import { profile } from "@/content/profile";
+import { leadCopy } from "@/content/i18n/lead";
 import { submitLeadAction } from "@/lib/actions/lead";
 import {
   DEADLINES,
@@ -56,6 +57,9 @@ function LeadFormBody({
   onAnother,
 }: LeadFormProps & { onAnother: () => void }) {
   const isEstimate = kind === "estimate";
+  const locale = useLocale();
+  const dict = leadCopy[locale];
+  const t = dict.form;
   const descriptionLimit = isEstimate ? LEAD_LIMITS.brief : LEAD_LIMITS.description;
   const [state, action, pending] = useActionState<LeadActionState, FormData>(submitLeadAction, undefined);
   const prefix = useId();
@@ -101,32 +105,30 @@ function LeadFormBody({
     return (
       <div className="lead-sent" role="status">
         <h3 ref={headingRef} tabIndex={-1}>
-          {state.duplicate ? "Эта заявка уже отправлена" : "Заявка отправлена"}
+          {state.duplicate ? t.sentDuplicateTitle : t.sentTitle}
         </h3>
         <p>
-          {state.duplicate
-            ? "Такая же заявка отправлена несколько минут назад — повторно она не уходит, дубль Артёму не нужен."
-            : "Артём получит её в Telegram и свяжется с вами по контакту, который вы указали."}
+          {state.duplicate ? t.sentDuplicate : t.sent}
         </p>
         <p className="lead-sent-note">
-          Пока ждёте — можно посмотреть{" "}
+          {t.whileWaiting}{" "}
           <Link className="plain-link" href="/demo">
-            демонстрацию
+            {t.demo}
           </Link>{" "}
-          или{" "}
+          {t.or}{" "}
           <Link className="plain-link" href="/process">
-            как проходит работа
+            {t.process}
           </Link>
           .
         </p>
         <div className="lead-actions">
           {onDone && (
             <button type="button" className="button" onClick={onDone}>
-              Закрыть
+              {t.close}
             </button>
           )}
           <button type="button" className="lead-link-button" onClick={onAnother}>
-            Отправить ещё одну заявку
+            {t.another}
           </button>
         </div>
       </div>
@@ -151,11 +153,12 @@ function LeadFormBody({
       {intro}
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="source" value={source} />
+      <input type="hidden" name="locale" value={locale} />
       <input ref={startedAtField} type="hidden" name="startedAt" defaultValue="" />
       {/* Honeypot: a real visitor never sees this field, a form-filling script does. */}
       <div className="lead-hp" aria-hidden="true">
         <label>
-          Не заполняйте это поле
+          {t.honeypot}
           <input type="text" name="hp_note" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
@@ -168,17 +171,17 @@ function LeadFormBody({
 
       {state?.status === "invalid" && (
         <p className="lead-summary" role="alert">
-          Проверьте отмеченные поля — заявка пока не отправлена.
+          {t.checkFields}
         </p>
       )}
       {state?.status === "failed" && (
-        <FailureNotice noticeRef={failureRef} message={state.message} values={state.values} kind={kind} />
+        <FailureNotice noticeRef={failureRef} message={state.message} values={state.values} kind={kind} dict={dict} />
       )}
 
       <div className="lead-row">
         <div className="lead-field">
           <label htmlFor={id("name")}>
-            Как вас зовут <span aria-hidden="true">*</span>
+            {t.name} <span aria-hidden="true">*</span>
           </label>
           <input
             {...fieldProps("name")}
@@ -186,14 +189,14 @@ function LeadFormBody({
             autoComplete="name"
             maxLength={LEAD_LIMITS.name.max}
             defaultValue={values.name}
-            placeholder="Например, Анна"
+            placeholder={t.namePlaceholder}
             required
           />
           {error("name")}
         </div>
         <div className="lead-field">
           <label htmlFor={id("contact")}>
-            Как с вами связаться <span aria-hidden="true">*</span>
+            {t.contact} <span aria-hidden="true">*</span>
           </label>
           <input
             {...fieldProps("contact")}
@@ -201,7 +204,7 @@ function LeadFormBody({
             autoComplete="email"
             maxLength={LEAD_LIMITS.contact.max}
             defaultValue={values.contact}
-            placeholder="@username, email или телефон"
+            placeholder={t.contactPlaceholder}
             required
           />
           {error("contact")}
@@ -210,7 +213,7 @@ function LeadFormBody({
 
       <div className="lead-field">
         <label htmlFor={id("projectType")}>
-          Что нужно сделать <span aria-hidden="true">*</span>
+          {t.projectType} <span aria-hidden="true">*</span>
         </label>
         {/* key: React does not update a <select>'s default after the first render, and the form
             is reset when an action settles — a new key makes it start from the echoed value. */}
@@ -221,11 +224,11 @@ function LeadFormBody({
           required
         >
           <option value="" disabled>
-            Выберите…
+            {t.choose}
           </option>
-          {PROJECT_TYPES.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.label}
+          {PROJECT_TYPES.map((type) => (
+            <option key={type.id} value={type.id}>
+              {dict.projectTypes[type.id]}
             </option>
           ))}
         </select>
@@ -234,7 +237,7 @@ function LeadFormBody({
 
       <div className="lead-field">
         <label htmlFor={id("description")}>
-          {isEstimate ? "Предварительное описание проекта (можно править)" : "Опишите задачу"}{" "}
+          {isEstimate ? t.briefLabel : t.descriptionLabel}{" "}
           <span aria-hidden="true">*</span>
         </label>
         <textarea
@@ -246,7 +249,7 @@ function LeadFormBody({
           placeholder={
             isEstimate
               ? undefined
-              : "Что должно получиться, для кого, какие файлы и сервисы участвуют. Чем подробнее, тем точнее оценка."
+              : t.descriptionPlaceholder
           }
           required
         />
@@ -259,7 +262,7 @@ function LeadFormBody({
       {!isEstimate && (
         <div className="lead-row">
           <div className="lead-field">
-            <label htmlFor={id("deadline")}>Когда нужно</label>
+            <label htmlFor={id("deadline")}>{t.deadline}</label>
             <select
               key={"deadline-" + (values.deadline ?? "")}
               {...fieldProps("deadline")}
@@ -267,20 +270,20 @@ function LeadFormBody({
             >
               {DEADLINES.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.label}
+                  {dict.deadlines[d.id]}
                 </option>
               ))}
             </select>
             {error("deadline")}
           </div>
           <div className="lead-field">
-            <label htmlFor={id("budget")}>Бюджет (необязательно)</label>
+            <label htmlFor={id("budget")}>{t.budget}</label>
             <input
               {...fieldProps("budget")}
               type="text"
               maxLength={LEAD_LIMITS.budget.max}
               defaultValue={values.budget}
-              placeholder="Например, до 30 000 ₽"
+              placeholder={t.budgetPlaceholder}
             />
             {error("budget")}
           </div>
@@ -291,10 +294,9 @@ function LeadFormBody({
         <label htmlFor={id("consent")}>
           <input {...fieldProps("consent")} type="checkbox" defaultChecked={values.consent === "on"} required />
           <span>
-            Согласен(на) на передачу этой заявки Артёму через Telegram и на её обработку, чтобы он мог мне ответить.
-            Подробнее — в{" "}
+            {t.consentBefore}{" "}
             <Link className="plain-link" href="/privacy" target="_blank" rel="noopener noreferrer">
-              политике конфиденциальности
+              {t.consentLink}
             </Link>
             .
           </span>
@@ -304,10 +306,10 @@ function LeadFormBody({
 
       <div className="lead-actions">
         <button type="submit" className="button" disabled={pending}>
-          {pending ? "Отправляем…" : "Отправить заявку"}
+          {pending ? t.sending : t.send}
         </button>
         <p className="lead-fineprint">
-          Без регистрации и оплаты. Сайт заявку не хранит: она сразу уходит в Telegram.
+          {t.fineprint}
         </p>
       </div>
     </form>
@@ -321,20 +323,24 @@ function FailureNotice({
   message,
   values,
   kind,
+  dict,
 }: {
   noticeRef: React.Ref<HTMLDivElement>;
   message: string;
   values: LeadValues;
   kind: LeadKind;
+  dict: (typeof leadCopy)["ru"];
 }) {
+  const t = dict.form;
   const [copied, setCopied] = useState("");
-  const typeLabel = PROJECT_TYPES.find((t) => t.id === values.projectType)?.label ?? "не выбран";
+  const type = PROJECT_TYPES.find((p) => p.id === values.projectType);
+  const typeLabel = type ? dict.projectTypes[type.id] : t.notChosen;
   const text = [
-    kind === "estimate" ? "Заявка после расчёта стоимости" : "Заявка на разработку",
-    `Имя: ${values.name || "—"}`,
-    `Связь: ${values.contact || "—"}`,
-    `Тип проекта: ${typeLabel}`,
-    values.budget ? `Бюджет: ${values.budget}` : "",
+    kind === "estimate" ? t.textEstimate : t.textOrder,
+    `${t.textName}: ${values.name || "—"}`,
+    `${t.textContact}: ${values.contact || "—"}`,
+    `${t.textType}: ${typeLabel}`,
+    values.budget ? `${t.textBudget}: ${values.budget}` : "",
     "",
     values.description || "",
   ]
@@ -343,14 +349,14 @@ function FailureNotice({
 
   // A very long mailto: link is cut off by some mail programs; the full text
   // stays available through the copy button.
-  const mailto = `mailto:${profile.email}?subject=${encodeURIComponent("Заявка с сайта-портфолио")}&body=${encodeURIComponent(text.slice(0, 1500))}`;
+  const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(text.slice(0, 1500))}`;
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
-      setCopied("Текст заявки скопирован.");
+      setCopied(t.copied);
     } catch {
-      setCopied("Не удалось скопировать — выделите текст в форме вручную.");
+      setCopied(t.copyFailed);
     }
   }
 
@@ -360,25 +366,25 @@ function FailureNotice({
       <ul>
         <li>
           <a className="plain-link" href={mailto}>
-            Написать письмом ({profile.email})
+            {t.mail(profile.email)}
           </a>
         </li>
         <li>
           <button type="button" className="lead-link-button" onClick={copy}>
-            Скопировать текст заявки
+            {t.copy}
           </button>
         </li>
         {profile.phone && (
           <li>
             <a className="plain-link" href={"tel:" + profile.phone.replace(/\s+/g, "")}>
-              Позвонить: {profile.phone}
+              {t.call(profile.phone)}
             </a>
           </li>
         )}
         {profile.freelance && (
           <li>
             <a className="plain-link" href={profile.freelance} target="_blank" rel="noopener noreferrer">
-              Написать на Freelancehunt ↗
+              {t.freelancehunt}
             </a>
           </li>
         )}

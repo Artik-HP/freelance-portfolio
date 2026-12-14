@@ -7,21 +7,21 @@ import { test, expect, type Page } from "@playwright/test";
 //   2. the decode effect leaving scrambled glyphs where a reader (or a
 //      translator) can see them.
 
-// The nav labels after a browser translator rewrote them (taken from a real
-// screenshot): longer overall, and "AI Lab" becomes a 37-character label.
+// The 2.0 menu after a browser translator has made every label longer (the
+// v1 incident: "AI Lab" became a 37-character label). The site has its own
+// languages now, but a translator can still be pointed at any of them.
 const TRANSLATED_LABELS = [
-  "ведение",
-  "О себе",
-  "Навыки",
-  "Лаборатория искусственного интеллекта",
-  "Рече",
-  "лев (демо)",
-  "Обсудить проект ↗",
-  "Вход",
+  "Мои собственные программы",
+  "Проекты и загрузки",
+  "Обо мне лично",
+  "Навыки и инструменты",
+  "Резюме кандидата",
+  "Заказать проект прямо сейчас ↗",
 ];
 
 // The header must keep its own fonts on pages with wide display faces too.
-const NAV_PATHS = ["/", "/skills", "/tools", "/playground", "/stack"];
+// (/tools and /stack were merged into /skills in 2.0.0.)
+const NAV_PATHS = ["/", "/skills", "/playground", "/about", "/programs"];
 
 async function openAndSettle(page: Page, path: string) {
   await page.goto(path);
@@ -118,7 +118,7 @@ for (const width of [375, 768, 1024, 1440]) {
 
     for (const path of NAV_PATHS) {
       await openAndSettle(page, path);
-      const positions = await page.locator(".header > .brand, .header nav > *").evaluateAll((items) =>
+      const positions = await page.locator(".header > .brand, .header nav > *, .header-tools").evaluateAll((items) =>
         items.map((item) => {
           const { x, y, width, height } = item.getBoundingClientRect();
           return { x, y, width, height };
@@ -217,5 +217,5 @@ test("decode effect: hovering the logo never changes the header's layout", async
   expect(result.ghosts, "the hover effect never ran").toBeGreaterThan(0);
   expect(result.widths, "the logo changed width while the effect played").toHaveLength(1);
   expect(result.navHeights, "the nav changed height while the effect played").toHaveLength(1);
-  expect(result.text).toBe("Artem / ПОРТФОЛИО");
+  expect(result.text).toBe("Артём Чайковский—Портфолио");
 });

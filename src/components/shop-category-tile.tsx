@@ -1,17 +1,22 @@
 import Image from "next/image";
-import Link from "next/link";
-import { getCategoryImage, type ShopCategory } from "@/content/shop";
+import Link from "@/components/locale-link";
+import type { ShopCategory } from "@/content/shop";
+import { shopCopy } from "@/content/shop-i18n";
+import { getCategoryImage } from "@/content/shop-locale";
+import type { Locale } from "@/i18n/config";
 
 export default function ShopCategoryTile({
   category,
   count,
+  locale,
   sizes = "(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px",
 }: {
   category: ShopCategory;
   count: number;
+  locale: Locale;
   sizes?: string;
 }) {
-  const image = getCategoryImage(category);
+  const image = getCategoryImage(category, locale);
   return (
     <Link
       href={`/shop/category/${category.slug}`}
@@ -25,7 +30,7 @@ export default function ShopCategoryTile({
       <div className="shop-category-info">
         <h3>{category.title}</h3>
         <p>{category.description}</p>
-        <span className="shop-category-count">{count} товаров ↗</span>
+        <span className="shop-category-count">{shopCopy[locale].count(count)} ↗</span>
       </div>
     </Link>
   );

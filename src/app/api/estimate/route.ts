@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isValidHistory, type ChatMessage } from "@/lib/chat";
 import { guardBrief, guardReply } from "@/lib/estimate-guard";
-import { BRIEF_PROMPT, briefInput, buildChatPrompt } from "@/lib/estimate-prompt";
+import { briefInput, briefPrompt, buildChatPrompt, unknownWord } from "@/lib/estimate-prompt";
+import { aiErrors } from "@/content/i18n/ai";
+import { defaultLocale, isLocale } from "@/i18n/config";
 import { PROJECT_TYPES, LEAD_LIMITS, type ProjectTypeId } from "@/lib/leads/options";
 import { askModel } from "@/lib/openrouter";
 import { checkRate, clientKey } from "@/lib/leads/rate-limit";
@@ -11,8 +13,8 @@ import { checkRate, clientKey } from "@/lib/leads/rate-limit";
 // 2026-09-27 and 2026-10-14). Nothing is stored: the browser resends its own
 // transcript on every call, and this route writes it nowhere.
 //
-//   { mode: "chat",  messages, projectType? } → { reply }   next clarifying question
-//   { mode: "brief", messages }               → { brief }   the drafted description
+//   { mode: "chat",  messages, projectType?, locale? } → { reply }   next clarifying question
+//   { mode: "brief", messages, locale? }               → { brief }   the drafted description
 //
 // The assistant never names a price or a deadline (see src/lib/estimate-prompt.ts):
 // the owner prices the brief once it reaches them. The prompt asks for that; the
@@ -38,87 +40,76 @@ function isProjectType(value: unknown): value is ProjectTypeId {
 }
 
 export async function POST(req: NextRequest) {
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: "Ассистент временно недоступен: на сервере не настроен ключ ИИ." },
-      { status: 503 },
-    );
-  }
-
   let body: unknown;
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Некорректный запрос." }, { status: 400 });
+    body = null;
   }
-
-  const { mode, messages, projectType } = (body ?? {}) as {
+  const { mode, messages, projectType, locale: rawLocale } = (body ?? {}) as {
     mode?: unknown;
     messages?: unknown;
     projectType?: unknown;
+    locale?: unknown;
   };
-  if (mode !== "chat" && mode !== "brief") {
-    return NextResponse.json({ error: "Некорректный запрос." }, { status: 400 });
+  // The page language: which language the assistant speaks and errors use.
+  const locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
+  const t = aiErrors[locale];
+
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) return NextResponse.json({ error: t.estimateNoKey }, { status: 503 });
+  if (body === null || (mode !== "chat" && mode !== "brief")) {
+    return NextResponse.json({ error: t.badRequest }, { status: 400 });
   }
   if (!isValidHistory(messages)) {
-    return NextResponse.json(
-      { error: "Сообщение пустое, слишком длинное или история переписки повреждена." },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: t.badHistory }, { status: 400 });
   }
   const history: ChatMessage[] = messages;
   const visitorTexts = history.filter((m) => m.role === "user").map((m) => m.content);
   // A chat turn answers the visitor, so it must end on their message. A brief is
   // requested after the assistant's last reply, so it may end on either.
   if (mode === "chat" && history[history.length - 1].role !== "user") {
-    return NextResponse.json({ error: "Некорректный запрос." }, { status: 400 });
+    return NextResponse.json({ error: t.badRequest }, { status: 400 });
   }
 
   const rate = checkRate(`estimate:${mode}:${clientKey(req.headers)}`, LIMITS[mode], WINDOW_MS);
   if (!rate.allowed) {
-    return NextResponse.json(
-      { error: "Слишком много запросов с вашего адреса. Попробуйте позже или заполните заявку вручную." },
-      { status: 429 },
-    );
+    return NextResponse.json({ error: t.tooManyEstimates }, { status: 429 });
   }
 
   if (mode === "chat") {
     const result = await askModel({
       apiKey,
       messages: [
-        { role: "system", content: buildChatPrompt(isProjectType(projectType) ? projectType : undefined) },
+        { role: "system", content: buildChatPrompt(isProjectType(projectType) ? projectType : undefined, locale) },
         ...history,
       ],
       maxTokens: CHAT_MAX_TOKENS,
       temperature: 0.5,
     });
-    if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
-    return NextResponse.json({ reply: guardReply(plain(result.reply), visitorTexts) });
+    if (!result.ok) return NextResponse.json({ error: t[result.code] }, { status: result.status });
+    return NextResponse.json({ reply: guardReply(plain(result.reply), visitorTexts, locale) });
   }
 
   // brief: the client has said at least one thing, and the transcript goes to
   // the model as data, not as turns it should continue.
   if (!history.some((m) => m.role === "user")) {
-    return NextResponse.json({ error: "Некорректный запрос." }, { status: 400 });
+    return NextResponse.json({ error: t.badRequest }, { status: 400 });
   }
   const result = await askModel({
     apiKey,
     messages: [
-      { role: "system", content: BRIEF_PROMPT },
+      { role: "system", content: briefPrompt(locale) },
       { role: "user", content: briefInput(history) },
     ],
     maxTokens: BRIEF_MAX_TOKENS,
     temperature: 0.2,
     timeoutMs: 30_000,
   });
-  if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
-  const brief = guardBrief(plain(result.reply), visitorTexts).slice(0, LEAD_LIMITS.brief.max);
+  if (!result.ok) return NextResponse.json({ error: t[result.code] }, { status: result.status });
+  const brief = guardBrief(plain(result.reply), visitorTexts, unknownWord(locale)).slice(0, LEAD_LIMITS.brief.max);
   if (brief.length < LEAD_LIMITS.brief.min) {
-    return NextResponse.json(
-      { error: "Не получилось собрать описание. Уточните задачу в чате и попробуйте ещё раз." },
-      { status: 502 },
-    );
+    return NextResponse.json({ error: t.briefFailed }, { status: 502 });
   }
   return NextResponse.json({ brief });
 }

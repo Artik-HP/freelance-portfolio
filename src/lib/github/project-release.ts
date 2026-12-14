@@ -2,7 +2,9 @@
 // page). Comes from the same cached GitHub catalog as /programs, so a new
 // release updates both without editing src/content/portfolio.ts.
 
+import type { Locale } from "@/i18n/config";
 import { CHANNEL_LABELS } from "./assets";
+import { catalogText } from "./i18n";
 import type { Catalog, ReleaseAsset, ReleaseChannel } from "./types";
 
 export interface ProjectDownload {
@@ -49,7 +51,7 @@ function shortName(asset: ReleaseAsset): string {
     const ext = asset.name.toLowerCase().match(/\.(zip|7z|tar\.gz|tgz|tar\.xz|rar)$/)?.[1] ?? "zip";
     return ext.toUpperCase();
   }
-  return SHORT[asset.kind] ?? "файл";
+  return SHORT[asset.kind] ?? "file";
 }
 
 // Installers first, then portable builds and archives, so the first button is
@@ -57,7 +59,9 @@ function shortName(asset: ReleaseAsset): string {
 const ORDER: ReleaseAsset["kind"][] = ["installer", "msi", "msix", "exe", "apk", "dmg", "pkg", "appimage", "deb", "rpm", "portable", "archive"];
 
 /** Latest release of every repository, keyed by lower-cased repository name. */
-export function projectReleases(catalog: Catalog | null): Map<string, ProjectRelease> {
+const DOWNLOAD: Record<Locale, string> = { ru: "Скачать", uk: "Завантажити", en: "Download" };
+
+export function projectReleases(catalog: Catalog | null, locale: Locale = "ru"): Map<string, ProjectRelease> {
   const map = new Map<string, ProjectRelease>();
   for (const repo of catalog?.repos ?? []) {
     const r = repo.current;
@@ -67,8 +71,8 @@ export function projectReleases(catalog: Catalog | null): Map<string, ProjectRel
       .filter((a) => a.isProgram)
       .sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind))
       .map((a) => ({
-        label: `Скачать ${shortName(a)} ${version}`,
-        description: `${a.label}, ${a.name}`,
+        label: `${DOWNLOAD[locale]} ${shortName(a)} ${version}`,
+        description: `${catalogText(a.label, locale)}, ${a.name}`,
         href: a.url,
         size: a.size,
       }));

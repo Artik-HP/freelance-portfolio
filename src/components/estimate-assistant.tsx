@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import LeadForm from "@/components/lead-form";
 import OrderButton from "@/components/order-button";
+import { useLocale } from "@/components/locale-link";
+import { assistantsCopy } from "@/content/i18n/assistants";
+import { leadCopy } from "@/content/i18n/lead";
 import { CHAT_MAX_HISTORY_MESSAGES, CHAT_MAX_MESSAGE_LENGTH, type ChatMessage } from "@/lib/chat";
 import { PROJECT_TYPES, type ProjectTypeId } from "@/lib/leads/options";
 
@@ -16,9 +19,6 @@ import { PROJECT_TYPES, type ProjectTypeId } from "@/lib/leads/options";
 // prices the brief — and the brief goes nowhere until "Отправить заявку" is
 // pressed in the form below it.
 
-const GREETING =
-  "Здравствуйте! Я ИИ-ассистент этого сайта, а не Артём. Расскажите, что хотите сделать, — я задам несколько уточняющих вопросов и соберу описание проекта, которое можно отправить Артёму. С чего начнём: сайт, Telegram-бот, Excel-агент, AI-ассистент, сервер и домен или что-то другое?";
-
 // Answers needed before a brief is worth drafting: one is too little to say
 // anything about the project beyond the first sentence.
 const MIN_ANSWERS_FOR_BRIEF = 2;
@@ -26,6 +26,10 @@ const MIN_ANSWERS_FOR_BRIEF = 2;
 type Busy = "chat" | "brief" | null;
 
 export default function EstimateAssistant() {
+  const locale = useLocale();
+  const t = assistantsCopy[locale];
+  const e = t.estimate;
+  const typeLabels = leadCopy[locale].projectTypes;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState<Busy>(null);
@@ -53,17 +57,17 @@ export default function EstimateAssistant() {
       const res = await fetch("/api/estimate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ ...body, locale }),
       });
       const data = (await res.json()) as Record<string, string>;
       if (!res.ok) {
-        setError(data.error || "Что-то пошло не так. Попробуйте ещё раз.");
+        setError(data.error || t.common.failed);
         setUnavailable(res.status === 503);
         return { ok: false };
       }
       return { ok: true, data };
     } catch {
-      setError("Нет связи с сервером. Проверьте подключение.");
+      setError(t.common.offline);
       return { ok: false };
     }
   }
@@ -72,7 +76,7 @@ export default function EstimateAssistant() {
     const text = raw.trim();
     if (!text || busy || conversationFull) return;
     if (text.length > CHAT_MAX_MESSAGE_LENGTH) {
-      setError(`Сообщение слишком длинное (максимум ${CHAT_MAX_MESSAGE_LENGTH} символов).`);
+      setError(t.common.tooLong(CHAT_MAX_MESSAGE_LENGTH));
       return;
     }
     const next: ChatMessage[] = [...messages, { role: "user", content: text }];
@@ -118,16 +122,16 @@ export default function EstimateAssistant() {
 
   return (
     <div className="estimate">
-      <section className="estimate-chat" aria-label="Разговор с ассистентом">
+      <section className="estimate-chat" aria-label={e.conversation}>
         <div
           className="estimate-log"
           ref={logRef}
           role="log"
           aria-live="polite"
           aria-relevant="additions"
-          aria-label="Переписка с ассистентом"
+          aria-label={e.log}
         >
-          <div className="estimate-msg estimate-msg-assistant">{GREETING}</div>
+          <div className="estimate-msg estimate-msg-assistant">{e.greeting}</div>
           {messages.map((m, i) => (
             <div key={i} className={"estimate-msg estimate-msg-" + m.role}>
               {m.content}
@@ -135,7 +139,7 @@ export default function EstimateAssistant() {
           ))}
           {busy && (
             <div className="estimate-msg estimate-msg-assistant estimate-msg-pending">
-              {busy === "brief" ? "Собираю описание" : "Печатает"}
+              {busy === "brief" ? e.drafting : t.common.typing}
               <span className="typing-dots" aria-hidden="true">
                 <i />
                 <i />
@@ -146,19 +150,19 @@ export default function EstimateAssistant() {
         </div>
 
         {messages.length === 0 && (
-          <div className="estimate-chips" role="group" aria-label="Быстрый ответ на первый вопрос">
-            {PROJECT_TYPES.map((t) => (
+          <div className="estimate-chips" role="group" aria-label={e.quick}>
+            {PROJECT_TYPES.map(({ id }) => (
               <button
-                key={t.id}
+                key={id}
                 type="button"
                 className="estimate-chip"
                 disabled={busy !== null}
                 onClick={() => {
-                  setProjectType(t.id);
-                  void send(t.label, t.id);
+                  setProjectType(id);
+                  void send(typeLabels[id], id);
                 }}
               >
-                {t.label}
+                {typeLabels[id]}
               </button>
             ))}
           </div>
@@ -172,9 +176,9 @@ export default function EstimateAssistant() {
                 close the <p> early and the page would fail to hydrate) */}
             {unavailable && (
               <div className="estimate-error-more">
-                Ассистент сейчас недоступен — заявку можно оставить вручную.{" "}
+                {e.unavailable}{" "}
                 <OrderButton source="estimate" className="lead-link-button">
-                  Заказать разработку
+                  {e.order}
                 </OrderButton>
               </div>
             )}
@@ -183,7 +187,7 @@ export default function EstimateAssistant() {
 
         {conversationFull && (
           <p className="estimate-note">
-            Диалог получился достаточно длинным — нажмите «Сформировать описание проекта», остальное Артём уточнит сам.
+            {e.full}
           </p>
         )}
 
@@ -195,8 +199,8 @@ export default function EstimateAssistant() {
             maxLength={CHAT_MAX_MESSAGE_LENGTH}
             rows={2}
             disabled={conversationFull}
-            aria-label="Ваш ответ"
-            placeholder="Ваш ответ… (Enter — отправить, Shift+Enter — новая строка)"
+            aria-label={e.answer}
+            placeholder={e.answerPlaceholder}
           />
           <button
             type="button"
@@ -204,7 +208,7 @@ export default function EstimateAssistant() {
             onClick={() => void send(input)}
             disabled={busy !== null || conversationFull || !input.trim()}
           >
-            Отправить
+            {e.send}
           </button>
         </div>
 
@@ -216,34 +220,30 @@ export default function EstimateAssistant() {
             disabled={busy !== null || answers < MIN_ANSWERS_FOR_BRIEF}
             aria-describedby="estimate-brief-hint"
           >
-            {brief ? "Собрать описание заново" : "Сформировать описание проекта"}
+            {brief ? e.redraft : e.draft}
           </button>
           {messages.length > 0 && (
             <button type="button" className="lead-link-button" onClick={restart}>
-              Начать заново
+              {e.restart}
             </button>
           )}
           <p className="estimate-hint" id="estimate-brief-hint">
             {answers < MIN_ANSWERS_FOR_BRIEF
-              ? "Станет доступно после двух ваших ответов."
+              ? e.hintWait
               : brief
-                ? "Новое описание заменит текст справа: правки в нём пропадут."
-                : "Когда расскажете достаточно — ассистент соберёт черновик, и вы его проверите."}
+                ? e.hintReplace
+                : e.hintReady}
           </p>
         </div>
       </section>
 
-      <aside className="estimate-aside" aria-label="Описание проекта и отправка">
+      <aside className="estimate-aside" aria-label={e.aside}>
         {brief ? (
           <div className="estimate-brief">
             <h2 ref={briefHeadingRef} tabIndex={-1}>
-              Предварительное описание проекта
+              {e.briefTitle}
             </h2>
-            <p className="estimate-brief-note">
-              Это черновик, который составил ИИ по вашим ответам. Он мог что-то понять неточно — проверьте и поправьте
-              текст: Артёму уйдёт ровно то, что написано ниже, и только после нажатия «Отправить заявку». Стоимость и
-              сроки Артём назовёт сам.
-            </p>
+            <p className="estimate-brief-note">{e.briefNote}</p>
             <LeadForm
               key={brief.version}
               kind="estimate"
@@ -254,34 +254,22 @@ export default function EstimateAssistant() {
           </div>
         ) : (
           <div className="estimate-steps">
-            <h2>Как это работает</h2>
+            <h2>{e.howTitle}</h2>
             <ol>
-              <li>
-                <span aria-hidden="true">01</span>
-                <div>
-                  <h3>Отвечайте на вопросы</h3>
-                  <p>Ассистент выяснит задачу: что нужно сделать, для кого, с какими данными и сервисами.</p>
-                </div>
-              </li>
-              <li>
-                <span aria-hidden="true">02</span>
-                <div>
-                  <h3>Получите черновик описания</h3>
-                  <p>Нажмите «Сформировать описание проекта» — ассистент соберёт ваши ответы в связный текст.</p>
-                </div>
-              </li>
-              <li>
-                <span aria-hidden="true">03</span>
-                <div>
-                  <h3>Проверьте и отправьте</h3>
-                  <p>Поправьте текст, оставьте контакт и отправьте заявку Артёму. Он посчитает стоимость сам.</p>
-                </div>
-              </li>
+              {e.steps.map(([title, text], i) => (
+                <li key={title}>
+                  <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                  </div>
+                </li>
+              ))}
             </ol>
             <div className="estimate-steps-note">
-              Не хочется общаться с ассистентом? Заявку можно оставить и вручную:{" "}
+              {e.manual}{" "}
               <OrderButton source="estimate" className="lead-link-button">
-                Заказать разработку
+                {e.order}
               </OrderButton>
             </div>
           </div>

@@ -1,8 +1,10 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { formatPrice, getProductImages, getShopCategory, type ShopCardData } from "@/content/shop";
+import Link, { useLocale } from "@/components/locale-link";
+import type { ShopCardData } from "@/content/shop";
+import { shopCopy } from "@/content/shop-i18n";
+import { formatPrice, getProductImages, getShopCategory } from "@/content/shop-locale";
 
 // Product card: picture, category, name, price. On hover (or keyboard focus)
 // the picture crossfades to the close-up shot — but that second picture is only
@@ -17,8 +19,9 @@ export default function ShopProductCard({
   sizes?: string;
   eager?: boolean;
 }) {
-  const category = getShopCategory(product.category);
-  const [main, hover] = getProductImages(product);
+  const locale = useLocale();
+  const category = getShopCategory(product.category, locale);
+  const [main, hover] = getProductImages(product, locale);
   const [armed, setArmed] = useState(false);
   const [ready, setReady] = useState(false);
   const arm = () => setArmed(true);
@@ -44,14 +47,14 @@ export default function ShopProductCard({
             onLoad={() => setReady(true)}
           />
         )}
-        {product.badge && <span className="shop-card-badge">{product.badge}</span>}
+        {product.badge && <span className="shop-card-badge">{shopCopy[locale].badges[product.badge]}</span>}
       </div>
       <div className="shop-card-body">
         {category && <p className="shop-card-category">{category.shortTitle}</p>}
         <h3>{product.name}</h3>
         <p className="shop-card-desc">{product.shortDescription}</p>
         <div className="shop-card-footer">
-          <span className="shop-card-price">{formatPrice(product.price)}</span>
+          <span className="shop-card-price">{formatPrice(product.price, locale)}</span>
           <span className="shop-card-volume">{product.volume}</span>
         </div>
       </div>

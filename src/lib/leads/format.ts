@@ -12,6 +12,13 @@ const CONTACT_LABEL: Record<ContactKind, string> = {
   phone: "телефон",
 };
 
+// The owner reads Russian; this line tells him which language to answer in.
+const LANGUAGE: Record<Lead["locale"], string> = {
+  ru: "русский",
+  uk: "украинский",
+  en: "английский",
+};
+
 // Telegram's hard limit is 4096 characters; stay a little under it.
 export const TELEGRAM_TEXT_LIMIT = 4000;
 
@@ -32,6 +39,7 @@ export function buildLeadMessage(lead: Lead): string {
     `Срок: ${deadline}`,
     `Бюджет: ${lead.budget || "не указан"}`,
     `Откуда: ${LEAD_SOURCES[lead.source]}`,
+    `Язык сайта: ${LANGUAGE[lead.locale]}`,
     "",
     lead.kind === "estimate" ? "Описание проекта:" : "Описание задачи:",
     lead.description,

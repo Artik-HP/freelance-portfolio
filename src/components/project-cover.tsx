@@ -1,6 +1,4 @@
-import type { externalProjects } from "@/content/profile";
-
-type ExternalProject = (typeof externalProjects)[number];
+import type { ExternalProject } from "@/content/profile";
 
 // Generic line art, not screenshots: these projects have no UI worth
 // capturing, and brand logos would imply an endorsement. Colours come from the

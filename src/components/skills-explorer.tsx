@@ -1,14 +1,8 @@
 "use client";
-import { useMemo, useState } from "react";
-import Link from "next/link";
-import {
-  projectOrder,
-  skillAreas,
-  skillItems,
-  skillProjects,
-  type ProjectId,
-  type SkillArea,
-} from "@/content/skills";
+import { useState } from "react";
+import Link, { useLocale } from "@/components/locale-link";
+import { getSkillContent, projectOrder, type ProjectId, type SkillArea } from "@/content/skills";
+import { skillsCopy } from "@/content/pages/skills";
 
 // Filterable "skill → proof" list for /skills. Two independent filters:
 // area (Frontend, Telegram, …) and project (this site, AI_Agent_Artik, …).
@@ -23,18 +17,19 @@ export default function SkillsExplorer() {
   const [area, setArea] = useState<SkillArea | "all">("all");
   const [project, setProject] = useState<ProjectId | "all">("all");
   const [expanded, setExpanded] = useState(false);
+  const locale = useLocale();
+  const { skillAreas, skillItems, skillProjects } = getSkillContent(locale);
+  const t = skillsCopy[locale].explorer;
 
-  const visible = useMemo(
-    () =>
-      skillItems
-        .filter((s) => area === "all" || s.area === area)
-        .map((s) => ({
-          ...s,
-          evidence: s.evidence.filter((e) => project === "all" || e.project === project),
-        }))
-        .filter((s) => s.evidence.length > 0),
-    [area, project],
-  );
+  // No useMemo: the React Compiler memoizes this, and a manual one keyed on
+  // skillItems (a value returned by a function call) is one it refuses to keep.
+  const visible = skillItems
+    .filter((s) => area === "all" || s.area === area)
+    .map((s) => ({
+      ...s,
+      evidence: s.evidence.filter((e) => project === "all" || e.project === project),
+    }))
+    .filter((s) => s.evidence.length > 0);
 
   const collapsed = !expanded && area === "all" && project === "all" && visible.length > INITIAL_CARDS;
 
@@ -45,10 +40,10 @@ export default function SkillsExplorer() {
 
   return (
     <div className="skills-explorer">
-      <div className="skills-filters" role="group" aria-label="Фильтр по области">
-        <span className="skills-filter-label">Область</span>
+      <div className="skills-filters" role="group" aria-label={t.areaGroup}>
+        <span className="skills-filter-label">{t.area}</span>
         <FilterChip active={area === "all"} onClick={() => setArea("all")} count={countFor("all", project)}>
-          Все
+          {t.all}
         </FilterChip>
         {skillAreas.map((a) => (
           <FilterChip
@@ -61,10 +56,10 @@ export default function SkillsExplorer() {
           </FilterChip>
         ))}
       </div>
-      <div className="skills-filters" role="group" aria-label="Фильтр по проекту">
-        <span className="skills-filter-label">Проект</span>
+      <div className="skills-filters" role="group" aria-label={t.projectGroup}>
+        <span className="skills-filter-label">{t.project}</span>
         <FilterChip active={project === "all"} onClick={() => setProject("all")} count={countFor(area, "all")}>
-          Все
+          {t.all}
         </FilterChip>
         {projectOrder.map((id) => (
           <FilterChip
@@ -81,8 +76,8 @@ export default function SkillsExplorer() {
 
       <p className="skills-result" aria-live="polite">
         {visible.length > 0
-          ? `Показано навыков: ${collapsed ? INITIAL_CARDS : visible.length} из ${collapsed ? visible.length : skillItems.length}`
-          : "Под такой фильтр ничего нет — попробуйте другую область или проект."}
+          ? t.shown(collapsed ? INITIAL_CARDS : visible.length, collapsed ? visible.length : skillItems.length)
+          : t.empty}
       </p>
 
       <div className="skills-grid" id="skills-grid">
@@ -95,11 +90,18 @@ export default function SkillsExplorer() {
                 <li key={e.project + e.text}>
                   {/* A source without a repository (the "practice" one) is a plain
                       label: there is nothing to link to, and a dead link would be a lie. */}
-                  {skillProjects[e.project].url ? (
+                  {skillProjects[e.project].url.startsWith("/") ? (
+                    <Link
+                      className={"skill-project skill-project-" + e.project}
+                      href={skillProjects[e.project].url}
+                    >
+                      {skillProjects[e.project].title}
+                    </Link>
+                  ) : skillProjects[e.project].url ? (
                     <a
                       className={"skill-project skill-project-" + e.project}
                       href={skillProjects[e.project].url}
-                      target={skillProjects[e.project].url.startsWith("/") ? undefined : "_blank"}
+                      target="_blank"
                       rel="noopener noreferrer"
                     >
                       {skillProjects[e.project].title}
@@ -112,7 +114,7 @@ export default function SkillsExplorer() {
                   <span>{e.text}</span>
                   {e.page && (
                     <Link className="skill-page-link" href={e.page}>
-                      Посмотреть на сайте: {e.page} ↗
+                      {t.seeOnSite}{e.page} ↗
                     </Link>
                   )}
                 </li>
@@ -129,7 +131,7 @@ export default function SkillsExplorer() {
           aria-controls="skills-grid"
           onClick={() => setExpanded(true)}
         >
-          Показать все навыки ({visible.length}) ↓
+          {t.showAll(visible.length)}
         </button>
       )}
     </div>

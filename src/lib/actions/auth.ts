@@ -6,7 +6,9 @@ import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/auth";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { loginSchema, registerSchema } from "@/lib/validation/auth";
+import { authSchemas } from "@/lib/validation/auth";
+import { authCopy } from "@/content/i18n/auth";
+import { defaultLocale, isLocale, localizeHref, type Locale } from "@/i18n/config";
 
 // Postgres unique_violation — see https://www.postgresql.org/docs/current/errcodes-appendix.html
 function isUniqueViolation(error: unknown): boolean {
@@ -25,6 +27,12 @@ export type AuthActionState =
     }
   | undefined;
 
+/** Language of the page the form was sent from (a hidden field). */
+function formLocale(formData: FormData): Locale {
+  const value = formData.get("locale");
+  return isLocale(value) ? value : defaultLocale;
+}
+
 function safeCallbackUrl(formData: FormData): string {
   const value = formData.get("callbackUrl");
   // Only ever redirect to a same-app relative path — never follow a
@@ -32,14 +40,16 @@ function safeCallbackUrl(formData: FormData): string {
   if (typeof value === "string" && value.startsWith("/") && !value.startsWith("//")) {
     return value;
   }
-  return "/profile";
+  return localizeHref("/profile", formLocale(formData));
 }
 
 export async function registerAction(
   _prevState: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
-  const parsed = registerSchema.safeParse({
+  const locale = formLocale(formData);
+  const m = authCopy[locale].errors;
+  const parsed = authSchemas(locale).registerSchema.safeParse({
     username: formData.get("username"),
     email: formData.get("email"),
     password: formData.get("password"),
@@ -57,10 +67,10 @@ export async function registerAction(
     db.query.users.findFirst({ where: eq(users.email, email), columns: { id: true } }),
   ]);
   if (existingUsername) {
-    return { errors: { username: ["Такой ник уже занят."] } };
+    return { errors: { username: [m.usernameTaken] } };
   }
   if (existingEmail) {
-    return { errors: { email: ["Email уже зарегистрирован."] } };
+    return { errors: { email: [m.emailTaken] } };
   }
 
   const passwordHash = await hash(password, 12);
@@ -71,9 +81,9 @@ export async function registerAction(
     if (isUniqueViolation(error)) {
       const constraint = (error as { constraint?: string }).constraint ?? "";
       if (constraint.includes("username")) {
-        return { errors: { username: ["Такой ник уже занят."] } };
+        return { errors: { username: [m.usernameTaken] } };
       }
-      return { errors: { email: ["Email уже зарегистрирован."] } };
+      return { errors: { email: [m.emailTaken] } };
     }
     throw error;
   }
@@ -86,7 +96,7 @@ export async function registerAction(
     });
   } catch (error) {
     if (error instanceof AuthError) {
-      return { message: "Аккаунт создан, но войти автоматически не удалось. Войдите вручную." };
+      return { message: m.autoLoginFailed };
     }
     throw error;
   }
@@ -96,7 +106,8 @@ export async function loginAction(
   _prevState: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
-  const parsed = loginSchema.safeParse({
+  const locale = formLocale(formData);
+  const parsed = authSchemas(locale).loginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
   });
@@ -112,7 +123,7 @@ export async function loginAction(
     });
   } catch (error) {
     if (error instanceof AuthError) {
-      return { message: "Неверный email или пароль." };
+      return { message: authCopy[locale].errors.invalidCredentials };
     }
     throw error;
   }

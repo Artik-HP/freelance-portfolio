@@ -1,7 +1,8 @@
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { test, expect, type Page } from "@playwright/test";
-import { getCategoryImage, getProductImages, shopCategories, shopHeroImage, shopProducts } from "../src/content/shop";
+import { shopCategories, shopProducts } from "../src/content/shop";
+import { getCategoryImage, getProductImages, getShopHeroImage } from "../src/content/shop-locale";
 
 // The demo shop: pictures, catalogue, gallery. Layout and console errors on
 // every route are covered by portfolio.spec.ts; this file checks what the shop
@@ -41,7 +42,11 @@ async function brokenImages(page: Page) {
 // Add a product to shop.ts and forget `npm run shop-art`, and the page would
 // ship a broken picture. This catches it without opening a browser.
 test("every picture the catalogue points at exists on disk", () => {
-  const pictures = [shopHeroImage, ...shopCategories.map(getCategoryImage), ...shopProducts.flatMap(getProductImages)];
+  const pictures = [
+    getShopHeroImage("ru"),
+    ...shopCategories.map((c) => getCategoryImage(c, "ru")),
+    ...shopProducts.flatMap((p) => getProductImages(p, "ru")),
+  ];
   expect(pictures).toHaveLength(1 + shopCategories.length + shopProducts.length * 3);
   for (const picture of pictures) {
     const file = path.join(process.cwd(), "public", picture.src);

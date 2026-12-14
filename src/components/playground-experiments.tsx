@@ -1,7 +1,12 @@
 "use client";
 import { useRef, useState } from "react";
+import { useLocale } from "@/components/locale-link";
+import { labCopy } from "@/content/pages/lab";
+
+const useText = () => labCopy[useLocale()].playground;
 
 export function MagneticButton() {
+  const t = useText();
   const ref = useRef<HTMLButtonElement>(null);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   return (
@@ -19,12 +24,13 @@ export function MagneticButton() {
       }}
       onMouseLeave={() => setPos({ x: 0, y: 0 })}
     >
-      Наведи на меня
+      {t.hoverMe}
     </button>
   );
 }
 
 export function CursorGlow() {
+  const t = useText();
   const ref = useRef<HTMLDivElement>(null);
   return (
     <div
@@ -38,12 +44,13 @@ export function CursorGlow() {
         node.style.setProperty("--y", e.clientY - rect.top + "px");
       }}
     >
-      <span>двигай курсором здесь</span>
+      <span>{t.moveHere}</span>
     </div>
   );
 }
 
 export function TiltCard() {
+  const t = useText();
   const ref = useRef<HTMLDivElement>(null);
   return (
     <div
@@ -62,12 +69,13 @@ export function TiltCard() {
       }}
     >
       <span className="mono">{"<Card tilt />"}</span>
-      <p>наведи курсор</p>
+      <p>{t.hover}</p>
     </div>
   );
 }
 
 export function GradientGenerator() {
+  const t = useText();
   const [angle, setAngle] = useState(135);
   const [from, setFrom] = useState("#5b8cff");
   const [to, setTo] = useState("#a78bfa");
@@ -81,7 +89,7 @@ export function GradientGenerator() {
       />
       <div className="gradient-gen-controls">
         <label>
-          Угол {angle}°
+          {t.angle} {angle}°
           <input
             type="range"
             min="0"
@@ -95,7 +103,7 @@ export function GradientGenerator() {
             type="color"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
-            aria-label="Первый цвет градиента"
+            aria-label={t.color1}
           />
         </label>
         <label>
@@ -103,7 +111,7 @@ export function GradientGenerator() {
             type="color"
             value={to}
             onChange={(e) => setTo(e.target.value)}
-            aria-label="Второй цвет градиента"
+            aria-label={t.color2}
           />
         </label>
         <button
@@ -119,7 +127,7 @@ export function GradientGenerator() {
             }
           }}
         >
-          {copied ? "Скопировано" : "Скопировать CSS"}
+          {copied ? t.copied : t.copy}
         </button>
       </div>
       <code className="mono gradient-gen-code">{css}</code>

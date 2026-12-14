@@ -5,7 +5,9 @@ import { headers } from "next/headers";
 import { buildLeadMessage } from "@/lib/leads/format";
 import type { LeadActionState, LeadFailureReason, LeadValues } from "@/lib/leads/options";
 import { checkRate, clientKey, markDelivered, wasDelivered } from "@/lib/leads/rate-limit";
-import { parseLeadForm } from "@/lib/leads/schema";
+import { leadLocale, parseLeadForm } from "@/lib/leads/schema";
+import { leadCopy } from "@/content/i18n/lead";
+import type { Locale } from "@/i18n/config";
 import { deliverToOwner } from "@/lib/leads/telegram";
 
 // The order form's Server Action. Used by the dialog and /order (kind "order")
@@ -22,17 +24,9 @@ const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
 // A person cannot read a form, write a task and press send in under this long.
 const MIN_FILL_TIME_MS = 2500;
 
-const MESSAGES: Record<LeadFailureReason, string> = {
-  not_configured:
-    "Приём заявок через сайт ещё не подключён, поэтому заявка не отправлена. Напишите напрямую — контакты ниже.",
-  delivery: "Не удалось доставить заявку. Попробуйте ещё раз через минуту или напишите напрямую.",
-  rate_limited: "С вашего адреса отправлено слишком много заявок. Попробуйте позже или напишите напрямую.",
-  too_fast: "Форма отправилась слишком быстро. Проверьте поля и нажмите «Отправить» ещё раз.",
-  suspicious: "Не удалось отправить заявку. Напишите напрямую — контакты ниже.",
-};
-
-function failed(reason: LeadFailureReason, values: LeadValues): LeadActionState {
-  return { status: "failed", reason, message: MESSAGES[reason], values };
+// The wording of each outcome lives in src/content/i18n/lead.ts, per language.
+function failed(reason: LeadFailureReason, values: LeadValues, locale: Locale): LeadActionState {
+  return { status: "failed", reason, message: leadCopy[locale].failures[reason], values };
 }
 
 export async function submitLeadAction(
@@ -40,15 +34,16 @@ export async function submitLeadAction(
   formData: FormData,
 ): Promise<LeadActionState> {
   const parsed = parseLeadForm(formData);
+  const locale = leadLocale(formData);
 
   // Hidden field no person sees or fills. Reported like any other failure,
   // never as a success.
-  if (String(formData.get("hp_note") ?? "").trim() !== "") return failed("suspicious", parsed.values);
+  if (String(formData.get("hp_note") ?? "").trim() !== "") return failed("suspicious", parsed.values, locale);
 
   const startedAt = Number(formData.get("startedAt"));
   if (Number.isFinite(startedAt) && startedAt > 0) {
     const elapsed = Date.now() - startedAt;
-    if (elapsed >= 0 && elapsed < MIN_FILL_TIME_MS) return failed("too_fast", parsed.values);
+    if (elapsed >= 0 && elapsed < MIN_FILL_TIME_MS) return failed("too_fast", parsed.values, locale);
   }
 
   if (!parsed.ok) return { status: "invalid", errors: parsed.errors, values: parsed.values };
@@ -57,7 +52,7 @@ export async function submitLeadAction(
   const address = clientKey(await headers());
   const mine = checkRate(`lead:${address}`, PER_ADDRESS.limit, PER_ADDRESS.windowMs);
   const all = checkRate("lead:all", EVERYONE.limit, EVERYONE.windowMs);
-  if (!mine.allowed || !all.allowed) return failed("rate_limited", values);
+  if (!mine.allowed || !all.allowed) return failed("rate_limited", values, locale);
 
   // Only a hash is remembered for the duplicate check: the text itself never
   // lingers in the server's memory.
@@ -67,7 +62,7 @@ export async function submitLeadAction(
   if (wasDelivered(fingerprint, DUPLICATE_WINDOW_MS)) return { status: "sent", duplicate: true };
 
   const result = await deliverToOwner(buildLeadMessage(lead));
-  if (!result.ok) return failed(result.reason === "not_configured" ? "not_configured" : "delivery", values);
+  if (!result.ok) return failed(result.reason === "not_configured" ? "not_configured" : "delivery", values, locale);
 
   markDelivered(fingerprint);
   return { status: "sent", duplicate: false };

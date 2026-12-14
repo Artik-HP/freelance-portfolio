@@ -11,6 +11,8 @@ import {
   type LeadValues,
   type ProjectTypeId,
 } from "./options";
+import { leadCopy } from "@/content/i18n/lead";
+import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
 
 // Validation of the order form. Runs on the server (src/lib/actions/lead.ts)
 // for every request, whatever the browser did or did not check: a Server
@@ -76,37 +78,38 @@ const projectIds = PROJECT_TYPES.map((t) => t.id) as [ProjectTypeId, ...ProjectT
 const deadlineIds = DEADLINES.map((d) => d.id) as [DeadlineId, ...DeadlineId[]];
 const sourceIds = Object.keys(LEAD_SOURCES) as [LeadSource, ...LeadSource[]];
 
-function baseShape(descriptionLimits: { min: number; max: number }) {
+function baseShape(descriptionLimits: { min: number; max: number }, locale: Locale) {
+  // Messages in the visitor's language (src/content/i18n/lead.ts).
+  const m = leadCopy[locale].validation;
   return z.object({
     // The checks run in order and the form shows the first message, so the
     // "empty" wording comes before the "too short" one.
     name: z
-      .string({ error: "Введите имя." })
-      .min(1, "Введите имя.")
-      .min(LEAD_LIMITS.name.min, "Имя слишком короткое.")
-      .max(LEAD_LIMITS.name.max, `Имя длиннее ${LEAD_LIMITS.name.max} символов.`),
+      .string({ error: m.nameEmpty })
+      .min(1, m.nameEmpty)
+      .min(LEAD_LIMITS.name.min, m.nameShort)
+      .max(LEAD_LIMITS.name.max, m.nameLong(LEAD_LIMITS.name.max)),
     contact: z
-      .string({ error: "Укажите, как с вами связаться." })
-      .min(1, "Укажите, как с вами связаться.")
-      .max(LEAD_LIMITS.contact.max, `Контакт длиннее ${LEAD_LIMITS.contact.max} символов.`)
-      .refine((v) => parseContact(v) !== null, "Нужен Telegram (@имя), email или телефон с кодом страны."),
-    projectType: z.enum(projectIds, { error: "Выберите тип проекта." }),
+      .string({ error: m.contactEmpty })
+      .min(1, m.contactEmpty)
+      .max(LEAD_LIMITS.contact.max, m.contactLong(LEAD_LIMITS.contact.max))
+      .refine((v) => parseContact(v) !== null, m.contactFormat),
+    projectType: z.enum(projectIds, { error: m.projectType }),
     description: z
-      .string({ error: "Опишите задачу." })
-      .min(1, "Опишите задачу.")
-      .min(
-        descriptionLimits.min,
-        `Опишите задачу подробнее: хотя бы пару предложений (от ${descriptionLimits.min} символов).`,
-      )
-      .max(descriptionLimits.max, `Описание длиннее ${descriptionLimits.max} символов.`),
-    deadline: z.enum(deadlineIds, { error: "Выберите срок из списка." }),
-    budget: z.string().max(LEAD_LIMITS.budget.max, `Бюджет длиннее ${LEAD_LIMITS.budget.max} символов.`),
-    consent: z.literal("on", { error: "Нужно согласие на передачу заявки." }),
+      .string({ error: m.descriptionEmpty })
+      .min(1, m.descriptionEmpty)
+      .min(descriptionLimits.min, m.descriptionShort(descriptionLimits.min))
+      .max(descriptionLimits.max, m.descriptionLong(descriptionLimits.max)),
+    deadline: z.enum(deadlineIds, { error: m.deadline }),
+    budget: z.string().max(LEAD_LIMITS.budget.max, m.budgetLong(LEAD_LIMITS.budget.max)),
+    consent: z.literal("on", { error: m.consent }),
   });
 }
 
 export interface Lead {
   kind: LeadKind;
+  /** Language of the page the visitor wrote from. */
+  locale: Locale;
   source: LeadSource;
   name: string;
   contact: ParsedContact;
@@ -123,10 +126,14 @@ export type ParsedLeadForm =
   | { ok: true; lead: Lead; values: LeadValues }
   | { ok: false; errors: Partial<Record<LeadField, string>>; values: LeadValues };
 
-const orderShape = baseShape(LEAD_LIMITS.description);
-const estimateShape = baseShape(LEAD_LIMITS.brief);
+/** The page language sent with the form; Russian when missing or unknown. */
+export function leadLocale(formData: FormData): Locale {
+  const value = formData.get("locale");
+  return isLocale(value) ? value : defaultLocale;
+}
 
 export function parseLeadForm(formData: FormData): ParsedLeadForm {
+  const locale = leadLocale(formData);
   const kind: LeadKind = formData.get("kind") === "estimate" ? "estimate" : "order";
   const sourceRaw = String(formData.get("source") ?? "");
   const source: LeadSource = sourceIds.includes(sourceRaw as LeadSource)
@@ -147,7 +154,7 @@ export function parseLeadForm(formData: FormData): ParsedLeadForm {
     consent: formData.get("consent") === "on" ? "on" : "",
   };
 
-  const parsed = (kind === "estimate" ? estimateShape : orderShape).safeParse(values);
+  const parsed = baseShape(kind === "estimate" ? LEAD_LIMITS.brief : LEAD_LIMITS.description, locale).safeParse(values);
   if (!parsed.success) {
     const fieldErrors = z.flattenError(parsed.error).fieldErrors as Partial<Record<LeadField, string[]>>;
     const errors: Partial<Record<LeadField, string>> = {};
@@ -163,6 +170,7 @@ export function parseLeadForm(formData: FormData): ParsedLeadForm {
     values,
     lead: {
       kind,
+      locale,
       source,
       name: data.name,
       // refine() above guarantees this parses

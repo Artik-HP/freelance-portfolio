@@ -1,21 +1,14 @@
-import Link from "next/link";
+import Link from "@/components/locale-link";
 import { projectForRepo } from "@/content/portfolio";
 import type { CatalogRepo, ProjectStatus, Release } from "@/lib/github/types";
 import { CHANNEL_LABELS } from "@/lib/github/assets";
 import { formatDate, formatNumber } from "@/lib/github/format";
+import { programsCopy, type ProgramsCopy } from "@/content/pages/programs";
+import type { Locale } from "@/i18n/config";
 import { Markdown } from "@/lib/github/markdown";
 import { DownloadPicker } from "./download-picker";
 import { PlatformList } from "./os-icon";
 
-export const STATUS_LABELS: Record<ProjectStatus, string> = {
-  stable: "Стабильная версия",
-  beta: "Бета-версия",
-  alpha: "Альфа-версия",
-  rc: "Release Candidate",
-  prerelease: "Предварительная версия",
-  "no-releases": "Релизы пока отсутствуют",
-  archived: "Архивный проект",
-};
 
 /** Latest / Stable / Beta / Alpha / RC badge of a release. */
 export function ReleaseBadge({ release }: { release: Release }) {
@@ -24,8 +17,8 @@ export function ReleaseBadge({ release }: { release: Release }) {
   return <span className={`release-badge release-badge--${tone}`}>{label}</span>;
 }
 
-export function StatusBadge({ status }: { status: ProjectStatus }) {
-  return <span className={`status-badge status-badge--${status}`}>{STATUS_LABELS[status]}</span>;
+export function StatusBadge({ status, locale }: { status: ProjectStatus; locale: Locale }) {
+  return <span className={`status-badge status-badge--${status}`}>{programsCopy(locale).status[status]}</span>;
 }
 
 export function RepoMark({ repo, size = 46 }: { repo: CatalogRepo; size?: number }) {
@@ -49,18 +42,19 @@ export function RepoMark({ repo, size = 46 }: { repo: CatalogRepo; size?: number
  * Name shown for a repository: the project's name from src/content/portfolio.ts
  * when the site describes it, otherwise the repository name ("AI_BOT" → "AI BOT").
  */
-export function displayName(repo: Pick<CatalogRepo, "name">): string {
-  return projectForRepo(repo.name)?.name ?? repo.name.replace(/[_]+/g, " ");
+export function displayName(repo: Pick<CatalogRepo, "name">, locale: Locale = "ru"): string {
+  return projectForRepo(repo.name, locale)?.name ?? repo.name.replace(/[_]+/g, " ");
 }
 
 /** The site's own description first (written for visitors), then GitHub's. */
-export function repoDescription(repo: Pick<CatalogRepo, "name" | "description">): string | null {
-  return projectForRepo(repo.name)?.description ?? repo.description;
+export function repoDescription(repo: Pick<CatalogRepo, "name" | "description">, locale: Locale = "ru"): string | null {
+  return projectForRepo(repo.name, locale)?.description ?? repo.description;
 }
 
-export function ProgramCard({ repo }: { repo: CatalogRepo }) {
+export function ProgramCard({ repo, locale, copy }: { repo: CatalogRepo; locale: Locale; copy: ProgramsCopy }) {
   const current = repo.current;
-  const name = displayName(repo);
+  const name = displayName(repo, locale);
+  const t = copy.card;
   return (
     <article className={`program-card${repo.archived ? " is-archived" : ""}`} id={repo.name} aria-labelledby={`${repo.name}-title`}>
       <header className="program-card-head">
@@ -76,32 +70,32 @@ export function ProgramCard({ repo }: { repo: CatalogRepo }) {
                 <ReleaseBadge release={current} />
               </>
             ) : null}
-            <StatusBadge status={repo.status} />
+            <StatusBadge status={repo.status} locale={locale} />
           </p>
         </div>
       </header>
 
-      <p className="program-card-desc">{repoDescription(repo) ?? "Описание в репозитории пока не добавлено."}</p>
+      <p className="program-card-desc">{repoDescription(repo, locale) ?? t.noDescription}</p>
 
       <dl className="program-facts">
         <div>
-          <dt>Платформа</dt>
+          <dt>{t.platform}</dt>
           <dd>
-            <PlatformList platforms={repo.platforms} />
+            <PlatformList platforms={repo.platforms} unknown={t.platformUnknown} />
           </dd>
         </div>
         <div>
-          <dt>Последний релиз</dt>
-          <dd>{current ? <time dateTime={current.publishedAt}>{formatDate(current.publishedAt)}</time> : "—"}</dd>
+          <dt>{t.lastRelease}</dt>
+          <dd>{current ? <time dateTime={current.publishedAt}>{formatDate(current.publishedAt, locale)}</time> : "—"}</dd>
         </div>
         <div>
-          <dt>Скачивания</dt>
-          <dd>{current ? formatNumber(repo.totalDownloads) : "—"}</dd>
+          <dt>{t.downloads}</dt>
+          <dd>{current ? formatNumber(repo.totalDownloads, locale) : "—"}</dd>
         </div>
         <div>
-          <dt>Язык · звёзды</dt>
+          <dt>{t.languageStars}</dt>
           <dd>
-            {repo.language ?? "—"} · ★ {formatNumber(repo.stars)}
+            {repo.language ?? "—"} · ★ {formatNumber(repo.stars, locale)}
           </dd>
         </div>
       </dl>
@@ -115,30 +109,30 @@ export function ProgramCard({ repo }: { repo: CatalogRepo }) {
           sourceTarUrl={current.sourceTarUrl}
         />
       ) : (
-        <p className="program-no-releases">Релизы пока отсутствуют</p>
+        <p className="program-no-releases">{t.noReleases}</p>
       )}
 
       <div className="program-actions">
         {current && (
           <Link href={`/programs/${encodeURIComponent(repo.name)}#versions`}>
-            Все версии <span className="programs-muted">({repo.releases.length})</span>
+            {t.allVersions} <span className="programs-muted">({repo.releases.length})</span>
           </Link>
         )}
         <a href={repo.url} target="_blank" rel="noopener noreferrer">
-          Исходный код <span aria-hidden="true">↗</span>
+          {t.source} <span aria-hidden="true">↗</span>
         </a>
-        {!current && <Link href={`/programs/${encodeURIComponent(repo.name)}`}>Подробнее</Link>}
+        {!current && <Link href={`/programs/${encodeURIComponent(repo.name)}`}>{t.more}</Link>}
       </div>
 
       {current && (
         <details className="program-whatsnew">
-          <summary>Что нового в {current.tag}?</summary>
+          <summary>{t.whatsNew(current.tag)}</summary>
           <div className="markdown">
-            {current.body ? <Markdown source={current.body} /> : <p>Описание изменений к этому релизу не добавлено.</p>}
+            {current.body ? <Markdown source={current.body} /> : <p>{t.noNotes}</p>}
             {current.bodyTruncated && (
               <p>
                 <a href={current.url} target="_blank" rel="noopener noreferrer">
-                  Полный текст на GitHub ↗
+                  {t.fullOnGithub}
                 </a>
               </p>
             )}

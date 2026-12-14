@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link, { useLocale } from "@/components/locale-link";
+import { ui } from "@/content/i18n/ui";
 import type { Session } from "next-auth";
 import { logoutAction } from "@/lib/actions/auth";
 
 export function AccountMenu({ user }: { user: NonNullable<Session["user"]> }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const label = user.username ?? user.email ?? "Аккаунт";
+  const t = ui[useLocale()].account;
+  const label = user.username ?? user.email ?? t.fallback;
 
   useEffect(() => {
     if (!open) return;
@@ -48,11 +50,11 @@ export function AccountMenu({ user }: { user: NonNullable<Session["user"]> }) {
       {open && (
         <div className="account-menu-panel" role="menu">
           <Link href="/profile" role="menuitem" onClick={() => setOpen(false)}>
-            Профиль
+            {t.profile}
           </Link>
           <form action={logoutAction}>
             <button type="submit" role="menuitem" className="account-menu-item-button">
-              Выйти
+              {t.logout}
             </button>
           </form>
         </div>

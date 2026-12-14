@@ -10,7 +10,11 @@ import {
   platformName,
   type VisitorEnv,
 } from "@/lib/github/assets";
-import { formatBytes, formatNumber, plural } from "@/lib/github/format";
+import { formatBytes, formatNumber } from "@/lib/github/format";
+import { catalogText } from "@/lib/github/i18n";
+import { useLocale } from "@/components/locale-link";
+import { programsCopy, type ProgramsCopy } from "@/content/pages/programs";
+import type { Locale } from "@/i18n/config";
 import { OsIcon } from "./os-icon";
 
 // The "Скачать" button and the build chooser. The server renders it with a
@@ -26,10 +30,10 @@ const OS_NAMES: Record<NonNullable<VisitorEnv["os"]>, string> = {
   ios: "iOS",
 };
 
-function fileMeta(asset: ReleaseAsset): string {
-  const parts = [formatBytes(asset.size)];
-  if (asset.arch) parts.push(archName(asset.arch));
-  parts.push(`${formatNumber(asset.downloadCount)} ${plural(asset.downloadCount, ["скачивание", "скачивания", "скачиваний"])}`);
+function fileMeta(asset: ReleaseAsset, locale: Locale, copy: ProgramsCopy): string {
+  const parts = [formatBytes(asset.size, locale)];
+  if (asset.arch) parts.push(catalogText(archName(asset.arch), locale));
+  parts.push(`${formatNumber(asset.downloadCount, locale)} ${copy.count.downloads(asset.downloadCount)}`);
   return parts.join(" · ");
 }
 
@@ -46,6 +50,11 @@ export function DownloadPicker({
   sourceZipUrl: string;
   sourceTarUrl: string;
 }) {
+  const locale = useLocale();
+  const copy = programsCopy(locale);
+  const t = copy.picker;
+  const label = (asset: ReleaseAsset) => catalogText(asset.label, locale);
+  const note = (asset: ReleaseAsset) => catalogText(asset.note, locale);
   const [env, setEnv] = useState<VisitorEnv | null>(null);
   const listId = useId();
 
@@ -67,7 +76,7 @@ export function DownloadPicker({
 
   const groups = [
     ...PLATFORM_ORDER.map((p) => ({ key: p, title: platformName(p), platform: p, items: programs.filter((a) => a.platform === p) })),
-    { key: "any", title: "Другие сборки", platform: null, items: programs.filter((a) => a.platform === null) },
+    { key: "any", title: t.otherBuilds, platform: null, items: programs.filter((a) => a.platform === null) },
   ].filter((g) => g.items.length > 0);
 
   return (
@@ -76,31 +85,31 @@ export function DownloadPicker({
         <a
           className="button download-primary"
           href={primary.url}
-          aria-label={`Скачать ${programName} ${version}: ${primary.label}, ${formatBytes(primary.size)}`}
+          aria-label={t.downloadLabel(programName, version, label(primary), formatBytes(primary.size, locale))}
         >
           {primary.platform && <OsIcon platform={primary.platform} size={18} />}
           <span>
-            Скачать
+            {t.download}
             <small>
-              {primary.label.replace(/^(Windows|Android|macOS|Linux) — /, "")} · {formatBytes(primary.size)}
+              {label(primary).replace(/^(Windows|Android|macOS|Linux) — /, "")} · {formatBytes(primary.size, locale)}
             </small>
           </span>
         </a>
       ) : (
-        <p className="programs-muted download-none">В этом релизе нет готовых сборок — только исходный код.</p>
+        <p className="programs-muted download-none">{t.noBuilds}</p>
       )}
 
       <p className="download-hint" aria-live="polite">
         {recommended && osName
-          ? `Рекомендуем для ${osName}${env?.arch ? ` (${archName(env.arch)})` : ""}.`
+          ? t.recommendFor(osName, env?.arch ? catalogText(archName(env.arch), locale) : "")
           : env && osName && programs.length > 0
-            ? `Сборки для ${osName} нет — выберите подходящую ниже.`
+            ? t.noBuildFor(osName)
             : null}
       </p>
 
       <details className="download-choices">
         <summary aria-controls={listId}>
-          Все файлы версии {version}
+          {t.allFiles(version)}
           <span className="programs-muted"> ({programs.length + extras.length + 2})</span>
         </summary>
         <div id={listId} className="download-groups">
@@ -115,44 +124,44 @@ export function DownloadPicker({
                   <li key={asset.id} className={asset === recommended ? "is-recommended" : undefined}>
                     <a href={asset.url}>
                       <span className="download-label">
-                        {asset.label}
-                        {asset === recommended && <em> — рекомендуем</em>}
+                        {label(asset)}
+                        {asset === recommended && <em>{t.recommended}</em>}
                       </span>
                       <span className="download-file">{asset.name}</span>
-                      <span className="programs-muted">{fileMeta(asset)}</span>
+                      <span className="programs-muted">{fileMeta(asset, locale, copy)}</span>
                     </a>
-                    {asset.note && <p className="download-note">{asset.note}</p>}
+                    {asset.note && <p className="download-note">{note(asset)}</p>}
                   </li>
                 ))}
               </ul>
             </section>
           ))}
           {extras.length > 0 && (
-            <section aria-label="Дополнительные файлы">
-              <h4>Дополнительные файлы</h4>
+            <section aria-label={t.extras}>
+              <h4>{t.extras}</h4>
               <ul>
                 {extras.map((asset) => (
                   <li key={asset.id}>
                     <a href={asset.url}>
-                      <span className="download-label">{asset.label}</span>
+                      <span className="download-label">{label(asset)}</span>
                       <span className="download-file">{asset.name}</span>
-                      <span className="programs-muted">{fileMeta(asset)}</span>
+                      <span className="programs-muted">{fileMeta(asset, locale, copy)}</span>
                     </a>
-                    {asset.note && <p className="download-note">{asset.note}</p>}
+                    {asset.note && <p className="download-note">{note(asset)}</p>}
                   </li>
                 ))}
               </ul>
             </section>
           )}
-          <section aria-label="Исходный код">
-            <h4>Исходный код</h4>
-            <p className="download-note">Архивы, которые GitHub создаёт автоматически. Это код проекта, а не готовая программа.</p>
+          <section aria-label={t.source}>
+            <h4>{t.source}</h4>
+            <p className="download-note">{t.sourceNote}</p>
             <ul className="download-source">
               <li>
-                <a href={sourceZipUrl}>Исходный код (.zip)</a>
+                <a href={sourceZipUrl}>{t.sourceZip}</a>
               </li>
               <li>
-                <a href={sourceTarUrl}>Исходный код (.tar.gz)</a>
+                <a href={sourceTarUrl}>{t.sourceTar}</a>
               </li>
             </ul>
           </section>

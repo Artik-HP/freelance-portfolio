@@ -1,7 +1,10 @@
 "use client";
 import { useState } from "react";
+import { useLocale } from "@/components/locale-link";
+import { orderCopy } from "@/content/pages/order";
 
 export default function CopyEmailButton({ email }: { email: string }) {
+  const t = orderCopy[useLocale()].copyEmail;
   const [message, setMessage] = useState("");
   return (
     <>
@@ -10,13 +13,13 @@ export default function CopyEmailButton({ email }: { email: string }) {
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(email);
-            setMessage("Адрес скопирован");
+            setMessage(t.done);
           } catch {
-            setMessage("Не удалось скопировать. Выделите адрес вручную.");
+            setMessage(t.failed);
           }
         }}
       >
-        Скопировать email
+        {t.button}
       </button>
       <p role="status">{message}</p>
     </>

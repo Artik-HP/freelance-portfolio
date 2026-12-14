@@ -1,6 +1,12 @@
 // Демо-магазин косметики "Lumora" — вымышленный бренд для демонстрации
 // каталога интернет-магазина (см. /shop). Не связан с реальными брендами,
 // товарами или ценами; цены и объёмы — иллюстративные.
+//
+// Тексты здесь — русские оригиналы. Украинские и английские лежат в
+// shop-i18n.ts (бренд, категории, интерфейс) и shop-catalog-i18n.ts (товары);
+// страницы берут данные через shop-locale.ts. Этот файл намеренно без импортов:
+// scripts/shop-art читает его прямо через Node, а Node не знает алиасов «@/».
+
 
 export type ShopCategorySlug =
   | "face-care"
@@ -19,6 +25,8 @@ export interface ShopCategory {
   description: string;
 }
 
+export type ShopBadge = "new" | "bestseller";
+
 export interface ShopProduct {
   slug: string;
   name: string;
@@ -28,7 +36,8 @@ export interface ShopProduct {
   /** Hue (0–360) of the product's picture — must match scripts/shop-art/specs.mjs
    *  (the picture generator checks it), so the card's glow matches its image. */
   hue: number;
-  badge?: "Новинка" | "Бестселлер";
+  /** A key, not a label: the label is shopCopy[locale].badges[badge]. */
+  badge?: ShopBadge;
   shortDescription: string;
   description: string;
   highlights: string[];
@@ -118,7 +127,7 @@ export const shopProducts: ShopProduct[] = [
     price: 420,
     volume: "50 мл",
     hue: 222,
-    badge: "Бестселлер",
+    badge: "bestseller",
     shortDescription: "Лёгкий крем с гиалуроновой кислотой для сухой и обезвоженной кожи.",
     description:
       "Кремовая текстура быстро впитывается и оставляет на коже тонкую «дышащую» плёнку. Формула держится на трёх молекулярных весах гиалуроновой кислоты — так увлажнение работает и на поверхности, и в более глубоких слоях кожи.",
@@ -133,7 +142,7 @@ export const shopProducts: ShopProduct[] = [
     price: 650,
     volume: "30 мл",
     hue: 24,
-    badge: "Новинка",
+    badge: "new",
     shortDescription: "Утренняя сыворотка для тусклой кожи и неровного тона.",
     description:
       "Стабилизированный витамин C в сочетании с феруловой кислотой — формула, придуманная так, будто она защищает кожу от внешней среды в течение дня и постепенно выравнивает тон лица.",
@@ -192,7 +201,7 @@ export const shopProducts: ShopProduct[] = [
     price: 480,
     volume: "200 мл",
     hue: 22,
-    badge: "Бестселлер",
+    badge: "bestseller",
     shortDescription: "Плотное крем-масло с маслом ши для очень сухой кожи тела.",
     description:
       "Баттер плавится при контакте с кожей и оставляет плотную защитную плёнку — придуман для холодного сезона и для кожи, которой обычного лосьона не хватает.",
@@ -265,7 +274,7 @@ export const shopProducts: ShopProduct[] = [
     price: 340,
     volume: "250 мл",
     hue: 250,
-    badge: "Бестселлер",
+    badge: "bestseller",
     shortDescription: "Шампунь для тонких волос без утяжеляющих силиконов.",
     description:
       "Формула без «тяжёлых» силиконов задумана так, чтобы не склеивать волосы у корней — после мытья волосы должны выглядеть более пышными, а не просто чистыми.",
@@ -338,7 +347,7 @@ export const shopProducts: ShopProduct[] = [
     price: 480,
     volume: "30 мл",
     hue: 18,
-    badge: "Бестселлер",
+    badge: "bestseller",
     shortDescription: "Тональный крем с лёгким покрытием, который не забивается в поры.",
     description:
       "Полупрозрачная текстура задумана так, будто выравнивает тон, но не превращается в «маску» — поры и лёгкие неровности остаются видны, но выглядят гораздо мягче.",
@@ -381,7 +390,7 @@ export const shopProducts: ShopProduct[] = [
     price: 540,
     volume: "9 оттенков",
     hue: 8,
-    badge: "Новинка",
+    badge: "new",
     shortDescription: "Палетка из 9 тёплых оттенков — от бежевого до глубокого бордового.",
     description:
       "Матовые и сатиновые тени в одной палитре: светлые оттенки — для базы и хайлайта века, тёмные — для растушёвки складки и лёгкой стрелки без подводки.",
@@ -426,7 +435,7 @@ export const shopProducts: ShopProduct[] = [
     price: 990,
     volume: "50 мл",
     hue: 235,
-    badge: "Бестселлер",
+    badge: "bestseller",
     shortDescription: "Плотный восточный аромат с янтарём и пряностями для вечера.",
     description:
       "Восточная композиция с янтарём, ванилью и лёгкой пряностью задумана «вечерней» — держится, по легенде бренда, несколько часов и оставляет плотный шлейф.",
@@ -455,7 +464,7 @@ export const shopProducts: ShopProduct[] = [
     price: 260,
     volume: "8 г",
     hue: 352,
-    badge: "Новинка",
+    badge: "new",
     shortDescription: "Твёрдые духи в мини-формате — наносятся пальцем, помещаются в карман.",
     description:
       "Восковая база тает от тепла кожи — компактную баночку задумали как аромат «с собой»: в сумку, в карман, чтобы освежить запястья без флакона.",
@@ -500,7 +509,7 @@ export const shopProducts: ShopProduct[] = [
     price: 890,
     volume: "3 предмета",
     hue: 140,
-    badge: "Новинка",
+    badge: "new",
     shortDescription: "Скраб, крем-масло для тела и ароматическая свеча в подарочной коробке.",
     description:
       "Набор задуман как «вечер дома»: скраб для душа, крем-масло для тела после него и свеча, чтобы завершить ритуал — упакован в коробку без дополнительной подарочной обёртки.",
@@ -552,22 +561,6 @@ export const shopProducts: ShopProduct[] = [
   },
 ];
 
-export function getShopCategory(slug: string): ShopCategory | undefined {
-  return shopCategories.find((c) => c.slug === slug);
-}
-
-export function getShopProduct(slug: string): ShopProduct | undefined {
-  return shopProducts.find((p) => p.slug === slug);
-}
-
-export function getProductsByCategory(category: ShopCategorySlug): ShopProduct[] {
-  return shopProducts.filter((p) => p.category === category);
-}
-
-export function formatPrice(price: number): string {
-  return `${price.toLocaleString("ru-RU")} ₴`;
-}
-
 // ---------------------------------------------------------------- pictures
 // Every picture is a 3D render made by scripts/shop-art (`npm run shop-art`);
 // the files live in public/shop-art. There are no photographs: the products
@@ -582,41 +575,12 @@ export interface ShopImage {
   label: string;
 }
 
-const ART = "/shop-art";
-export const shopHeroImage: ShopImage = {
-  src: `${ART}/hero.webp`,
-  width: 1250,
-  height: 1000,
-  alt: "Три подиума с продуктами Lumora на фоне арки: лосьон для рук, духи «Полночный янтарь» и маска для волос",
-  label: "Витрина",
-};
+/** Where public/shop-art is served from; the pictures are built in shop-locale.ts. */
+export const SHOP_ART = "/shop-art";
 
-export function getCategoryImage(category: ShopCategory): ShopImage {
-  return {
-    src: `${ART}/categories/${category.slug}.webp`,
-    width: 1200,
-    height: 900,
-    alt: `${category.title}: продукты Lumora на подиуме`,
-    label: category.shortTitle,
-  };
-}
-
-// The three shots of every product (see scripts/shop-art/main.js, VIEWS).
-// A gift set's third shot is taken from above rather than beside a carton.
-export function getProductImages(product: Pick<ShopProduct, "slug" | "name" | "category">): ShopImage[] {
-  const isSet = product.category === "gifts";
-  const views = [
-    { label: "Общий вид", alt: "общий вид" },
-    { label: "Крупный план", alt: "крупный план" },
-    isSet ? { label: "Сверху", alt: "вид сверху" } : { label: "С коробкой", alt: "рядом с картонной коробкой" },
-  ];
-  return views.map((v, i) => ({
-    src: `${ART}/products/${product.slug}-${i + 1}.webp`,
-    width: 1000,
-    height: 1250,
-    alt: `${product.name} — ${v.alt} (3D-иллюстрация)`,
-    label: v.label,
-  }));
+/** Bestsellers first, then new arrivals, then the rest ("popular" order). */
+export function badgeRank(p: Pick<ShopProduct, "badge">): number {
+  return p.badge === "bestseller" ? 0 : p.badge === "new" ? 1 : 2;
 }
 
 // ---------------------------------------------------------- recommendations
@@ -642,7 +606,7 @@ const COMPLEMENTS: Record<ShopCategorySlug, ShopCategorySlug[]> = {
  * exception — nobody puts a second set next to the first — so it keeps a single
  * alternative and gives the rest of the row to the products it is built from.
  */
-function sameCategorySlots(product: ShopProduct, limit: number): number {
+function sameCategorySlots(product: Pick<ShopProduct, "category">, limit: number): number {
   return product.category === "gifts" ? 1 : Math.ceil(limit / 2);
 }
 
@@ -652,13 +616,13 @@ function sameCategorySlots(product: ShopProduct, limit: number): number {
  * before the rest), then — if there still aren't enough — whatever is left of
  * the category. Never the product itself, never a duplicate.
  */
-export function getRelatedProducts(product: ShopProduct, limit = 4): ShopProduct[] {
-  const rank = (p: ShopProduct) => (p.badge === "Бестселлер" ? 0 : p.badge === "Новинка" ? 1 : 2);
-  const sameCategory = shopProducts
+export function getRelatedProducts(product: Pick<ShopProduct, "slug" | "category">, limit = 4): ShopProduct[] {
+  const all = shopProducts;
+  const sameCategory = all
     .filter((p) => p.category === product.category && p.slug !== product.slug)
-    .sort((a, b) => rank(a) - rank(b));
+    .sort((a, b) => badgeRank(a) - badgeRank(b));
   const complementary = COMPLEMENTS[product.category].flatMap((c) =>
-    shopProducts.filter((p) => p.category === c).sort((a, b) => rank(a) - rank(b)),
+    all.filter((p) => p.category === c).sort((a, b) => badgeRank(a) - badgeRank(b)),
   );
   const own = Math.max(0, Math.min(limit, sameCategorySlots(product, limit)));
   const seen = new Set<string>();

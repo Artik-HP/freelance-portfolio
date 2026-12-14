@@ -42,8 +42,9 @@ export function OsIcon({ platform, size = 16 }: { platform: Platform; size?: num
   );
 }
 
-export function PlatformList({ platforms }: { platforms: Platform[] }) {
-  if (platforms.length === 0) return <span className="programs-muted">не указана</span>;
+/** `unknown` is the "not specified" text in the page's language. */
+export function PlatformList({ platforms, unknown }: { platforms: Platform[]; unknown: string }) {
+  if (platforms.length === 0) return <span className="programs-muted">{unknown}</span>;
   return (
     <span className="programs-platforms">
       {platforms.map((p) => (

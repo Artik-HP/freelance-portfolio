@@ -291,7 +291,7 @@ test.describe("sync with the GitHub API", () => {
 test.describe("/programs page", () => {
   test("shows cards with direct GitHub download links, or an honest outage notice", async ({ page }) => {
     await page.goto("/programs");
-    await expect(page.getByRole("heading", { level: 1, name: "Программы и проекты" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Мои программы" })).toBeVisible();
     const cards = page.locator(".program-card");
     if ((await cards.count()) === 0) {
       await expect(page.getByRole("heading", { name: "Каталог временно недоступен" })).toBeVisible();
@@ -327,7 +327,7 @@ test.describe("/programs page", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     const first = page.locator(".header nav > *").first();
-    await expect(first).toHaveText("Программы");
+    await expect(first).toHaveText("Мои программы");
     await expect(first).toHaveAttribute("href", "/programs");
     await expect(first).toHaveClass(/nav-programs/);
     await page.goto("/programs");

@@ -10,7 +10,23 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Portfolio rules
 
-- Keep the site in Russian, preserve lang="ru" and the existing root-only hydration handling.
+- Russian is the site's main language; keep the existing root-only hydration handling.
+  Exception, explicitly approved 2026-12-14 (release 2.0.0): the site also exists in
+  Ukrainian and English. Russian stays at the root without a prefix (/projects);
+  Ukrainian is /uk/…, English /en/… (`src/i18n/config.ts`). Every page lives under
+  `src/app/[lang]`; `src/proxy.ts` rewrites unprefixed URLs to /ru/… and redirects
+  /ru/… back to the bare URL. `<html lang>` follows the page's language. Interface
+  strings are in `src/content/i18n`, page texts in `src/content/pages`, and the
+  shared content keeps all three languages side by side (`Record<Locale, …>`) —
+  never let one language say more than another. Internal links go through
+  `@/components/locale-link` so they keep the visitor's language. The owner's name
+  is «Артём Чайковский» (RU), «Артем Чайковський» (UA), «Artem Chaikovskyi» (EN).
+  The AI prompts stay in Russian and are told which language to answer in; the
+  Telegram lead message stays in Russian and names the visitor's language. The
+  Lumora shop pictures keep their Russian package labels in every language.
+  Merged pages redirect permanently (`next.config.ts`): /stack, /tools → /skills;
+  /experience, /now → /about; /contact, /estimate → /order (one page with the tabs
+  #form, #estimate, #contacts).
 - Use the installed Next.js App Router, TypeScript, Tailwind CSS and npm; do not recreate the project.
 - Keep personal details, services and case content in src/content. Never invent experience, clients, reviews or results.
 - Label educational projects as demonstrations. Link only to existing routes.
@@ -24,8 +40,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   dashboard, not in application code.
   Exception, explicitly approved 2026-09-28, scope narrowed 2026-09-28: real user
   accounts and authentication are allowed (Auth.js/NextAuth v5 + Drizzle ORM +
-  Neon Postgres — `src/auth.ts`, `src/db/`, `src/app/login`, `src/app/register`,
-  `src/app/profile`, `src/proxy.ts`) — email+password only (bcrypt-ts hashed),
+  Neon Postgres — `src/auth.ts`, `src/db/`, `src/app/[lang]/login`,
+  `src/app/[lang]/register`, `src/app/[lang]/profile`, `src/proxy.ts`) — email+password only (bcrypt-ts hashed),
   deliberately no Google/GitHub OAuth (dropped by request to avoid needing
   external OAuth-app setup). Sessions are JWT-based, not database-backed (a
   Credentials provider always issues a JWT session regardless of `session.strategy`
@@ -36,9 +52,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   server-side `auth()` call in the root layout; the header reads session state
   client-side.
   Exception, explicitly approved 2026-10-14: a real order form, an AI cost-estimate
-  assistant and demo videos (`src/app/order`, `src/app/estimate`, `src/app/demo`,
-  `src/app/api/estimate/route.ts`, `src/lib/actions/lead.ts`, `src/lib/leads/`,
-  `src/components/lead-form.tsx`, `order-button.tsx`, `estimate-assistant.tsx`).
+  assistant and demo videos (`src/app/[lang]/order` — since 2.0.0 also the assistant, formerly /estimate —
+  `src/app/[lang]/demo`, `src/app/api/estimate/route.ts`, `src/lib/actions/lead.ts`,
+  `src/lib/leads/`, `src/components/lead-form.tsx`, `order-button.tsx`,
+  `estimate-assistant.tsx`, `order-tabs.tsx`).
   A visitor describes a task — by hand, or with the assistant, which asks
   clarifying questions and drafts a brief — ticks a consent box and presses send;
   the request is delivered to the owner through the Telegram Bot API
@@ -53,7 +70,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   for prices in code): the owner prices the brief. The `/demo` videos are scripted scenarios
   on test data (`scripts/demo-video`) and must stay labelled as such until they are
   replaced by real recordings. No payments are handled by this app.
-- The /programs catalog (src/lib/github/, src/app/programs, src/app/api/github/webhook) is
+- The /programs catalog (src/lib/github/, src/app/[lang]/programs, src/app/api/github/webhook) is
   generated from the public GitHub API of the account in src/content/github-catalog.ts:
   never hard-code repositories, versions or download links there. GITHUB_TOKEN and
   GITHUB_WEBHOOK_SECRET are server-only. See docs/github-catalog.md.
