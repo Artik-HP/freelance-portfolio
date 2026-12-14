@@ -46,6 +46,26 @@ export function displayName(repo: Pick<CatalogRepo, "name">, locale: Locale = "r
   return projectForRepo(repo.name, locale)?.name ?? repo.name.replace(/[_]+/g, " ");
 }
 
+/**
+ * Links of the curated project that are not releases (a Telegram bot, a web
+ * version, demo videos), from src/content/portfolio.ts. Nothing for
+ * repositories the site does not describe.
+ */
+export function ProjectLinks({ repoName, locale }: { repoName: string; locale: Locale }) {
+  const actions = projectForRepo(repoName, locale)?.actions ?? [];
+  return actions.map(({ href, label }) =>
+    href.startsWith("/") ? (
+      <Link key={href} href={href}>
+        {label}
+      </Link>
+    ) : (
+      <a key={href} href={href} target="_blank" rel="noopener noreferrer">
+        {label} <span aria-hidden="true">↗</span>
+      </a>
+    ),
+  );
+}
+
 /** The site's own description first (written for visitors), then GitHub's. */
 export function repoDescription(repo: Pick<CatalogRepo, "name" | "description">, locale: Locale = "ru"): string | null {
   return projectForRepo(repo.name, locale)?.description ?? repo.description;
@@ -113,6 +133,7 @@ export function ProgramCard({ repo, locale, copy }: { repo: CatalogRepo; locale:
       )}
 
       <div className="program-actions">
+        <ProjectLinks repoName={repo.name} locale={locale} />
         {current && (
           <Link href={`/programs/${encodeURIComponent(repo.name)}#versions`}>
             {t.allVersions} <span className="programs-muted">({repo.releases.length})</span>

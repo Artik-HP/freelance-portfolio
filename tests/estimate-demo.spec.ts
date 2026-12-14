@@ -385,7 +385,7 @@ test.describe("/demo", () => {
 
     const live = page.locator(".demo-live a");
     await expect(live.nth(0)).toHaveAttribute("href", "/projects#ai-agent-artik");
-    await expect(live.nth(1)).toHaveAttribute("href", "https://t.me/ai_artik_bot");
+    await expect(live.nth(1)).toHaveAttribute("href", "https://t.me/agent_artik_bot");
     for (const i of [0, 1]) await expect(live.nth(i)).toHaveAttribute("rel", /noopener/);
   });
 
@@ -480,7 +480,7 @@ test.describe("server skills: VPS, tunnels, subdomains, Cloudflare, OVHcloud", (
 
   test("/skills: the matrix has a column for it and one dot for OVHcloud", async ({ page }) => {
     await page.goto("/skills");
-    await expect(page.locator(".skill-matrix thead th")).toHaveText(["Навык", "Сайт", "StoreFlow", "RingShift", "Репетиция", "AI_Agent", "AI_BOT", "PulseDesk", "Практика"]);
+    await expect(page.locator(".skill-matrix thead th")).toHaveText(["Навык", "Сайт", "StoreFlow", "RingShift", "Репетиция", "AI_Agent", "Искра", "PulseDesk", "Практика"]);
     const row = page.locator(".skill-matrix tbody tr").filter({ has: page.getByRole("rowheader", { name: "OVHcloud" }) });
     await expect(row.locator(".skill-dot")).toHaveCount(1);
     await expect(row.locator(".skill-dot")).toHaveAttribute("aria-label", /заявлено владельцем/);

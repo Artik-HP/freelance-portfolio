@@ -43,8 +43,8 @@ const projects: Record<ProjectId, Omit<SkillProject, "title" | "short" | "stack"
     packages: ["telegraf", "express", "pg", "exceljs", "xlsx", "yaml", "cheerio", "dotenv", "eslint", "nodemon"],
   },
   aibot: {
-    title: { ru: "AI_BOT", uk: "AI_BOT", en: "AI_BOT" },
-    short: { ru: "AI_BOT", uk: "AI_BOT", en: "AI_BOT" },
+    title: { ru: "Искра для идей", uk: "Іскра для ідей", en: "Iskra for Ideas" },
+    short: { ru: "Искра", uk: "Іскра", en: "Iskra" },
     url: "https://github.com/Artik-HP/AI_BOT",
     stack: { ru: "Node.js · Telegram · OpenRouter", uk: "Node.js · Telegram · OpenRouter", en: "Node.js · Telegram · OpenRouter" },
     packages: ["node-telegram-bot-api", "telegram (GramJS)", "express 5", "axios", "@neondatabase/serverless", "@vercel/speed-insights", "dotenv"],

@@ -3,7 +3,7 @@ import Link from "@/components/locale-link";
 import { notFound } from "next/navigation";
 import { Header, Footer } from "@/components/header";
 import { DownloadPicker } from "@/components/programs/download-picker";
-import { displayName, ReleaseBadge, RepoMark, repoDescription, StatusBadge } from "@/components/programs/program-card";
+import { displayName, ProjectLinks, ReleaseBadge, RepoMark, repoDescription, StatusBadge } from "@/components/programs/program-card";
 import { PlatformList } from "@/components/programs/os-icon";
 import { archName } from "@/lib/github/assets";
 import { getCatalog, loadCatalog } from "@/lib/github/catalog";
@@ -235,6 +235,7 @@ export default async function ProgramPage({ params }: PageProps<"/[lang]/program
                 <p className="program-no-releases">{c.noReleases}</p>
               )}
               <p className="program-actions">
+                <ProjectLinks repoName={repo.name} locale={locale} />
                 <a href={repo.url} target="_blank" rel="noopener noreferrer">
                   {t.sourceOnGithub} <span aria-hidden="true">↗</span>
                 </a>

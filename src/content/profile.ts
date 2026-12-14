@@ -498,16 +498,16 @@ export const externalProjects: Record<Locale, ExternalProject[]> = {
       description:
         "Персональный AI-агент на Node.js, не демонстрация для портфолио. Работает как консольный ассистент, Telegram-бот и веб-интерфейс: роли для обычных, учебных и архитектурных задач, память по чатам в PostgreSQL, поиск и анализ веб-страниц, работа с Excel/CSV — от заказа поставщику до перемещений и отчётов. Для круглосуточного запуска подготовлен PM2-конфиг.",
       tags: ["Node.js", "Telegram-бот", "PostgreSQL"],
-      telegram: { handle: "@ai_artik_bot", url: "https://t.me/ai_artik_bot" },
+      telegram: { handle: "@agent_artik_bot", url: "https://t.me/agent_artik_bot" },
       cover: "agent",
     },
     {
-      title: "AI_BOT",
+      title: "Искра для идей",
       url: "https://github.com/Artik-HP/AI_BOT",
       description:
         "Telegram-бот на Node.js для совместного поиска и развития идей. Генерирует варианты с программно выбранной «искрой», ведёт личный банк идей, поддерживает мозговой штурм и творческие приёмы; сохраняет обычный AI-чат с голосом, фото, памятью, userbot и ассистентом черновиков с подтверждением отправки. В проекте также есть закрытый доступ, PostgreSQL-учёт пользователей и AI-лаборатория; модели подключаются через OpenRouter.",
       tags: ["Node.js", "Telegram Bot API", "OpenRouter"],
-      telegram: { handle: "@chat_artik_bot", url: "https://t.me/chat_artik_bot" },
+      telegram: { handle: "@iskra_artik_bot", url: "https://t.me/iskra_artik_bot" },
       cover: "chat",
     },
     {
@@ -526,16 +526,16 @@ export const externalProjects: Record<Locale, ExternalProject[]> = {
       description:
         "Персональний AI-агент на Node.js, не демонстрація для портфоліо. Працює як консольний асистент, Telegram-бот і веб-інтерфейс: ролі для звичайних, навчальних і архітектурних задач, пам’ять за чатами в PostgreSQL, пошук і аналіз вебсторінок, робота з Excel/CSV — від замовлення постачальнику до переміщень і звітів. Для цілодобового запуску підготовлено PM2-конфіг.",
       tags: ["Node.js", "Telegram-бот", "PostgreSQL"],
-      telegram: { handle: "@ai_artik_bot", url: "https://t.me/ai_artik_bot" },
+      telegram: { handle: "@agent_artik_bot", url: "https://t.me/agent_artik_bot" },
       cover: "agent",
     },
     {
-      title: "AI_BOT",
+      title: "Іскра для ідей",
       url: "https://github.com/Artik-HP/AI_BOT",
       description:
         "Telegram-бот на Node.js для спільного пошуку й розвитку ідей. Генерує варіанти з програмно вибраною «іскрою», веде особистий банк ідей, підтримує мозковий штурм і творчі прийоми; зберігає звичайний AI-чат із голосом, фото, пам’яттю, userbot і асистентом чернеток із підтвердженням надсилання. У проєкті також є закритий доступ, облік користувачів у PostgreSQL і AI-лабораторія; моделі підключаються через OpenRouter.",
       tags: ["Node.js", "Telegram Bot API", "OpenRouter"],
-      telegram: { handle: "@chat_artik_bot", url: "https://t.me/chat_artik_bot" },
+      telegram: { handle: "@iskra_artik_bot", url: "https://t.me/iskra_artik_bot" },
       cover: "chat",
     },
     {
@@ -554,16 +554,16 @@ export const externalProjects: Record<Locale, ExternalProject[]> = {
       description:
         "A personal AI agent on Node.js, not a portfolio demo. It works as a console assistant, a Telegram bot and a web interface: roles for everyday, study and architecture tasks, per-chat memory in PostgreSQL, web page search and analysis, Excel/CSV work — from supplier orders to transfers and reports. A PM2 config is prepared for running it around the clock.",
       tags: ["Node.js", "Telegram bot", "PostgreSQL"],
-      telegram: { handle: "@ai_artik_bot", url: "https://t.me/ai_artik_bot" },
+      telegram: { handle: "@agent_artik_bot", url: "https://t.me/agent_artik_bot" },
       cover: "agent",
     },
     {
-      title: "AI_BOT",
+      title: "Iskra for Ideas",
       url: "https://github.com/Artik-HP/AI_BOT",
       description:
         "A Node.js Telegram bot for finding and developing ideas together. It generates options with a programmatically chosen “spark”, keeps a personal idea bank, supports brainstorming and creative techniques, and keeps a regular AI chat with voice, photos, memory, a userbot and a draft assistant that asks before sending. The project also has restricted access, user records in PostgreSQL and an AI lab; models are connected through OpenRouter.",
       tags: ["Node.js", "Telegram Bot API", "OpenRouter"],
-      telegram: { handle: "@chat_artik_bot", url: "https://t.me/chat_artik_bot" },
+      telegram: { handle: "@iskra_artik_bot", url: "https://t.me/iskra_artik_bot" },
       cover: "chat",
     },
     {

@@ -89,7 +89,7 @@ const base: ProjectBase[] = [
     group: "bots",
     stack: ["Node.js", "Telegram Bot API", "OpenRouter", "PostgreSQL"],
     repo: "AI_BOT",
-    actionHrefs: ["https://t.me/chat_artik_bot"],
+    actionHrefs: ["https://t.me/iskra_artik_bot"],
   },
   {
     slug: "ai-agent-artik",
@@ -99,7 +99,7 @@ const base: ProjectBase[] = [
     // agent.orfexa.com is the owner's own deployment of this agent's web
     // interface (confirmed by the owner, 2026-12-14). It sits behind a
     // Cloudflare bot check, so its pages were not read for this description.
-    actionHrefs: ["https://agent.orfexa.com/", "https://t.me/ai_artik_bot", "/demo"],
+    actionHrefs: ["https://agent.orfexa.com/", "https://t.me/agent_artik_bot", "/demo"],
   },
   {
     slug: "pulsedesk",
@@ -174,14 +174,14 @@ const text: Record<Locale, Record<string, ProjectText>> = {
       access: "Android 7.0+. Тестовая APK. Для знакомства откройте «Готовые сценарии» и выберите автономный формат. Он работает без аккаунта и сети.",
     },
     "ai-bot": {
-      name: "AI_BOT",
+      name: "Искра для идей",
       type: "Творческий помощник · Telegram",
       description: "Помогает развивать идеи, проводить мозговой штурм и сохранять удачные варианты в личный банк идей.",
       highlights: [
         "Подбор идей по теме и формату, работа с текстом, голосом и изображениями.",
         "AI-чат, память и интеграция моделей через OpenRouter.",
       ],
-      actionLabels: ["Открыть @chat_artik_bot"],
+      actionLabels: ["Открыть @iskra_artik_bot"],
       access: "Если бот запросит доступ после /start, запросите его у автора. Публичного демо-пароля нет.",
     },
     "ai-agent-artik": {
@@ -192,7 +192,7 @@ const text: Record<Locale, Record<string, ProjectText>> = {
         "Получает рабочую книгу и возвращает результат в XLSX.",
         "Веб-версия работает на agent.orfexa.com, есть также Telegram и CLI. Для диалогов используется память по чатам.",
       ],
-      actionLabels: ["Открыть веб-версию", "Открыть @ai_artik_bot", "Посмотреть сценарии"],
+      actionLabels: ["Открыть веб-версию", "Открыть @agent_artik_bot", "Посмотреть сценарии"],
       access: "Для знакомства есть ролики на тестовых данных. Если веб-версия или бот запросят доступ, напишите автору.",
     },
     pulsedesk: {
@@ -282,14 +282,14 @@ const text: Record<Locale, Record<string, ProjectText>> = {
       access: "Android 7.0+. Тестовий APK. Для знайомства відкрийте «Готові сценарії» й виберіть автономний формат. Він працює без акаунта й мережі.",
     },
     "ai-bot": {
-      name: "AI_BOT",
+      name: "Іскра для ідей",
       type: "Творчий помічник · Telegram",
       description: "Допомагає розвивати ідеї, проводити мозковий штурм і зберігати вдалі варіанти в особистий банк ідей.",
       highlights: [
         "Добір ідей за темою й форматом, робота з текстом, голосом і зображеннями.",
         "AI-чат, пам’ять та інтеграція моделей через OpenRouter.",
       ],
-      actionLabels: ["Відкрити @chat_artik_bot"],
+      actionLabels: ["Відкрити @iskra_artik_bot"],
       access: "Якщо бот попросить доступ після /start, попросіть його в автора. Публічного демо-пароля немає.",
     },
     "ai-agent-artik": {
@@ -300,7 +300,7 @@ const text: Record<Locale, Record<string, ProjectText>> = {
         "Отримує робочу книгу й повертає результат у XLSX.",
         "Веб-версія працює на agent.orfexa.com, є також Telegram і CLI. Для діалогів використовується пам’ять за чатами.",
       ],
-      actionLabels: ["Відкрити веб-версію", "Відкрити @ai_artik_bot", "Переглянути сценарії"],
+      actionLabels: ["Відкрити веб-версію", "Відкрити @agent_artik_bot", "Переглянути сценарії"],
       access: "Для знайомства є ролики на тестових даних. Якщо веб-версія чи бот попросять доступ, напишіть автору.",
     },
     pulsedesk: {
@@ -390,14 +390,14 @@ const text: Record<Locale, Record<string, ProjectText>> = {
       access: "Android 7.0+. Test APK. To try it, open “Ready scenarios” and pick the offline format. It works without an account or network.",
     },
     "ai-bot": {
-      name: "AI_BOT",
+      name: "Iskra for Ideas",
       type: "Creative assistant · Telegram",
       description: "Helps develop ideas, run brainstorming sessions and save good options to a personal idea bank.",
       highlights: [
         "Ideas picked by topic and format, working with text, voice and images.",
         "AI chat, memory and models connected through OpenRouter.",
       ],
-      actionLabels: ["Open @chat_artik_bot"],
+      actionLabels: ["Open @iskra_artik_bot"],
       access: "If the bot asks for access after /start, request it from the author. There is no public demo password.",
     },
     "ai-agent-artik": {
@@ -408,7 +408,7 @@ const text: Record<Locale, Record<string, ProjectText>> = {
         "Takes a workbook and returns the result as XLSX.",
         "The web version runs at agent.orfexa.com; there is also Telegram and a CLI. Conversations use per-chat memory.",
       ],
-      actionLabels: ["Open the web version", "Open @ai_artik_bot", "Watch the scenarios"],
+      actionLabels: ["Open the web version", "Open @agent_artik_bot", "Watch the scenarios"],
       access: "There are videos on test data to get acquainted. If the web version or the bot asks for access, write to the author.",
     },
     pulsedesk: {

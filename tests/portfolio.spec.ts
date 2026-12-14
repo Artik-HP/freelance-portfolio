@@ -50,7 +50,7 @@ test("the project catalog connects installable apps, Telegram and the skills pro
   await expect(promptforge.getByRole("link", { name: /^Все версии/ })).toHaveAttribute("href", "/programs/PromptForge-AI#versions");
   await expect(page.locator("#perestanovshchik").getByText(/^Что нового в \d/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Все проекты на GitHub" })).toHaveAttribute("href", "https://github.com/Artik-HP?tab=repositories");
-  await expect(page.getByRole("link", { name: "Открыть @chat_artik_bot" })).toHaveAttribute("href", "https://t.me/chat_artik_bot");
+  await expect(page.getByRole("link", { name: "Открыть @iskra_artik_bot" })).toHaveAttribute("href", "https://t.me/iskra_artik_bot");
   await page.getByRole("navigation", { name: "Основная навигация" }).getByRole("link", { name: "Навыки" }).click();
   const filters = page.locator(".skills-page");
   await filters.getByRole("button", { name: /^Windows и Android/ }).click();
