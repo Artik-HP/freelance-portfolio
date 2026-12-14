@@ -505,11 +505,11 @@ Header (src/components/header.tsx) переведён в клиентский к
 - Кнопка **«Все проекты на GitHub»** (`https://github.com/Artik-HP?tab=repositories`, новая вкладка) — в конце `/projects` и в шапке блока «Избранные проекты» на главной. Адрес вынесен в `githubRepositoriesUrl` в `src/content/portfolio.ts`; `/code` использует ту же константу.
 - База знаний AI-чата и разрешённые им ссылки строятся из `portfolioProjects`, поэтому обновились сами. Матрица `/skills` не менялась: для новых проектов в ней нужны подтверждённые примеры навыков. Ожидания загрузок в `tests/portfolio.spec.ts` обновлены.
 
-## 2026-12-14 — новые ссылки на ботов, AI_BOT → «Искра для идей»
+## 2026-12-14 — v2.1.0: новые ссылки на ботов, AI_BOT → «Искра для идей»
 
 - По просьбе владельца бот из репозитория `AI_BOT` теперь называется **«Искра для идей»** (UA «Іскра для ідей», EN «Iskra for Ideas») на `/projects`, `/programs`, `/skills` и в плитках проектов. Имя репозитория не менялось: по нему каталог находит релизы.
 - Telegram-ссылки заменены (подтверждено владельцем): @chat_artik_bot → **@iskra_artik_bot**, @ai_artik_bot → **@agent_artik_bot**. Старых адресов на сайте больше нет.
 - Каталог `/programs` (карточка и страница программы) теперь показывает ссылки проекта из `src/content/portfolio.ts`, которые не являются релизами: компонент `ProjectLinks` в `program-card.tsx`. У AI Agent Artik это веб-версия agent.orfexa.com, @agent_artik_bot и ролики, у «Искры» — @iskra_artik_bot. Заодно в каталоге появились ссылки Orfexa («Форма брифа», «Резюме»). Внешние ссылки открываются в новой вкладке.
 - Ожидания в `tests/portfolio.spec.ts` и `tests/estimate-demo.spec.ts` обновлены.
 
-Проверено: `npm run lint`, `npm run typecheck`, `npm run build` — чисто; production-сборка: адреса и подписи кнопок на `/programs`, `/en/programs`, `/uk/programs/AI_BOT`, `/programs/AI_Agent_Artik`, `/projects`, `/uk/projects`. Не проверено: Playwright не прогонялся; работают ли сами боты @iskra_artik_bot и @agent_artik_bot.
+Проверено: `npm run lint`, `npm run typecheck`, `npm run build` — чисто; Playwright 347/347; production-сборка: адреса и подписи кнопок на `/programs`, `/en/programs`, `/uk/programs/AI_BOT`, `/programs/AI_Agent_Artik`, `/projects`, `/uk/projects`. Не проверено: работают ли сами боты @iskra_artik_bot и @agent_artik_bot.
