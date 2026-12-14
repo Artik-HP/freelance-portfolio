@@ -537,7 +537,7 @@ test.describe("pages that point to the new ones", () => {
     await page.goto("/");
     const labels = await page.locator(".header nav > *").allInnerTexts();
     expect(labels.map((l) => l.trim()).filter(Boolean).slice(0, 8)).toEqual(
-      expect.arrayContaining(["Проекты", "О себе", "Навыки", "AI Lab", "Резюме", "Магазин (демо)", "Обсудить проект ↗"]),
+      expect.arrayContaining(["Программы", "О себе", "Навыки", "AI Lab", "Резюме", "Магазин (демо)", "Обсудить проект ↗"]),
     );
   });
 

@@ -278,18 +278,20 @@ h3 {
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px 30px;
+  /* 18px, not 30: the filled "Программы" button needs the room to keep the
+     menu on one row at 1440px (tests/resilience.spec.ts). */
+  gap: 10px 18px;
   font-size: 14px;
 }
 .header nav > * {
   white-space: nowrap;
 }
-.header nav a:not(.nav-contact):not(.nav-resume):not(.nav-shop) {
+.header nav a:not(.nav-contact):not(.nav-resume):not(.nav-shop):not(.nav-programs) {
   position: relative;
   padding-bottom: 4px;
   transition: color 0.2s ease, transform 0.2s ease;
 }
-.header nav a:not(.nav-contact):not(.nav-resume):not(.nav-shop)::after {
+.header nav a:not(.nav-contact):not(.nav-resume):not(.nav-shop):not(.nav-programs)::after {
   content: "";
   position: absolute;
   left: 0;
@@ -300,15 +302,15 @@ h3 {
   background: linear-gradient(135deg, var(--blue), var(--violet));
   transition: right 0.25s ease;
 }
-.header nav a:not(.nav-contact):not(.nav-resume):not(.nav-shop):hover {
+.header nav a:not(.nav-contact):not(.nav-resume):not(.nav-shop):not(.nav-programs):hover {
   color: var(--blue);
   transform: translateY(-1px);
 }
-.header nav a:not(.nav-contact):not(.nav-resume):not(.nav-shop):hover::after,
-.header nav a:not(.nav-resume):not(.nav-shop)[aria-current="page"]::after {
+.header nav a:not(.nav-contact):not(.nav-resume):not(.nav-shop):not(.nav-programs):hover::after,
+.header nav a:not(.nav-resume):not(.nav-shop):not(.nav-programs)[aria-current="page"]::after {
   right: 0;
 }
-.header nav a:not(.nav-resume):not(.nav-shop)[aria-current="page"] {
+.header nav a:not(.nav-resume):not(.nav-shop):not(.nav-programs)[aria-current="page"] {
   color: var(--blue);
 }
 .nav-contact {
@@ -408,6 +410,81 @@ h3 {
   .nav-resume,
   .nav-resume::after {
     animation: none;
+  }
+}
+/* "Программы" — the catalog of downloadable programs (/programs). The only
+   filled button in the header, in the site's main blue→violet gradient, so it
+   reads as the primary action next to the outlined pills. */
+.nav-programs {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 18px 10px 14px;
+  border-radius: var(--r-full);
+  background: linear-gradient(120deg, var(--blue), var(--violet) 50%, var(--blue));
+  background-size: 200% 100%;
+  background-position: 0% 0;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--blue) 70%, transparent),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  transition: background-position 0.6s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease, filter 0.2s ease;
+}
+.nav-programs::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: nav-programs-sweep 5s ease-in-out 0.8s infinite;
+  pointer-events: none;
+}
+@keyframes nav-programs-sweep {
+  0%,
+  62% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+.nav-programs svg {
+  flex: 0 0 auto;
+}
+.nav-programs:hover {
+  background-position: 100% 0;
+  filter: brightness(1.08);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 14px 30px -10px color-mix(in srgb, var(--violet) 75%, transparent),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+.nav-programs:active {
+  transform: translateY(0) scale(0.97);
+}
+.nav-programs:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.nav-programs[aria-current="page"] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--violet) 55%, transparent),
+    0 8px 24px -8px color-mix(in srgb, var(--blue) 70%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-programs::after {
+    animation: none;
+  }
+  .nav-programs,
+  .nav-programs:hover,
+  .nav-programs:active {
+    transition: none;
+    transform: none;
   }
 }
 /* "Магазин (демо)" — тот же приём, что у .nav-resume, свой акцент. */
@@ -3630,12 +3707,14 @@ body > main {
   .nav-contact {
     padding: 7px 9px;
   }
+  .nav-programs,
   .nav-resume,
   .nav-shop {
     padding: 8px 13px 8px 11px;
     font-size: 13px;
     gap: 6px;
   }
+  .nav-programs svg,
   .nav-resume svg,
   .nav-shop svg {
     width: 16px;

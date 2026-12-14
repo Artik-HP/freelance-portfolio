@@ -323,6 +323,17 @@ test.describe("/programs page", () => {
     await expect(page.locator(".release-entry").first().locator(".release-badge")).toBeVisible();
   });
 
+  test("the header leads with a highlighted catalog button", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const first = page.locator(".header nav > *").first();
+    await expect(first).toHaveText("Программы");
+    await expect(first).toHaveAttribute("href", "/programs");
+    await expect(first).toHaveClass(/nav-programs/);
+    await page.goto("/programs");
+    await expect(page.locator(".header .nav-programs")).toHaveAttribute("aria-current", "page");
+  });
+
   test("an unknown repository is a 404", async ({ page }) => {
     const res = await page.goto("/programs/definitely-not-a-repo-name-42");
     expect(res?.status()).toBe(404);

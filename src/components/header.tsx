@@ -61,7 +61,16 @@ export function Header() {
         <span> / </span>ПОРТФОЛИО
       </Link>
       <nav aria-label="Основная навигация">
-        <NavLink href="/projects">Проекты</NavLink>
+        {/* The programs catalog is the header's one filled button: the first
+            thing in the menu. /projects stays reachable from the home page,
+            the footer, the command palette and the catalog itself. */}
+        <NavLink href="/programs" className="nav-programs">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+            <path d="M12 4v10m0 0-4-4m4 4 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M5 15.5v2A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          Программы
+        </NavLink>
         <NavLink href="/about">О себе</NavLink>
         <NavLink href="/skills">Навыки</NavLink>
         <NavLink href="/ai-lab" translate="no">
