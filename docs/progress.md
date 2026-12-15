@@ -513,3 +513,11 @@ Header (src/components/header.tsx) переведён в клиентский к
 - Ожидания в `tests/portfolio.spec.ts` и `tests/estimate-demo.spec.ts` обновлены.
 
 Проверено: `npm run lint`, `npm run typecheck`, `npm run build` — чисто; Playwright 347/347; production-сборка: адреса и подписи кнопок на `/programs`, `/en/programs`, `/uk/programs/AI_BOT`, `/programs/AI_Agent_Artik`, `/projects`, `/uk/projects`. Не проверено: работают ли сами боты @iskra_artik_bot и @agent_artik_bot.
+
+## 2026-12-14 — v2.2.0: вторая кнопка скачивания для другой платформы
+
+- В каталоге `/programs` (карточка и страница программы) у релиза со сборками для нескольких платформ теперь две кнопки: основная (по системе посетителя, без неё — Windows) и **«Скачать для Android»** / «Скачать для Windows» для другой платформы. Сейчас это касается PromptForge AI 1.7.1: на компьютере — «Скачать» (MSI) и «Скачать для Android» (APK), на телефоне — наоборот. У программ для одной платформы кнопка по-прежнему одна.
+- Сборки выбирает `otherPlatformBuilds()` в `src/lib/github/assets.ts` по файлам релиза на GitHub — ничего не прописано для конкретного репозитория. Подпись «Скачать для …» есть на трёх языках (`programsCopy.picker.downloadFor`); вторая кнопка контурная, чтобы основная оставалась первой.
+- Новый тест в `tests/github-catalog.spec.ts` проверяет выбор на файлах PromptForge 1.7.1.
+
+Проверено: `npm run lint`, `npm run typecheck`, `npm run build` — чисто; Playwright 347 из 348. Упал `header positions stay consistent between pages` на `/skills`: ширина блока «Войти / язык» отличается на 3 px. При повторных прогонах он падает то на одной ширине, то на другой и проходит на остальных, а эти правки шапку не меняют. Production-сборка в браузере: две кнопки у PromptForge на 1440 px, на телефоне 375 px основная — APK, горизонтальной прокрутки нет. Живые данные GitHub взяты из кэша сборки: анонимный лимит GitHub API на этом компьютере был исчерпан.

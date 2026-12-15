@@ -138,6 +138,7 @@ const ru = {
   picker: {
     otherBuilds: "Другие сборки",
     download: "Скачать",
+    downloadFor: (os: string) => `Скачать для ${os}`,
     downloadLabel: (program: string, version: string, label: string, size: string) =>
       `Скачать ${program} ${version}: ${label}, ${size}`,
     noBuilds: "В этом релизе нет готовых сборок — только исходный код.",
@@ -268,6 +269,7 @@ const uk: ProgramsText = {
   picker: {
     otherBuilds: "Інші збірки",
     download: "Завантажити",
+    downloadFor: (os) => `Завантажити для ${os}`,
     downloadLabel: (program, version, label, size) => `Завантажити ${program} ${version}: ${label}, ${size}`,
     noBuilds: "У цьому релізі немає готових збірок — лише вихідний код.",
     recommendFor: (os, arch) => `Рекомендуємо для ${os}${arch ? ` (${arch})` : ""}.`,
@@ -395,6 +397,7 @@ const en: ProgramsText = {
   picker: {
     otherBuilds: "Other builds",
     download: "Download",
+    downloadFor: (os) => `Download for ${os}`,
     downloadLabel: (program, version, label, size) => `Download ${program} ${version}: ${label}, ${size}`,
     noBuilds: "This release has no ready builds — only the source code.",
     recommendFor: (os, arch) => `Recommended for ${os}${arch ? ` (${arch})` : ""}.`,

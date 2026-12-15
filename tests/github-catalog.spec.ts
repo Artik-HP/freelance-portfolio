@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { createHmac } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { classifyFileName, defaultAsset, detectArch, detectChannel, pickRecommended } from "@/lib/github/assets";
+import { classifyFileName, defaultAsset, detectArch, detectChannel, otherPlatformBuilds, pickRecommended } from "@/lib/github/assets";
 import { fetchCatalogFromGitHub } from "@/lib/github/catalog";
 import { Markdown } from "@/lib/github/markdown";
 import { verifySignature } from "@/lib/github/webhook";
@@ -92,6 +92,33 @@ test.describe("release file classification", () => {
     expect(pickRecommended(assets, { os: "ios", arch: null })).toBeNull();
     expect(defaultAsset(assets)?.platform).toBe("windows");
     expect(defaultAsset([assets[3], assets[4]])).toBeNull();
+  });
+
+  test("a build for another platform gets its own button", () => {
+    const asset = (name: string, id: number) => ({
+      id,
+      name,
+      size: 1,
+      downloadCount: 0,
+      url: `https://github.com/o/r/releases/download/v1/${name}`,
+      updatedAt: "2026-01-01T00:00:00Z",
+      arch: detectArch(name),
+      ...classifyFileName(name),
+    });
+    // The files of PromptForge AI 1.7.1.
+    const assets = [
+      asset("PromptForge-AI-v1.7.1.apk", 1),
+      asset("PromptForge-AI-Windows-v1.7.1.msi", 2),
+      asset("PromptForge-AI-Windows-v1.7.1.zip", 3),
+    ];
+    const windows = defaultAsset(assets);
+    expect(windows?.name).toBe("PromptForge-AI-Windows-v1.7.1.msi");
+    expect(otherPlatformBuilds(assets, windows).map((a) => a.name)).toEqual(["PromptForge-AI-v1.7.1.apk"]);
+    // On a phone the APK is the main button and the installer the second one.
+    const android = pickRecommended(assets, { os: "android", arch: null });
+    expect(otherPlatformBuilds(assets, android).map((a) => a.name)).toEqual(["PromptForge-AI-Windows-v1.7.1.msi"]);
+    // A program for one platform keeps a single button.
+    expect(otherPlatformBuilds(assets.slice(1), windows)).toEqual([]);
   });
 });
 

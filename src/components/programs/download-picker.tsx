@@ -5,6 +5,7 @@ import {
   archName,
   defaultAsset,
   detectVisitorEnv,
+  otherPlatformBuilds,
   PLATFORM_ORDER,
   pickRecommended,
   platformName,
@@ -73,6 +74,7 @@ export function DownloadPicker({
   const recommended = env ? pickRecommended(assets, env) : null;
   const primary = recommended ?? defaultAsset(assets);
   const osName = env?.os ? OS_NAMES[env.os] : null;
+  const secondary = otherPlatformBuilds(assets, primary);
 
   const groups = [
     ...PLATFORM_ORDER.map((p) => ({ key: p, title: platformName(p), platform: p, items: programs.filter((a) => a.platform === p) })),
@@ -98,6 +100,23 @@ export function DownloadPicker({
       ) : (
         <p className="programs-muted download-none">{t.noBuilds}</p>
       )}
+
+      {secondary.map((asset) => (
+        <a
+          key={asset.id}
+          className="button download-primary download-secondary"
+          href={asset.url}
+          aria-label={t.downloadLabel(programName, version, label(asset), formatBytes(asset.size, locale))}
+        >
+          {asset.platform && <OsIcon platform={asset.platform} size={18} />}
+          <span>
+            {asset.platform ? t.downloadFor(platformName(asset.platform)) : t.download}
+            <small>
+              {label(asset).replace(/^(Windows|Android|macOS|Linux) — /, "")} · {formatBytes(asset.size, locale)}
+            </small>
+          </span>
+        </a>
+      ))}
 
       <p className="download-hint" aria-live="polite">
         {recommended && osName

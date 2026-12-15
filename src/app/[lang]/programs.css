@@ -441,3 +441,16 @@
     background: none;
   }
 }
+
+/* Build for another platform (an APK next to a Windows installer): outlined so
+   the main "Скачать" button stays first. */
+.download-secondary {
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--blue) 55%, transparent);
+  box-shadow: none;
+  color: #dbe4f5;
+}
+.download-secondary:hover {
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+  box-shadow: none;
+}

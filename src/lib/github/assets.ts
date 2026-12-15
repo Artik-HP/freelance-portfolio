@@ -224,6 +224,17 @@ export async function detectVisitorEnv(): Promise<VisitorEnv> {
  * browser has been asked, or for a phone running iOS): the first program file
  * in platform order, preferring an installer over a portable build.
  */
+/**
+ * The best build for each platform other than the main button's, in
+ * PLATFORM_ORDER: a Windows program that also ships an APK gets a second
+ * "Скачать для Android" button.
+ */
+export function otherPlatformBuilds(assets: ReleaseAsset[], primary: ReleaseAsset | null): ReleaseAsset[] {
+  return PLATFORM_ORDER.filter((p) => p !== primary?.platform)
+    .map((p) => pickRecommended(assets, { os: p, arch: null }))
+    .filter((a): a is ReleaseAsset => a !== null);
+}
+
 export function defaultAsset(assets: ReleaseAsset[]): ReleaseAsset | null {
   for (const platform of PLATFORM_ORDER) {
     const pick = pickRecommended(assets, { os: platform, arch: null });
