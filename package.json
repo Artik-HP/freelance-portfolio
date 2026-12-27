@@ -11,6 +11,7 @@
     "backgrounds": "node scripts/backgrounds/generate.mjs",
     "shop-art": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/shop-art/generate.mjs",
     "demo-video": "node scripts/demo-video/generate.mjs",
+    "program-videos": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/program-videos/compose.mjs",
     "test": "npm run build && playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"

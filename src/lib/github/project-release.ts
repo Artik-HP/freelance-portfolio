@@ -2,6 +2,7 @@
 // page). Comes from the same cached GitHub catalog as /programs, so a new
 // release updates both without editing src/content/portfolio.ts.
 
+import { projectForRepo } from "@/content/portfolio";
 import type { Locale } from "@/i18n/config";
 import { CHANNEL_LABELS } from "./assets";
 import { catalogText } from "./i18n";
@@ -58,7 +59,7 @@ function shortName(asset: ReleaseAsset): string {
 // the one most visitors want (the home page shows only the first).
 const ORDER: ReleaseAsset["kind"][] = ["installer", "msi", "msix", "exe", "apk", "dmg", "pkg", "appimage", "deb", "rpm", "portable", "archive"];
 
-/** Latest release of every repository, keyed by lower-cased repository name. */
+/** Latest release of every repository, keyed by the lower-cased repository name of the project. */
 const DOWNLOAD: Record<Locale, string> = { ru: "Скачать", uk: "Завантажити", en: "Download" };
 
 export function projectReleases(catalog: Catalog | null, locale: Locale = "ru"): Map<string, ProjectRelease> {
@@ -76,7 +77,7 @@ export function projectReleases(catalog: Catalog | null, locale: Locale = "ru"):
         href: a.url,
         size: a.size,
       }));
-    map.set(repo.name.toLowerCase(), {
+    map.set((projectForRepo(repo.name)?.repo ?? repo.name).toLowerCase(), {
       repo: repo.name,
       tag: r.tag,
       version,

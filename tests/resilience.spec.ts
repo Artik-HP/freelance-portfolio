@@ -33,6 +33,9 @@ async function openAndSettle(page: Page, path: string) {
     .first()
     .waitFor({ timeout: 5000 })
     .catch(() => {});
+  // Its handwritten font is only requested once the word is on the page.
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await page.evaluate(() => document.fonts.ready);
 }
 
 async function inspectNav(page: Page, labels: string[] | null) {

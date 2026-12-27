@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.600
+Two Excel workbooks are open: the stock of two stores
+
+00:00:02.600 --> 00:00:10.600
+A command in plain words moves a column, Undo puts it back
+
+00:00:10.600 --> 00:00:22.400
+Comparing the two stores by SKU: where the values differ
+
+00:00:22.400 --> 00:00:33.000
+“Move 5 of each item”: taken from one workbook, added to the other
+
+00:00:33.000 --> 00:00:36.600
+A single undo restores both workbooks

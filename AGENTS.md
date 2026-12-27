@@ -70,6 +70,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   for prices in code): the owner prices the brief. The `/demo` videos are scripted scenarios
   on test data (`scripts/demo-video`) and must stay labelled as such until they are
   replaced by real recordings. No payments are handled by this app.
+- Program videos (requested 2026-12-27): every curated project has a 30–90 s video
+  (`public/video`, `src/components/program-video.tsx`, texts in
+  `src/content/program-videos.ts`). Unlike `/demo` they are recordings of the real
+  programs on invented test data (`scripts/program-videos`) and are labelled so.
+  Never record the owner's working data, keys or paid AI calls. A new project in
+  `src/content/portfolio.ts` needs a video too (`tests/program-videos.spec.ts`).
 - The /programs catalog (src/lib/github/, src/app/[lang]/programs, src/app/api/github/webhook) is
   generated from the public GitHub API of the account in src/content/github-catalog.ts:
   never hard-code repositories, versions or download links there. GITHUB_TOKEN and

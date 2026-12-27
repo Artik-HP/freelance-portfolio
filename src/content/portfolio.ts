@@ -43,13 +43,15 @@ export type PortfolioProject = {
   stack: string[];
   /** Repository name under github.com/Artik-HP: source link and releases. */
   repo?: string;
+  /** Its earlier name: a cached catalog may still have it after a rename on GitHub. */
+  formerRepo?: string;
   actions: { label: string; href: string }[];
   access?: string;
   image?: { src: string; alt: string; width: number; height: number };
 };
 
 /** What is the same in every language: ids, stack, repository, image file. */
-type ProjectBase = Pick<PortfolioProject, "slug" | "group" | "stack" | "repo"> & {
+type ProjectBase = Pick<PortfolioProject, "slug" | "group" | "stack" | "repo" | "formerRepo"> & {
   /** Link targets of the actions; labels come from the translations, same order. */
   actionHrefs: string[];
   image?: { src: string; width: number; height: number };
@@ -88,7 +90,8 @@ const base: ProjectBase[] = [
     slug: "ai-bot",
     group: "bots",
     stack: ["Node.js", "Telegram Bot API", "OpenRouter", "PostgreSQL"],
-    repo: "AI_BOT",
+    repo: "Spark-for-ideas-Bot",
+    formerRepo: "AI_BOT",
     actionHrefs: ["https://t.me/iskra_artik_bot"],
   },
   {
@@ -472,6 +475,7 @@ function build(locale: Locale): PortfolioProject[] {
       group: b.group,
       stack: b.stack,
       repo: b.repo,
+      formerRepo: b.formerRepo,
       name: t.name,
       type: t.type,
       description: t.description,
@@ -497,7 +501,7 @@ export const repositoryUrl = (repo: string) => github + "/" + repo;
 /** The curated project that describes a GitHub repository, if any. */
 export function projectForRepo(repo: string, locale: Locale = "ru"): PortfolioProject | undefined {
   const name = repo.toLowerCase();
-  return byLocale[locale].find((p) => p.repo?.toLowerCase() === name);
+  return byLocale[locale].find((p) => [p.repo, p.formerRepo].some((r) => r?.toLowerCase() === name));
 }
 
 export function getFeaturedProjects(locale: Locale): PortfolioProject[] {

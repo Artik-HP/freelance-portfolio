@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { Header, Footer } from "@/components/header";
 import { DownloadPicker } from "@/components/programs/download-picker";
 import { displayName, ProjectLinks, ReleaseBadge, RepoMark, repoDescription, StatusBadge } from "@/components/programs/program-card";
+import { ProgramVideoPlayer } from "@/components/program-video";
+import { projectForRepo } from "@/content/portfolio";
+import { programVideo } from "@/lib/program-video";
 import { PlatformList } from "@/components/programs/os-icon";
 import { archName } from "@/lib/github/assets";
 import { getCatalog, loadCatalog } from "@/lib/github/catalog";
@@ -161,6 +164,7 @@ export default async function ProgramPage({ params }: PageProps<"/[lang]/program
 
   const current = repo.current;
   const title = displayName(repo, locale);
+  const video = programVideo(projectForRepo(repo.name, locale)?.slug, locale);
   return (
     <>
       <Header />
@@ -247,6 +251,8 @@ export default async function ProgramPage({ params }: PageProps<"/[lang]/program
               </p>
             </div>
           </section>
+
+          {video && <ProgramVideoPlayer video={video} name={title} locale={locale} />}
 
           <section id="versions" className="program-versions" aria-labelledby="versions-heading">
             <h2 id="versions-heading">{t.history}</h2>

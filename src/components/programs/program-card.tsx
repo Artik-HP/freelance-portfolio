@@ -4,6 +4,8 @@ import type { CatalogRepo, ProjectStatus, Release } from "@/lib/github/types";
 import { CHANNEL_LABELS } from "@/lib/github/assets";
 import { formatDate, formatNumber } from "@/lib/github/format";
 import { programsCopy, type ProgramsCopy } from "@/content/pages/programs";
+import { ProgramVideoPlayer } from "@/components/program-video";
+import { programVideo } from "@/lib/program-video";
 import type { Locale } from "@/i18n/config";
 import { Markdown } from "@/lib/github/markdown";
 import { DownloadPicker } from "./download-picker";
@@ -75,6 +77,7 @@ export function ProgramCard({ repo, locale, copy }: { repo: CatalogRepo; locale:
   const current = repo.current;
   const name = displayName(repo, locale);
   const t = copy.card;
+  const video = programVideo(projectForRepo(repo.name, locale)?.slug, locale);
   return (
     <article className={`program-card${repo.archived ? " is-archived" : ""}`} id={repo.name} aria-labelledby={`${repo.name}-title`}>
       <header className="program-card-head">
@@ -96,6 +99,8 @@ export function ProgramCard({ repo, locale, copy }: { repo: CatalogRepo; locale:
       </header>
 
       <p className="program-card-desc">{repoDescription(repo, locale) ?? t.noDescription}</p>
+
+      {video && <ProgramVideoPlayer video={video} name={name} locale={locale} />}
 
       <dl className="program-facts">
         <div>

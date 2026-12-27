@@ -503,7 +503,7 @@ export const externalProjects: Record<Locale, ExternalProject[]> = {
     },
     {
       title: "Искра для идей",
-      url: "https://github.com/Artik-HP/AI_BOT",
+      url: "https://github.com/Artik-HP/Spark-for-ideas-Bot",
       description:
         "Telegram-бот на Node.js для совместного поиска и развития идей. Генерирует варианты с программно выбранной «искрой», ведёт личный банк идей, поддерживает мозговой штурм и творческие приёмы; сохраняет обычный AI-чат с голосом, фото, памятью, userbot и ассистентом черновиков с подтверждением отправки. В проекте также есть закрытый доступ, PostgreSQL-учёт пользователей и AI-лаборатория; модели подключаются через OpenRouter.",
       tags: ["Node.js", "Telegram Bot API", "OpenRouter"],
@@ -531,7 +531,7 @@ export const externalProjects: Record<Locale, ExternalProject[]> = {
     },
     {
       title: "Іскра для ідей",
-      url: "https://github.com/Artik-HP/AI_BOT",
+      url: "https://github.com/Artik-HP/Spark-for-ideas-Bot",
       description:
         "Telegram-бот на Node.js для спільного пошуку й розвитку ідей. Генерує варіанти з програмно вибраною «іскрою», веде особистий банк ідей, підтримує мозковий штурм і творчі прийоми; зберігає звичайний AI-чат із голосом, фото, пам’яттю, userbot і асистентом чернеток із підтвердженням надсилання. У проєкті також є закритий доступ, облік користувачів у PostgreSQL і AI-лабораторія; моделі підключаються через OpenRouter.",
       tags: ["Node.js", "Telegram Bot API", "OpenRouter"],
@@ -559,7 +559,7 @@ export const externalProjects: Record<Locale, ExternalProject[]> = {
     },
     {
       title: "Iskra for Ideas",
-      url: "https://github.com/Artik-HP/AI_BOT",
+      url: "https://github.com/Artik-HP/Spark-for-ideas-Bot",
       description:
         "A Node.js Telegram bot for finding and developing ideas together. It generates options with a programmatically chosen “spark”, keeps a personal idea bank, supports brainstorming and creative techniques, and keeps a regular AI chat with voice, photos, memory, a userbot and a draft assistant that asks before sending. The project also has restricted access, user records in PostgreSQL and an AI lab; models are connected through OpenRouter.",
       tags: ["Node.js", "Telegram Bot API", "OpenRouter"],

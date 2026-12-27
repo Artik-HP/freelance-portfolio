@@ -1,0 +1,53 @@
+import path from "node:path";
+import { launchElectron, programs, tempProfile } from "../apps.mjs";
+import { recordPage } from "../recorder.mjs";
+
+export async function run(recording, attach) {
+  const profile = await tempProfile("pulsedesk");
+  const { app, page } = await launchElectron({ dir: path.join(programs, "API_BOT"), args: [".", `--profile-dir=${profile}`] });
+  attach(page);
+  await page.locator("#tour-skip").click();
+  await page.locator("#profile").selectOption("demo");
+  await page.locator("#demo-panel").waitFor();
+  await page.waitForTimeout(1500);
+
+  const d = await recordPage(page, recording);
+  await d.start();
+  recording.step("overview");
+  await d.pause(1800);
+  await d.scroll(520, 1300);
+  await d.pause(1600);
+  await d.scroll(-520, 700);
+  recording.step("failure");
+  await d.moveTo(page.locator("#scenario"));
+  await d.pause(500);
+  await d.click(page.locator("#simulate"));
+  await page.locator("#incident-badge").filter({ hasText: /[1-9]/ }).waitFor();
+  await d.pause(2600);
+  recording.step("incident");
+  await d.click(page.locator("#main-nav [data-page=incidents]"));
+  await d.pause(1500);
+  await d.click(page.getByRole("button", { name: /работу|Принять|Подтвердить/ }).first());
+  await d.pause(1600);
+  await d.click(page.getByRole("button", { name: /Заметка/ }).first());
+  await d.type(page.locator("#note-form textarea, #note-form input").first(), "Хостинг подтвердил сбой, ждём перезапуска");
+  await d.click(page.locator("#note-form [type=submit]"));
+  await d.pause(1400);
+  recording.step("recovery");
+  await d.click(page.locator("#main-nav [data-page=overview]"));
+  await d.pause(500);
+  await d.click(page.locator("#recover"));
+  await page.locator("#incident-badge").filter({ hasText: "0" }).waitFor();
+  await d.pause(2200);
+  recording.step("history");
+  await d.click(page.locator("[data-operation=history]").nth(2));
+  await d.pause(3600);
+  await d.click(page.locator("[data-close=history-dialog]"));
+  recording.step("report");
+  await d.click(page.locator("#report"));
+  await d.pause(800);
+  await d.moveTo(page.locator("#report-text"), { dy: 0.2 });
+  await d.pause(3200);
+  await d.stop();
+  await app.evaluate(({ app }) => app.exit(0)).catch(() => {});
+}

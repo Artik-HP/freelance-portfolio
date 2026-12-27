@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.600
+All website and API checks in one window
+
+00:00:07.600 --> 00:00:12.200
+A site stops responding — an incident is opened
+
+00:00:12.200 --> 00:00:24.500
+The incident is taken on and a note is added
+
+00:00:24.500 --> 00:00:30.100
+The site responds again — the incident is closed
+
+00:00:30.100 --> 00:00:35.800
+Measurement history: availability and response time
+
+00:00:35.800 --> 00:00:41.600
+A 7-day report with the failure and the note

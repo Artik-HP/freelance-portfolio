@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { height: 100vh; display: flex; flex-direction: column; background: #0e1621; color: #f1f5f9; font: 17px/1.42 "Segoe UI", "Segoe UI Emoji", sans-serif; }
+  header { padding: 12px 270px; background: #17212b; display: flex; gap: 14px; align-items: center; font-weight: 600; font-size: 18px; }
+  header span { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #a855f7); display: grid; place-items: center; font-size: 22px; }
+  #log { flex: 1; overflow-y: auto; padding: 18px 270px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: none; }
+  .m { max-width: 680px; animation: in .25s; }
+  .m p { white-space: pre-wrap; background: #182533; border-radius: 14px; padding: 10px 14px; }
+  .me { align-self: flex-end; } .me p { background: #2b5278; }
+  .row { display: flex; gap: 6px; margin-top: 6px; }
+  button { flex: 1; border: 0; border-radius: 9px; padding: 8px 10px; background: #22384f; color: #e6f0fa; font: inherit; font-size: 16px; }
+  button:active { background: #35577a; }
+  footer { background: #17212b; padding: 10px 270px 12px; }
+  #input { width: 100%; border: 0; outline: 0; background: #0e1621; color: inherit; font: inherit; border-radius: 10px; padding: 10px 14px; }
+  #keys button { background: #202f3e; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+</style>
+<header><span>💡</span>Искра для идей</header>
+<div id="log"></div>
+<footer><input id="input" placeholder="Сообщение…" /><div id="keys"></div></footer>
+<script>
+  // The chat window for scenarios/ai-bot.mjs: shows what the bot sends, sends what is typed or pressed.
+  const log = document.getElementById("log");
+  const input = document.getElementById("input");
+  const rows = (parent, list, press) => {
+    for (const line of list) {
+      const row = parent.appendChild(Object.assign(document.createElement("div"), { className: "row" }));
+      for (const b of line) row.appendChild(Object.assign(document.createElement("button"), { textContent: b.text, onclick: () => press(b) }));
+    }
+  };
+  const down = () => log.scrollTo({ top: log.scrollHeight, behavior: "smooth" });
+  const add = (text, mine) => {
+    const m = log.appendChild(Object.assign(document.createElement("div"), { className: mine ? "m me" : "m" }));
+    m.appendChild(Object.assign(document.createElement("p"), { textContent: text }));
+    return m;
+  };
+  window.fromBot = ({ id, text, markup }) => {
+    // the bot's service panel repeats the keyboard that is already on screen
+    if (text === "Панель управления:") return;
+    const m = add(text);
+    if (markup?.inline_keyboard) {
+      m.dataset.card = "1";
+      rows(m, markup.inline_keyboard, (b) => window.toBot({ data: b.callback_data, id }));
+    }
+    if (markup?.keyboard) {
+      const keys = document.getElementById("keys");
+      keys.replaceChildren();
+      rows(keys, markup.keyboard.slice(0, 2), (b) => window.send(b.text));
+    }
+    down();
+  };
+  window.send = (text) => { add(text, true); down(); window.toBot({ text }); };
+  window.toCard = () => [...document.querySelectorAll("[data-card]")].at(-1).scrollIntoView({ behavior: "smooth", block: "end" });
+  input.onkeydown = (e) => { if (e.key === "Enter" && input.value) { window.send(input.value); input.value = ""; } };
+</script>

@@ -45,7 +45,7 @@ const projects: Record<ProjectId, Omit<SkillProject, "title" | "short" | "stack"
   aibot: {
     title: { ru: "Искра для идей", uk: "Іскра для ідей", en: "Iskra for Ideas" },
     short: { ru: "Искра", uk: "Іскра", en: "Iskra" },
-    url: "https://github.com/Artik-HP/AI_BOT",
+    url: "https://github.com/Artik-HP/Spark-for-ideas-Bot",
     stack: { ru: "Node.js · Telegram · OpenRouter", uk: "Node.js · Telegram · OpenRouter", en: "Node.js · Telegram · OpenRouter" },
     packages: ["node-telegram-bot-api", "telegram (GramJS)", "express 5", "axios", "@neondatabase/serverless", "@vercel/speed-insights", "dotenv"],
   },

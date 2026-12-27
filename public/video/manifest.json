@@ -1,0 +1,298 @@
+{
+  "storeflow": {
+    "seconds": 44.7,
+    "width": 1600,
+    "height": 900,
+    "bytes": 4046696,
+    "steps": [
+      {
+        "id": "home",
+        "at": 0
+      },
+      {
+        "id": "goods",
+        "at": 9.4
+      },
+      {
+        "id": "sale",
+        "at": 15.9
+      },
+      {
+        "id": "stock",
+        "at": 30.4
+      },
+      {
+        "id": "analytics",
+        "at": 34.7
+      }
+    ]
+  },
+  "pulsedesk": {
+    "seconds": 41.6,
+    "width": 1600,
+    "height": 900,
+    "bytes": 3716454,
+    "steps": [
+      {
+        "id": "overview",
+        "at": 0
+      },
+      {
+        "id": "failure",
+        "at": 7.6
+      },
+      {
+        "id": "incident",
+        "at": 12.2
+      },
+      {
+        "id": "recovery",
+        "at": 24.5
+      },
+      {
+        "id": "history",
+        "at": 30.1
+      },
+      {
+        "id": "report",
+        "at": 35.8
+      }
+    ]
+  },
+  "perestanovshchik": {
+    "seconds": 36.6,
+    "width": 1600,
+    "height": 900,
+    "bytes": 3225276,
+    "steps": [
+      {
+        "id": "open",
+        "at": 0
+      },
+      {
+        "id": "columns",
+        "at": 2.6
+      },
+      {
+        "id": "compare",
+        "at": 10.6
+      },
+      {
+        "id": "move",
+        "at": 22.4
+      },
+      {
+        "id": "undo",
+        "at": 33
+      }
+    ]
+  },
+  "ai-agent-artik": {
+    "seconds": 30.3,
+    "width": 1600,
+    "height": 900,
+    "bytes": 2650096,
+    "steps": [
+      {
+        "id": "start",
+        "at": 0
+      },
+      {
+        "id": "upload",
+        "at": 2.3
+      },
+      {
+        "id": "preview",
+        "at": 6.7
+      },
+      {
+        "id": "transfer",
+        "at": 12.2
+      },
+      {
+        "id": "catalog",
+        "at": 20.9
+      }
+    ]
+  },
+  "ai-bot": {
+    "seconds": 38.6,
+    "width": 1600,
+    "height": 900,
+    "bytes": 3351061,
+    "steps": [
+      {
+        "id": "start",
+        "at": 0
+      },
+      {
+        "id": "spark",
+        "at": 2.6
+      },
+      {
+        "id": "reroll",
+        "at": 10.8
+      },
+      {
+        "id": "modes",
+        "at": 17.8
+      },
+      {
+        "id": "daily",
+        "at": 24.6
+      },
+      {
+        "id": "site",
+        "at": 30
+      }
+    ]
+  },
+  "ringshift": {
+    "seconds": 34.1,
+    "width": 1600,
+    "height": 900,
+    "bytes": 3011528,
+    "steps": [
+      {
+        "id": "start",
+        "at": 0.6
+      },
+      {
+        "id": "add",
+        "at": 2.8
+      },
+      {
+        "id": "enable",
+        "at": 10.9
+      },
+      {
+        "id": "switch",
+        "at": 13.6
+      },
+      {
+        "id": "call",
+        "at": 16.6
+      },
+      {
+        "id": "queue",
+        "at": 27.4
+      }
+    ]
+  },
+  "rehearsal": {
+    "seconds": 41.2,
+    "width": 1600,
+    "height": 900,
+    "bytes": 3606590,
+    "steps": [
+      {
+        "id": "home",
+        "at": 0.6
+      },
+      {
+        "id": "talk",
+        "at": 3.4
+      },
+      {
+        "id": "review",
+        "at": 19.1
+      },
+      {
+        "id": "scenarios",
+        "at": 29.1
+      },
+      {
+        "id": "progress",
+        "at": 37.4
+      }
+    ]
+  },
+  "promptforge": {
+    "seconds": 42.4,
+    "width": 1600,
+    "height": 900,
+    "bytes": 3704255,
+    "steps": [
+      {
+        "id": "tools",
+        "at": 0.6
+      },
+      {
+        "id": "idea",
+        "at": 3.4
+      },
+      {
+        "id": "level",
+        "at": 8.4
+      },
+      {
+        "id": "result",
+        "at": 16.3
+      },
+      {
+        "id": "check",
+        "at": 25.8
+      },
+      {
+        "id": "library",
+        "at": 37
+      }
+    ]
+  },
+  "orfexa": {
+    "seconds": 37,
+    "width": 1600,
+    "height": 900,
+    "bytes": 3434465,
+    "steps": [
+      {
+        "id": "home",
+        "at": 0
+      },
+      {
+        "id": "search",
+        "at": 7.1
+      },
+      {
+        "id": "programs",
+        "at": 14.8
+      },
+      {
+        "id": "languages",
+        "at": 20.4
+      },
+      {
+        "id": "brief",
+        "at": 24.4
+      },
+      {
+        "id": "resume",
+        "at": 32.1
+      }
+    ]
+  },
+  "lumora": {
+    "seconds": 32.1,
+    "width": 1600,
+    "height": 900,
+    "bytes": 2998503,
+    "steps": [
+      {
+        "id": "home",
+        "at": 0
+      },
+      {
+        "id": "catalog",
+        "at": 8.1
+      },
+      {
+        "id": "filters",
+        "at": 12.8
+      },
+      {
+        "id": "product",
+        "at": 19.7
+      }
+    ]
+  }
+}

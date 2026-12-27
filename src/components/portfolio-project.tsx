@@ -5,6 +5,8 @@ import { formatBytes, formatDate } from "@/lib/github/format";
 import { Markdown } from "@/lib/github/markdown";
 import { homeCopy } from "@/content/pages/home";
 import type { Locale } from "@/i18n/config";
+import { programVideo } from "@/lib/program-video";
+import { ProgramVideoPlayer } from "@/components/program-video";
 import type { ProjectRelease } from "@/lib/github/project-release";
 
 function ProjectAction({ href, label }: PortfolioProject["actions"][number]) {
@@ -41,6 +43,7 @@ export function PortfolioProjectCard({ project, release = null, compact = false,
       {t.allVersions(release.totalReleases)}
     </Link>
   ) : null;
+  const video = compact ? null : programVideo(project.slug, locale);
   const actions = compact ? [downloads[0] ?? links[0] ?? source].filter(Boolean) : [...downloads, ...links, source, versions].filter(Boolean);
 
   return (
@@ -48,6 +51,7 @@ export function PortfolioProjectCard({ project, release = null, compact = false,
       <p className="portfolio-kicker">{project.type}</p>
       <h3>{project.name}</h3>
       <p>{project.description}</p>
+      {video && <ProgramVideoPlayer video={video} name={project.name} locale={locale} />}
       {release && (
         <p className="portfolio-release">
           {t.version} <strong>{release.version}</strong>

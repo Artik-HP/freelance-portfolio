@@ -271,3 +271,60 @@ body:has(> main.portfolio-page[data-page="home"]) {
   cursor: pointer;
 }
 .portfolio-whatsnew[open] summary { margin-bottom: 8px; }
+
+/* The short video of a program: cards of /projects and /programs, program page */
+.program-video { display: grid; gap: 8px; min-width: 0; }
+.program-video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--portfolio-border);
+  border-radius: 12px;
+  background: #0a0b0e;
+}
+.program-video-frame video,
+.program-video-play,
+.program-video-play img { display: block; width: 100%; height: 100%; }
+.program-video-frame video { object-fit: contain; }
+/* pre-line: a narrow cue beside a phone must wrap, by default Chrome cut it off */
+.program-video-frame video::cue { white-space: pre-line; background: rgb(10 11 14 / .82); color: #fff; font-family: system-ui, sans-serif; }
+.program-video-play { position: relative; border: 0; padding: 0; background: none; cursor: pointer; }
+.program-video-play img { object-fit: cover; }
+.program-video-play:focus-visible { outline: 3px solid var(--portfolio-accent); outline-offset: -4px; }
+.program-video-frame video:focus-visible { outline: 3px solid var(--portfolio-accent); outline-offset: -3px; }
+.program-video-icon {
+  position: absolute;
+  inset: 0;
+  width: 60px;
+  height: 60px;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f4f7ff;
+  color: #10131a;
+  box-shadow: 0 6px 26px rgb(0 0 0 / .5);
+  transition: transform .18s;
+}
+.program-video-play:hover .program-video-icon { transform: scale(1.08); }
+.program-video-badge {
+  position: absolute;
+  inset-inline-start: 10px;
+  bottom: 10px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: rgb(10 11 14 / .84);
+  color: #fff;
+  font-size: 13px;
+}
+.portfolio-page .program-video-note { margin: 0; color: var(--portfolio-muted); font-size: 13px; line-height: 1.5; }
+.program-video-steps { color: var(--portfolio-muted); font-size: 14px; line-height: 1.5; }
+.program-video-steps summary { cursor: pointer; padding-block: 4px; color: var(--portfolio-accent); font-weight: 650; }
+.program-video-steps ol { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 5px; }
+.program-video-steps li { display: grid; grid-template-columns: 4ch 1fr; gap: 8px; }
+.program-video-time { font-variant-numeric: tabular-nums; }
+.program-overview + .program-video { max-width: 860px; margin-top: 28px; }
+@media (prefers-reduced-motion: reduce) {
+  .program-video-icon { transition: none; }
+  .program-video-play:hover .program-video-icon { transform: none; }
+}
