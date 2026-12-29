@@ -1,6 +1,6 @@
 # Сайт-портфолио (orfexa.com) — подробная инструкция владельца
 
-> **Версия:** последний релиз v2.2.0 (15.12.2026), последний коммит 27.12.2026 · **Стек:** Next.js 16, React 19, TypeScript, Auth.js + Neon Postgres · **Хостинг:** Vercel
+> **Версия:** 2.3.0 · **Стек:** Next.js 16, React 19, TypeScript, Auth.js + Neon Postgres · **Хостинг:** Vercel
 > **Репозиторий:** `Artik-HP/freelance-portfolio` · **Адреса:** https://orfexa.com (боевой домен по `docs/progress.md`), https://freelance-portfolio-nine-delta.vercel.app (адрес Vercel из настроек репозитория)
 >
 > Это не программа для скачивания, а сайт. Поэтому инструкция написана для **владельца**: что есть на сайте, как поменять свои данные, как подключить заявки, чат, вход и каталог программ, как запустить локально и опубликовать. Основа — README репозитория; добавлены `docs/setup.md`, `docs/github-catalog.md` и `docs/authentication.md`. Проверено 29.12.2026.
