@@ -535,3 +535,11 @@ Header (src/components/header.tsx) переведён в клиентский к
 - Новый тест в `tests/github-catalog.spec.ts` проверяет выбор на файлах PromptForge 1.7.1.
 
 Проверено: `npm run lint`, `npm run typecheck`, `npm run build` — чисто; Playwright 347 из 348. Упал `header positions stay consistent between pages` на `/skills`: ширина блока «Войти / язык» отличается на 3 px. При повторных прогонах он падает то на одной ширине, то на другой и проходит на остальных, а эти правки шапку не меняют. Production-сборка в браузере: две кнопки у PromptForge на 1440 px, на телефоне 375 px основная — APK, горизонтальной прокрутки нет. Живые данные GitHub взяты из кэша сборки: анонимный лимит GitHub API на этом компьютере был исчерпан.
+
+## 2026-12-29 — v2.3.0: ролики программ и инструкция владельца
+
+- В релиз входят короткие ролики каждой программы на `/projects` и `/programs` (коммит ad319f7) и подробная инструкция владельца `docs/INSTRUCTION.md`.
+- README больше не перечисляет `AUTH_GOOGLE_*` и `AUTH_GITHUB_*`: вход только по email и паролю, как в `src/auth.config.ts` и `docs/authentication.md`. В `.env.example` этих переменных и не было.
+- Версия 2.3.0 (MINOR: новая возможность без несовместимых изменений).
+
+Проверено: `npm run lint`, `npm run build`, `npm run typecheck` (после сборки, которая создаёт типы `PageProps`) — чисто; `npm audit --omit=dev` — 0 уязвимостей. Playwright в этой проверке не запускался: в среде нет браузеров Playwright.
