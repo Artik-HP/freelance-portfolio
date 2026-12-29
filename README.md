@@ -115,7 +115,7 @@ npm run start
 - **Код на странице `/code`** — фрагменты захардкожены в `src/app/code/page.tsx` как строки, взятые из реального кода этого репозитория (`cursor-glow.tsx`, `api/chat/route.ts`); при изменении исходников обновляйте их вручную, чтобы они оставались настоящими.
 - **SITE_URL** — переменная окружения для продакшен-домена, см. `.env.example` и раздел «Публикация» ниже.
 - **OPENROUTER_API_KEY** — ключ для виджета чата (`src/app/api/chat/route.ts`), см. `.env.example`. Локально — в `.env.local` (не коммитится), на проде — в переменных окружения Vercel (раздел «Публикация» ниже). Лимит трат настраивается на самом ключе на openrouter.ai/keys — приложение не ограничивает расходы само.
-- **Аутентификация** (`DATABASE_URL`, `AUTH_SECRET`, `AUTH_GOOGLE_ID/SECRET`, `AUTH_GITHUB_ID/SECRET`) — см. `.env.example` и подробный разбор в [`docs/authentication.md`](docs/authentication.md).
+- **Аутентификация** (`DATABASE_URL`, `AUTH_SECRET`) — вход только по email и паролю; Google и GitHub OAuth убраны (см. `docs/authentication.md`). Переменные — в `.env.example`, подробный разбор — в [`docs/authentication.md`](docs/authentication.md).
 - **Каталог программ** (`GITHUB_TOKEN`, `GITHUB_WEBHOOK_SECRET` — оба необязательны) — `/programs` собирается из публичных репозиториев и релизов GitHub автоматически; аккаунт и скрытые репозитории — в `src/content/github-catalog.ts`. Настройка токена и вебхука — [`docs/github-catalog.md`](docs/github-catalog.md).
 
 - **Заявки** (`TELEGRAM_LEADS_BOT_TOKEN`, `TELEGRAM_LEADS_CHAT_ID`, необязательно `TELEGRAM_API_BASE`) — куда уходят заявки с формы; без первых двух форма честно сообщает, что приём не подключён. Подключение — в разделе «Заявки и ИИ-расчёт стоимости» ниже.
