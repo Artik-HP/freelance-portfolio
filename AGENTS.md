@@ -99,8 +99,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - One folder, one agent. If Claude Code and Codex work at the same time, the second one uses its own
   `git worktree`. Branches: `claude/…` and `codex/…`.
 - Before editing run `git status` and `git fetch`. With uncommitted files do not pull, switch, reset,
-  stash or clean: commit them to a separate branch first. Commit after every finished stage and read
-  the file list before each commit.
+  stash or clean, and do not commit them silently: ask the owner whose they are and offer to save them
+  on a separate branch. Commit your own work after every finished stage and read the file list first.
 - Never commit `.env*` (except `.env.example`), keys, the owner's working data or real requests from visitors.
 - Ask the owner first: force push, history rewrite, `npm run db:migrate` against the real database, deleting
   branches, tags, releases or data, paid AI calls. Do not run `npm audit fix --force`.
