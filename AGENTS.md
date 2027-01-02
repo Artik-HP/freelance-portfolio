@@ -83,3 +83,28 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Preserve keyboard focus, responsive layouts, reduced motion and A4 resume printing.
 - SITE_URL is the public HTTPS origin. Until configured, do not advertise localhost to search engines.
 - Run npm run lint, npm run typecheck and npm run build after meaningful changes. Update docs/progress.md honestly.
+
+## Working rules learned the hard way
+
+- Talk to the owner in Russian. Commit messages and docs follow what is already in the repository.
+- Merging into `main` publishes the live site: Vercel deploys it to production by itself. Merge only
+  when the owner asks for it, the Vercel check is green and the Codex review has arrived and is resolved.
+  Pull request #7 was merged seconds after it was opened, before the review was done.
+- Check every review comment against the code: fix the real ones, answer the wrong ones with the reason.
+- This repository has no test workflow on GitHub. Run `npm run lint`, `npm run typecheck` and `npm test`
+  yourself and put the result into the pull request.
+- Docs promise only what the code does. The README once described Google and GitHub sign-in that never
+  existed. Change README and `docs/INSTRUCTION.md` together with the behaviour, and do not invent
+  environment variables.
+- One folder, one agent. If Claude Code and Codex work at the same time, the second one uses its own
+  `git worktree`. Branches: `claude/…` and `codex/…`.
+- Before editing run `git status` and `git fetch`. With uncommitted files do not pull, switch, reset,
+  stash or clean: commit them to a separate branch first. Commit after every finished stage and read
+  the file list before each commit.
+- Never commit `.env*` (except `.env.example`), keys, the owner's working data or real requests from visitors.
+- Ask the owner first: force push, history rewrite, `npm run db:migrate` against the real database, deleting
+  branches, tags, releases or data, paid AI calls. Do not run `npm audit fix --force`.
+- Releases: raise `version` in `package.json` and `package-lock.json`, add `docs/releases/vX.Y.Z.md`
+  (first line `# Title`), merge, then Actions → Release → Run workflow on `main`. Do not create the tag
+  beforehand, the button refuses an existing one. The owner presses it; an agent does so only on their
+  direct request in the current session.
